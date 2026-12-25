@@ -24,3 +24,11 @@ def test_changed_plan_locks_the_test_set_again(tmp_path):
     plan.write_text("edited after approval")
     with pytest.raises(LockedTestSet):
         require_unlocked("test", tmp_path)
+
+
+def test_natural_errors_are_judged_by_the_other_model_family():
+    from study.run import judge_for
+
+    assert judge_for("gemma3:27b") == "gpt-oss:20b"
+    assert judge_for("gpt-oss:20b") == "gemma3:27b"
+    assert judge_for("nonexistent") in {"gemma3:27b", "gpt-oss:20b"}

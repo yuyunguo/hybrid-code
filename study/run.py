@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import logging
+from functools import lru_cache
 from pathlib import Path
+from typing import Callable, Sequence
 
 from study.charts import Chart, split
 from study.cohort import load_mimiciv
@@ -10,11 +12,18 @@ from study.config import ROOT, StudyConfig
 from study.db import connect
 from study.generate import GENERATORS, run_generation
 from study.mdace import load_mdace
+from study.mentions import LABELER, find_candidates, label_mentions, phrases_by_code
 from study.ollama import OllamaClient
+from study.plant import Mention, PlantContext
+from study.trials import (
+    Trial, append_row, natural_trials, planted_trials, read_rows, reference_trials, run_trials,
+)
+from study.verify import AcceptAll, Catalog, Legacy, LlmVerifier, Symbolic, Verifier
 
 logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
 MDACE_DEV_PATIENTS = 50
+CANDIDATES_PER_CHART = 25
 MDACE_FOLDER = CONFIG.data_dir / "external" / "mdace" / "MDACE-main"
 
 
@@ -33,33 +42,101 @@ def require_unlocked(part: str, plan_dir: Path = ROOT / "plan") -> None:
         raise LockedTestSet("The analysis plan changed after approval")
 
 
+@lru_cache(maxsize=1)
+def load_mdace_charts() -> tuple[Chart, ...]:
+    """Load all MDACE charts once. Their annotated wording and code mix are shared."""
+    conn = connect("mimiciii")
+    try:
+        return tuple(load_mdace(MDACE_FOLDER, conn))
+    finally:
+        conn.close()
+
+
 def load_charts(dataset: str, part: str, n: int) -> list[Chart]:
     """Load development or test charts from one dataset."""
     require_unlocked(part)
     if dataset == "mimiciv":
         return load_mimiciv("train" if part == "dev" else "test", n, CONFIG.seed)
-    conn = connect("mimiciii")
-    try:
-        charts = load_mdace(MDACE_FOLDER, conn)
-    finally:
-        conn.close()
+    charts = load_mdace_charts()
     parts = split([c.patient_id for c in charts], MDACE_DEV_PATIENTS, CONFIG.seed)
     return [c for c in charts if parts[c.patient_id] == part][:n]
 
 
+def judge_for(group: str) -> str:
+    """Return the LLM that judges a trial: never the model that produced the codes."""
+    return GENERATORS[1] if group == GENERATORS[0] else GENERATORS[0]
+
+
+def label_mdace(charts: Sequence[Chart], client: OllamaClient, path: Path) -> None:
+    """Label mentions of uncoded conditions, saving as it goes."""
+    done = {row["chart_id"] for row in read_rows(path)}
+    every = load_mdace_charts()
+    for chart in charts:
+        if chart.chart_id in done:
+            continue
+        candidates = find_candidates(chart, every, CANDIDATES_PER_CHART, CONFIG.seed)
+        mentions = label_mentions(chart, candidates, LABELER, client)
+        row = {"chart_id": chart.chart_id, "candidates": len(candidates),
+               "mentions": [[m.code, m.label] for m in mentions]}
+        append_row(path, row)
+
+
+def build_trials(dataset: str, part: str, charts: Sequence[Chart]) -> list[Trial]:
+    """Return natural and reference trials, plus planted ones for MDACE."""
+    rows = [
+        row for path in sorted((CONFIG.data_dir / "generations").glob(f"{dataset}_{part}_*.jsonl"))
+        for row in read_rows(path)
+    ]
+    trials = natural_trials(charts, rows) + reference_trials(charts)
+    if dataset != "mdace":
+        return trials
+    every = load_mdace_charts()
+    labels = read_rows(CONFIG.data_dir / "mentions" / f"mdace_{part}.jsonl")
+    context = PlantContext(
+        pool=tuple(code for c in every for code in sorted(c.codes)),
+        phrases=phrases_by_code(every),
+        mentions={row["chart_id"]: tuple(Mention(*m) for m in row["mentions"]) for row in labels},
+    )
+    return trials + planted_trials(charts, context, CONFIG.seed)
+
+
+def verify(dataset: str, part: str, charts: Sequence[Chart], names: Sequence[str]) -> None:
+    """Run the named verifiers. V5 is derived later from V3 and V4."""
+    trials = build_trials(dataset, part, charts)
+    path = CONFIG.data_dir / "decisions" / f"{dataset}_{part}.jsonl"
+    makers: dict[str, Callable[[], Verifier]] = {
+        "V0": AcceptAll, "V1": Catalog, "V2": Legacy, "V3": Symbolic}
+    for name in names:
+        if name != "V4":
+            run_trials(trials, charts, name, makers[name](), path)
+            continue
+        for model in GENERATORS:
+            mine = [t for t in trials if judge_for(t.group) == model]
+            run_trials(mine, charts, "V4", LlmVerifier(model, OllamaClient()), path)
+
+
 def main() -> None:
-    """Run code generation for one dataset, part, and model."""
+    """Run one step for one dataset and part."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["generate"])
+    parser.add_argument("step", choices=["generate", "mentions", "verify"])
     parser.add_argument("--dataset", choices=["mimiciv", "mdace"], required=True)
     parser.add_argument("--part", choices=["dev", "test"], default="dev")
     parser.add_argument("--n", type=int, default=100)
-    parser.add_argument("--model", choices=GENERATORS, required=True)
+    parser.add_argument("--model", choices=GENERATORS)
+    parser.add_argument("--verifiers", nargs="+", default=["V0", "V1", "V2", "V3"])
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     charts = load_charts(args.dataset, args.part, args.n)
-    name = f"{args.dataset}_{args.part}_{args.model.replace(':', '-')}.jsonl"
-    run_generation(charts, args.model, OllamaClient(), CONFIG.data_dir / "generations" / name)
+    if args.step == "generate":
+        if not args.model:
+            parser.error("generate needs --model")
+        name = f"{args.dataset}_{args.part}_{args.model.replace(':', '-')}.jsonl"
+        run_generation(charts, args.model, OllamaClient(), CONFIG.data_dir / "generations" / name)
+    elif args.step == "mentions":
+        path = CONFIG.data_dir / "mentions" / f"mdace_{args.part}.jsonl"
+        label_mdace(charts, OllamaClient(), path)
+    else:
+        verify(args.dataset, args.part, charts, args.verifiers)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,49 @@
+"""Trials: the code lists each verifier judges, and how results are tabulated."""
+import json
+
+import numpy as np
+
+from study.plant import PlantContext
+from study.trials import natural_trials, planted_trials, reference_trials, run_trials, tabulate
+from study.verify import AcceptAll, Catalog
+from tests.study.fictional import chart
+
+CONTEXT = PlantContext(pool=("I10", "N179", "K3580"), phrases={}, mentions={})
+
+
+def test_natural_trial_lists_what_the_model_proposed(tmp_path):
+    rows = [{"chart_id": "c1", "model": "m", "codes": ["J189", "Q9999"], "status": "ok"},
+            {"chart_id": "c1", "model": "n", "codes": [], "status": "timeout"}]
+    trials = natural_trials([chart()], rows)
+    assert [(t.kind, t.group, t.codes) for t in trials] == [("natural", "m", ("J189", "Q9999"))]
+
+
+def test_planted_trials_are_repeatable_and_skip_charts_without_a_site():
+    first = planted_trials([chart()], CONTEXT, seed=42)
+    assert first == planted_trials([chart()], CONTEXT, seed=42)
+    assert "negated" not in {t.group for t in first}  # No labeled mention, so no site.
+    assert all(t.target in t.codes for t in first)
+
+
+def test_only_the_planted_code_is_scored_as_an_error(tmp_path):
+    charts = [chart()]
+    trials = planted_trials(charts, CONTEXT, seed=42) + reference_trials(charts)
+    path = tmp_path / "d.jsonl"
+    run_trials(trials, charts, "V1", Catalog(), path)
+    table = tabulate(charts, path)
+    planted = table[(table.kind == "planted") & (table.group == "nonexistent")]
+    assert planted["verdict"].tolist() == ["reject"] and not planted["correct"].any()
+    assert table[table.kind == "reference"]["correct"].all()
+
+
+def test_natural_codes_are_scored_against_the_reference(tmp_path):
+    charts = [chart()]
+    rows = [{"chart_id": "c1", "model": "m", "codes": ["J189", "Q9999"], "status": "ok"}]
+    path = tmp_path / "d.jsonl"
+    for _ in range(2):  # A second run must not duplicate rows.
+        run_trials(natural_trials(charts, rows), charts, "V0", AcceptAll(), path)
+    table = tabulate(charts, path)
+    assert dict(zip(table.code, table.correct)) == {"J189": True, "Q9999": False}
+    assert len(path.read_text().splitlines()) == 1
+    assert "pneumonia" not in json.dumps(path.read_text())
+    assert isinstance(np.asarray(table.patient_id)[0], str)
