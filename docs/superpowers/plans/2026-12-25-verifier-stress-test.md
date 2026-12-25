@@ -39,7 +39,7 @@
 6. **The calibration set is dropped.** No method in this plan has a threshold to calibrate.
 7. **One study, two outlets.** The arXiv replacement and the JMIR submission share the same results. The audit of the archived 1,000-note run is the motivating pilot.
 8. **H1 compares valid codes only.** Natural errors that are not valid codes are left out of H1 and reported separately, because semantic plants are always valid codes. *Author approved. This change was prompted by pilot data, before any test chart was opened; the paper must say so.*
-9. **A local LLM panel replaces the two certified coders.** *Author preference.* The panel is described as an LLM panel, never as expert or human review. Its accuracy is measured against MDACE's human coder annotations. A small human check is recommended but not yet arranged.
+9. **A local LLM panel replaces the two certified coders.** *Author preference.* The panel is described as an LLM panel, never as expert or human review. Its accuracy is measured against MDACE's human coder annotations. A human also checks about 100 codes: an independent qualified person if one can be found, otherwise the author, who is an MD.
 
 ## Hypotheses and tests
 
@@ -80,8 +80,8 @@ C1 is checked with `/clarity-review` and by one human reader outside the project
 
 | Blocker | Blocks | Owner |
 |---|---|---|
-| Optional but recommended: one qualified person with PhysioNet access to check about 100 codes | Strength of Tasks 7 and 9 | Author |
-| Status of arXiv v2 and of any earlier journal submission | Task 10 submission | Author |
+| Reviewer with PhysioNet access for about 100 codes: independent person preferred, author (MD) as fallback | Task 9 | Author |
+| arXiv confirmation that this study may replace 2512.23743, given how much it differs | Task 10 submission | Author |
 | Written ethics determination and current data credentials | Task 8 | Author |
 
 ## Review Focus
@@ -163,12 +163,12 @@ C1 is checked with `/clarity-review` and by one human reader outside the project
 - [ ] At least two local models judge about 300 codes, blinded to source and verifier decision. No panel model may be a generator, V4, or the mention labeler. Disagreements are reported as unresolved, not forced.
 - [ ] Measure panel sensitivity and specificity on MDACE codes with human annotations, and carry that error into the panel-adjusted estimates.
 - [ ] Sample accepted and rejected codes separately within each dataset, and weight the results back to the full test set. Report Cohen kappa between models with CIs.
-- [ ] If a qualified person is available, they independently check about 100 of the same codes. Report their agreement with the panel. If not, state the lack of new human review as a main limitation.
+- [ ] The human reviewer independently checks about 100 of the same codes, blinded to source, verifier decision, and panel verdict. Report agreement with the panel. If the reviewer is the author, state that they are a physician, not a certified coder, and not independent of the study.
 
 ### Task 10: Manuscript
 **Files:** Create `manuscript_v3/` with `main.tex`, generated `macros.tex`, tables, figures, and a supplement.
 - [ ] Write in this order: Methods, Results, Discussion, Introduction, Abstract, title.
 - [ ] Follow JMIR requirements: IMRD structure, structured abstract, AMA references, data availability, author contributions, AI-use statement, an appendix of prompts and transcripts, and a reporting checklist (CREMLS unless the editor asks for another).
-- [ ] Add a "Correction to version 2" section to the arXiv version. Disclose the preprint and its correction in the JMIR cover letter.
+- [ ] Add a "Correction to version 2" section to the arXiv version, and state the correction in its abstract and arXiv comment too. The author chose replacement over withdrawal; v2 stays accessible, so the correction must be impossible to miss. Disclose the preprint and its correction in the JMIR cover letter.
 - [ ] Pass every rigor and clarity gate, the citation audit, and the Full RIGOR-9 audit with no open S1 or S2 findings.
 - [ ] Build the arXiv package and compile it in an empty folder. The author reviews and submits.
