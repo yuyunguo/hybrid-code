@@ -9,7 +9,7 @@
 - [ ] Ask arXiv whether a corrected study can later be posted under the same identifier.
 - [ ] Decide what to say about v1. No archived v1 output was found, and its "100% precision" statement was not based on a comparison with reference codes. If its results also cannot be supported, add v1 to the comment.
 - [ ] Tell any co-author, journal, or colleague who relied on these results.
-- [ ] Check whether any submitted manuscript reuses them, including the draft formatted for the International Journal of Medical Informatics (IJMEDI-S-26-00678).
+- [ ] Confirm that no other manuscript under review reuses these results. The International Journal of Medical Informatics rejected its submission on 2026-01-29, so nothing is pending there.
 
 ## Notes
 - arXiv shows the reason publicly and keeps earlier versions accessible.

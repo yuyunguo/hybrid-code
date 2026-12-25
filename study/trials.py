@@ -9,7 +9,8 @@ import numpy as np
 import pandas as pd
 
 from study.charts import Chart
-from study.plant import ERROR_CLASSES, PlantContext, plant
+from study.icd import is_valid
+from study.plant import ERROR_CLASSES, STRUCTURAL, PlantContext, plant
 from study.verify.base import Verifier
 
 
@@ -110,3 +111,20 @@ def tabulate(charts: Sequence[Chart], path: Path) -> pd.DataFrame:
                 "correct": row["kind"] != "planted" and code in chart.codes,
             })
     return pd.DataFrame(rows)
+
+
+def h1_arms(
+    charts: Sequence[Chart], table: pd.DataFrame, verifier: str
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return planted semantic errors and natural errors that are valid codes.
+
+    Semantic plants are always valid codes, so invalid proposals are left out of
+    the natural arm too. They are reported separately.
+    """
+    editions = {chart.chart_id: set(chart.editions) for chart in charts}
+    rows = table[(table["verifier"] == verifier) & ~table["correct"].astype(bool)]
+    rows = rows.assign(rejected=rows["verdict"] == "reject")
+    valid = [is_valid(code, editions[c]) for code, c in zip(rows["code"], rows["chart_id"])]
+    planted = rows[(rows["kind"] == "planted") & ~rows["group"].isin(STRUCTURAL)]
+    natural = rows[(rows["kind"] == "natural") & np.array(valid, dtype=bool)]
+    return planted, natural

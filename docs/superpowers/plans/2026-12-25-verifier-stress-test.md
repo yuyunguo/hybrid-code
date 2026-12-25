@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-25-verifier-stress-test-design.md`. Where the two differ, this plan takes precedence once the author approves it.
 
-**Status:** Proofread 2026-12-25; awaiting author approval.
+**Status:** Approved by the author on 2026-12-25, with amendments 8 and 9 added the same day after an early look at pilot charts.
 
 ## Terms
 
@@ -29,19 +29,21 @@
 
 **Verifiers:** V0 accepts everything. V1 checks the code list. V2 is the original auditor, unchanged. V3 is the repaired rule-based auditor. V4 is a local LLM that must quote evidence. V5 rejects a code if V3 or V4 rejects it.
 
-## Amendments to the approved design (need author approval)
+## Amendments to the approved design (approved by the author)
 
 1. **H1 uses semantic errors.** The approved H1 compared planted structural errors with natural errors. That is nearly circular, because V3 holds the rules those errors break. Structural errors become positive controls.
 2. **H1 is tested within MDACE.** Planted and natural errors come from the same charts, so a difference cannot be caused by comparing two datasets. MIMIC-IV is the larger replication for natural errors.
-3. **H1 needs two forms of support.** It is claimed only if the label-based test is statistically significant and the coder-adjusted estimate has the same direction.
+3. **H1 needs two forms of support.** It is claimed only if the label-based test is statistically significant and the panel-adjusted estimate has the same direction.
 4. **H2 gets a fixed margin.** V3, V4, and V5 give yes-or-no decisions, so "matched retention of correct codes" cannot be tested as written. H2 now requires higher sensitivity and a specificity loss of less than 5 percentage points.
 5. **H3 becomes descriptive.** "Adds no measurable detection" cannot be shown by a nonsignificant result. Layer contributions are reported with CIs and no hypothesis test.
 6. **The calibration set is dropped.** No method in this plan has a threshold to calibrate.
 7. **One study, two outlets.** The arXiv replacement and the JMIR submission share the same results. The audit of the archived 1,000-note run is the motivating pilot.
+8. **H1 compares valid codes only.** Natural errors that are not valid codes are left out of H1 and reported separately, because semantic plants are always valid codes. *Author approved. This change was prompted by pilot data, before any test chart was opened; the paper must say so.*
+9. **A local LLM panel replaces the two certified coders.** *Author preference.* The panel is described as an LLM panel, never as expert or human review. Its accuracy is measured against MDACE's human coder annotations. A small human check is recommended but not yet arranged.
 
 ## Hypotheses and tests
 
-- **H1 (primary).** V3 sensitivity is higher for planted semantic errors than for natural errors in MDACE test charts. The four semantic classes are weighted equally, as are the two LLM generators.
+- **H1 (primary).** V3 sensitivity is higher for planted semantic errors than for natural errors that are valid codes in MDACE test charts. The four semantic classes are weighted equally, as are the two LLM generators.
 - **H2.** In MIMIC-IV test charts, V5 has higher sensitivity to natural errors than V3, and the lower 95% confidence limit for V5 minus V3 specificity is above -5 points. V4 uses a different model family from the generator.
 - **Inference.** 95% CIs come from 10,000 patient-level bootstrap resamples (seed 42). Two-sided P values use the estimate divided by its bootstrap standard error. Holm correction covers H1 and the H2 sensitivity test.
 - **Everything else is secondary or descriptive** and is labeled that way.
@@ -78,12 +80,9 @@ C1 is checked with `/clarity-review` and by one human reader outside the project
 
 | Blocker | Blocks | Owner |
 |---|---|---|
-| MIMIC-III note text: 192.168.1.207 did not respond on 2026-12-25 | MDACE, and therefore H1 | Author: restore the server or supply `NOTEEVENTS.csv` |
-| Two certified coders with PhysioNet access, plus a third to resolve disagreements | Tasks 7 and 9 | Author |
+| Optional but recommended: one qualified person with PhysioNet access to check about 100 codes | Strength of Tasks 7 and 9 | Author |
 | Status of arXiv v2 and of any earlier journal submission | Task 10 submission | Author |
 | Written ethics determination and current data credentials | Task 8 | Author |
-
-If MIMIC-III text cannot be restored, stop and return to the author. The spec's fallback, planting in coder-confirmed MIMIC-IV charts, needs more coder time and a revised H1.
 
 ## Review Focus
 
@@ -144,14 +143,14 @@ If MIMIC-III text cannot be restored, stop and return to the author. The spec's 
 **Interfaces:** Produces `sensitivity_difference(planted: DataFrame, natural: DataFrame, n_boot: int, seed: int) -> Estimate(est, lo, hi, p)`, `layer_unique_detections(decisions: DataFrame) -> DataFrame`, `holm(p: list[float]) -> list[float]`, and `write_macros(results: dict, path: Path) -> None`.
 - [ ] Write tests: a hand-worked 2x2 table; `holm([0.01, 0.04]) == [0.02, 0.04]`; 95% CIs cover a known zero difference in 93% to 97% of 2,000 simulated datasets.
 - [ ] Tables: cohort; planted versus natural sensitivity, with specificity; precision, recall, and F1 before and after verification; layer contributions; reviewer workload; subgroups by age, sex, race and ethnicity, and note length.
-- [ ] Sensitivity analyses: 3-character matching; coder-corrected labels; missing decisions excluded.
+- [ ] Sensitivity analyses: 3-character matching; panel-corrected labels; missing decisions excluded.
 - [ ] Figure: sensitivity by error class and verifier, with natural errors alongside.
 - [ ] Implement, run `pytest tests/study`, and commit.
 
 ### Task 7: Pilot gate
 - [ ] Run everything on the MDACE pilot charts and 100 MIMIC-IV development charts. Record parse rate, runtime, error counts, and the design effect.
-- [ ] A certified coder checks at least 20 planted errors per class.
-- [ ] Continue only if at least 95% of LLM outputs parse, each LLM beats a most-frequent-codes baseline on micro-F1, and at least 90% of checked planted errors in each class are confirmed. Drop or rebuild a class that fails.
+- [ ] The LLM panel checks at least 20 planted errors per class. Before its verdicts are used, measure its agreement with MDACE human annotations on pilot charts.
+- [ ] Continue only if at least 95% of LLM outputs parse, each LLM beats a most-frequent-codes baseline on micro-F1, and the panel confirms at least 90% of checked planted errors in each class. Drop or rebuild a class that fails.
 - [ ] Report the expected CI width for H1. Set the MIMIC-IV test size from the measured design effect and runtime; the starting assumption is 500 to 1,000 charts.
 
 ### Task 8: Freeze and run
@@ -160,9 +159,11 @@ If MIMIC-III text cannot be restored, stop and return to the author. The spec's 
 - [ ] Generate test outputs once. Save prompts, raw responses, model digests, seeds, and environment details.
 - [ ] Label any later analysis as post hoc.
 
-### Task 9: Coder review
-- [ ] Two certified coders independently review about 300 codes in a local tool, blinded to source and verifier decision. A third resolves disagreements.
-- [ ] Sample accepted and rejected codes separately within each dataset, and weight the results back to the full test set. Report Cohen kappa and coder-adjusted estimates with CIs.
+### Task 9: Panel review
+- [ ] At least two local models judge about 300 codes, blinded to source and verifier decision. No panel model may be a generator, V4, or the mention labeler. Disagreements are reported as unresolved, not forced.
+- [ ] Measure panel sensitivity and specificity on MDACE codes with human annotations, and carry that error into the panel-adjusted estimates.
+- [ ] Sample accepted and rejected codes separately within each dataset, and weight the results back to the full test set. Report Cohen kappa between models with CIs.
+- [ ] If a qualified person is available, they independently check about 100 of the same codes. Report their agreement with the panel. If not, state the lack of new human review as a main limitation.
 
 ### Task 10: Manuscript
 **Files:** Create `manuscript_v3/` with `main.tex`, generated `macros.tex`, tables, figures, and a supplement.

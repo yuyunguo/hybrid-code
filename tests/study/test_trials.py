@@ -4,7 +4,7 @@ import json
 import numpy as np
 
 from study.plant import PlantContext
-from study.trials import natural_trials, planted_trials, reference_trials, run_trials, tabulate
+from study.trials import h1_arms, natural_trials, planted_trials, reference_trials, run_trials, tabulate
 from study.verify import AcceptAll, Catalog
 from tests.study.fictional import chart
 
@@ -47,3 +47,16 @@ def test_natural_codes_are_scored_against_the_reference(tmp_path):
     assert len(path.read_text().splitlines()) == 1
     assert "pneumonia" not in json.dumps(path.read_text())
     assert isinstance(np.asarray(table.patient_id)[0], str)
+
+
+def test_h1_arms_hold_only_valid_wrong_codes(tmp_path):
+    """Invalid proposals and structural plants are reported apart from H1."""
+    charts = [chart()]
+    rows = [{"chart_id": "c1", "model": "m", "codes": ["J189", "Q9999", "I10"], "status": "ok"}]
+    path = tmp_path / "d.jsonl"
+    trials = natural_trials(charts, rows) + planted_trials(charts, CONTEXT, seed=42)
+    run_trials(trials, charts, "V3", AcceptAll(), path)
+    planted, natural = h1_arms(charts, tabulate(charts, path), "V3")
+    assert natural["code"].tolist() == ["I10"]
+    assert set(planted["group"]) == {"specificity", "unsupported"}
+    assert not natural["rejected"].any()
