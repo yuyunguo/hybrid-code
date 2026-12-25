@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.bbl
+*.blg
+*.spl
+*.bcf
+*.run.xml
+texput.log
+
+# Compiled Documents
+*.pdf
+*.docx
+*.rtf
+~$*
+
+# Data Files (uncomment if needed)
+# *.csv
+# *.json
+# *.pkl
+
+# Results & Outputs
+results/
+output/
+*.cache
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Documentation artifacts
+*.md.backup
+*.tex.backup
+
+# Study data and case-level outputs (credentialed data; never commit)
+study_data/
+.superpowers/
