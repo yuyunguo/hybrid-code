@@ -7,6 +7,7 @@ skipped, so the rules never bar more than the source text says.
 import logging
 import re
 import xml.etree.ElementTree as ElementTree
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -135,17 +136,27 @@ def _targets_for(code: str, year: int) -> tuple[Target, ...]:
     return tuple(t for rule in rules if _within(code, rule.source) for t in rule.targets)
 
 
+@lru_cache(maxsize=None)
+def _sorted_codes(year: int) -> list[str]:
+    return sorted(load_edition(year).billable)
+
+
+@lru_cache(maxsize=None)
+def _barred(code: str, year: int) -> frozenset[str]:
+    codes = _sorted_codes(year)
+    barred: set[str] = set()
+    for low, high in _targets_for(code, year):
+        # "~" sorts after every code character, so this covers all children of high.
+        barred.update(codes[bisect_left(codes, low): bisect_right(codes, high + "~")])
+    return frozenset(barred - {code})
+
+
 def excludes1(code: str, edition: int) -> set[str]:
     """Return billable codes that Excludes1 notes on this code or its parents bar."""
-    own = normalize(code)
-    targets = _targets_for(own, edition)
-    return {
-        other
-        for other in load_edition(edition).billable
-        if other != own and any(_within(other, target) for target in targets)
-    }
+    return set(_barred(normalize(code), edition))
 
 
+@lru_cache(maxsize=None)
 def conflicts(first: str, second: str, edition: int) -> bool:
     """Return whether an Excludes1 note on either code bars the other."""
     a, b = normalize(first), normalize(second)
