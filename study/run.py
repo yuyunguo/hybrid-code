@@ -4,7 +4,7 @@ import hashlib
 import logging
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Any, Callable, Sequence
 
 from study.charts import Chart, split
 from study.cohort import load_mimiciv
@@ -67,9 +67,17 @@ def judge_for(group: str) -> str:
     return GENERATORS[1] if group == GENERATORS[0] else GENERATORS[0]
 
 
+def labeled_charts(rows: Sequence[dict[str, Any]]) -> set[str]:
+    """Return charts that need no labeling: labeled, retried in halves, or without candidates."""
+    return {
+        row["chart_id"] for row in rows
+        if row["mentions"] or not row["candidates"] or row.get("retried")
+    }
+
+
 def label_mdace(charts: Sequence[Chart], client: OllamaClient, path: Path) -> None:
     """Label mentions of uncoded conditions, saving as it goes."""
-    done = {row["chart_id"] for row in read_rows(path)}
+    done = labeled_charts(read_rows(path))
     every = load_mdace_charts()
     for chart in charts:
         if chart.chart_id in done:
@@ -77,7 +85,7 @@ def label_mdace(charts: Sequence[Chart], client: OllamaClient, path: Path) -> No
         candidates = find_candidates(chart, every, CANDIDATES_PER_CHART, CONFIG.seed)
         mentions = label_mentions(chart, candidates, LABELER, client)
         row = {"chart_id": chart.chart_id, "candidates": len(candidates),
-               "mentions": [[m.code, m.label] for m in mentions]}
+               "mentions": [[m.code, m.label] for m in mentions], "retried": True}
         append_row(path, row)
 
 

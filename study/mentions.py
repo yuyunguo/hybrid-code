@@ -5,15 +5,18 @@ A local model that is neither a generator nor a verifier labels each mention.
 No cue-word list is used, so planting shares no rules with V3.
 """
 import json
+import logging
 import re
 from dataclasses import dataclass
-from typing import Any, Protocol, Sequence
+from typing import Any, Optional, Protocol, Sequence
 
 import numpy as np
 
 from study.charts import Chart
 from study.ollama import ModelTimeout, Reply
 from study.plant import Mention
+
+logger = logging.getLogger(__name__)
 
 LABELER = "phi4:latest"
 MIN_PHRASE = 5
@@ -95,19 +98,36 @@ def _excerpt(chart: Chart, candidate: Candidate) -> str:
     return f"{before}[[{chart.text[candidate.begin: candidate.end]}]]{after}"
 
 
-def label_mentions(
+def _labels(
     chart: Chart, candidates: Sequence[Candidate], model: str, client: ChatClient
-) -> tuple[Mention, ...]:
-    """Label each candidate; those without a usable label are dropped."""
-    if not candidates:
-        return ()
+) -> Optional[dict[int, Any]]:
+    """Return labels by number, or None if the reply was unusable."""
     excerpts = [f"{i}. {_excerpt(chart, c)}" for i, c in enumerate(candidates, start=1)]
     try:
         reply = client.chat(model, SYSTEM, INSTRUCTIONS + "\n\n".join(excerpts), SCHEMA)
-        rows = json.loads(reply.content)["labels"] if reply.finished else []
-        labels = {int(row["id"]): row["label"] for row in rows}
+        rows = json.loads(reply.content)["labels"] if reply.finished else None
+        return None if rows is None else {int(row["id"]): row["label"] for row in rows}
     except (ModelTimeout, ValueError, KeyError, TypeError):
+        return None
+
+
+def label_mentions(
+    chart: Chart, candidates: Sequence[Candidate], model: str, client: ChatClient
+) -> tuple[Mention, ...]:
+    """Label each candidate, retrying a failed reply in halves.
+
+    Candidates that still have no usable label are dropped, and logged by count.
+    """
+    if not candidates:
         return ()
+    labels = _labels(chart, candidates, model, client)
+    if labels is None:
+        logger.warning("Labeling reply unusable for %d mentions", len(candidates))
+        if len(candidates) == 1:
+            return ()
+        middle = len(candidates) // 2
+        return (label_mentions(chart, candidates[:middle], model, client)
+                + label_mentions(chart, candidates[middle:], model, client))
     return tuple(
         Mention(c.code, labels[i]) for i, c in enumerate(candidates, start=1)
         if labels.get(i) in LABELS

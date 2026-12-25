@@ -47,3 +47,16 @@ def test_labels_attach_by_number_and_unknown_ones_are_dropped():
     mentions = label_mentions(chart(), candidates, "m", Client())
     assert mentions == (Mention(candidates[0].code, "denied"), Mention(candidates[1].code, "past"))
     assert TEXT[candidates[0].begin:candidates[0].end].lower() in {"chest pain", "appendicitis"}
+
+
+def test_a_failed_reply_is_retried_in_halves_so_one_bad_mention_costs_only_itself():
+    """A reply that fails for the whole list must not drop every label in the chart."""
+    class Client:
+        def chat(self, model, system, user, schema):
+            if "[[appendicitis]]" in user.lower():
+                return Reply('{"labels": [', False, 1, 1)
+            return Reply(json.dumps({"labels": [{"id": 1, "label": "denied"}]}), True, 1, 1)
+
+    candidates = find_candidates(chart(), OTHERS, limit=5, seed=1)
+    mentions = label_mentions(chart(), candidates, "m", Client())
+    assert mentions == (Mention("R079", "denied"),)
