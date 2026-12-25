@@ -1,0 +1,26 @@
+"""Test charts stay locked until the analysis plan is approved."""
+import hashlib
+
+import pytest
+
+from study.run import LockedTestSet, require_unlocked
+
+
+def test_test_set_is_locked_without_an_approved_plan(tmp_path):
+    with pytest.raises(LockedTestSet):
+        require_unlocked("test", tmp_path)
+
+
+def test_development_charts_are_never_locked(tmp_path):
+    require_unlocked("dev", tmp_path)
+
+
+def test_changed_plan_locks_the_test_set_again(tmp_path):
+    plan = tmp_path / "analysis-plan-v1.md"
+    plan.write_text("approved text")
+    digest = hashlib.sha256(plan.read_bytes()).hexdigest()
+    (tmp_path / "analysis-plan-v1.sha256").write_text(digest)
+    require_unlocked("test", tmp_path)
+    plan.write_text("edited after approval")
+    with pytest.raises(LockedTestSet):
+        require_unlocked("test", tmp_path)
