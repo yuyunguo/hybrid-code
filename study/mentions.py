@@ -31,15 +31,16 @@ INSTRUCTIONS = (
     "current: the patient has it now, including long-term conditions.\n"
     "unclear: anything else, such as a family member's condition, a risk, or a possibility.\n\n"
 )
-SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {"labels": {"type": "array", "items": {
+
+def _schema(count: int) -> dict[str, Any]:
+    """Require one label per mention; without this, some replies are empty lists."""
+    label = {
         "type": "object",
         "properties": {"id": {"type": "integer"}, "label": {"type": "string", "enum": LABELS}},
         "required": ["id", "label"],
-    }}},
-    "required": ["labels"],
-}
+    }
+    labels = {"type": "array", "items": label, "minItems": count, "maxItems": count}
+    return {"type": "object", "properties": {"labels": labels}, "required": ["labels"]}
 
 
 class ChatClient(Protocol):
@@ -104,9 +105,10 @@ def _labels(
     """Return labels by number, or None if the reply was unusable."""
     excerpts = [f"{i}. {_excerpt(chart, c)}" for i, c in enumerate(candidates, start=1)]
     try:
-        reply = client.chat(model, SYSTEM, INSTRUCTIONS + "\n\n".join(excerpts), SCHEMA)
-        rows = json.loads(reply.content)["labels"] if reply.finished else None
-        return None if rows is None else {int(row["id"]): row["label"] for row in rows}
+        reply = client.chat(
+            model, SYSTEM, INSTRUCTIONS + "\n\n".join(excerpts), _schema(len(candidates)))
+        rows = json.loads(reply.content)["labels"] if reply.finished else []
+        return {int(row["id"]): row["label"] for row in rows} or None
     except (ModelTimeout, ValueError, KeyError, TypeError):
         return None
 

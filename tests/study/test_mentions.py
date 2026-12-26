@@ -60,3 +60,17 @@ def test_a_failed_reply_is_retried_in_halves_so_one_bad_mention_costs_only_itsel
     candidates = find_candidates(chart(), OTHERS, limit=5, seed=1)
     mentions = label_mentions(chart(), candidates, "m", Client())
     assert mentions == (Mention("R079", "denied"),)
+
+
+def test_the_reply_format_requires_one_label_per_mention():
+    """phi4 answered some charts with a valid but empty list."""
+    seen = []
+
+    class Client:
+        def chat(self, model, system, user, schema):
+            seen.append(schema["properties"]["labels"])
+            return Reply('{"labels": []}', True, 1, 1)
+
+    candidates = find_candidates(chart(), OTHERS, limit=5, seed=1)
+    assert label_mentions(chart(), candidates, "m", Client()) == ()
+    assert [(s["minItems"], s["maxItems"]) for s in seen] == [(2, 2), (1, 1), (1, 1)]
