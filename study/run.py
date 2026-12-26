@@ -10,12 +10,16 @@ from study.charts import Chart, split
 from study.cohort import load_mimiciv
 from study.config import ROOT, StudyConfig
 from study.db import connect
+from study.evidence import search_items
 from study.generate import GENERATORS, run_generation
 from study.mdace import load_mdace
 from study.mentions import LABELER, find_candidates, label_mentions, phrases_by_code
 from study.ollama import OllamaClient
-from study.panel import PANEL, choose_items, judge_items
+from study.panel import PANEL, Item, choose_items, judge_items
 from study.plant import Mention, PlantContext
+from study.review import Session, build_questions, make_server
+from study.review_sample import PILOT_COUNTS, choose_review, search_list
+from study.review_setup import all_searches, check_search
 from study.trials import (
     Trial, append_row, natural_trials, planted_trials, read_rows, reference_trials, run_trials,
 )
@@ -146,16 +150,58 @@ def panel(dataset: str, part: str, charts: Sequence[Chart]) -> None:
         judge_items(items, charts, model, OllamaClient(), path)
 
 
+def gate_items(charts: Sequence[Chart], trials: Sequence[Trial]) -> list[Item]:
+    """Return the human-assigned codes sampled for the panel, used to test the search."""
+    codes = {chart.chart_id: chart.codes for chart in charts}
+    items = choose_items(charts, trials, PANEL_REFERENCES, PANEL_NATURALS, CONFIG.seed)
+    return [item for item in items if item.code in codes[item.chart_id]]
+
+
+def search(dataset: str, part: str, charts: Sequence[Chart]) -> None:
+    """Have two models list evidence lines for the test codes and the review codes."""
+    trials = build_trials(dataset, part, charts)
+    review = search_list(choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed))
+    wanted = {(i.chart_id, i.code) for i in [*gate_items(charts, trials), *review]}
+    items = [Item(chart_id, code) for chart_id, code in sorted(wanted)]
+    logger.info("Evidence search: %d codes", len(items))
+    for model in PANEL:
+        path = CONFIG.data_dir / "evidence" / f"{dataset}_{part}.jsonl"
+        search_items(items, charts, model, OllamaClient(), path)
+
+
+def review(dataset: str, part: str, charts: Sequence[Chart], reviewer: str, port: int) -> None:
+    """Open the local review page, if the evidence search passed its test."""
+    trials = build_trials(dataset, part, charts)
+    items = choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed)
+    gate = gate_items(charts, trials)
+    rows = read_rows(CONFIG.data_dir / "evidence" / f"{dataset}_{part}.jsonl")
+    wanted = [*gate, *search_list(items)]
+    searches = all_searches(wanted, charts, load_mdace_charts(), rows, PANEL)
+    check_search(gate, charts, searches)
+    path = CONFIG.data_dir / "review" / f"{dataset}_{part}_{reviewer}.jsonl"
+    server = make_server(Session(build_questions(items, charts, searches), path), port)
+    logger.info("Open http://127.0.0.1:%d in a browser. Press Control-C to stop.", port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        logger.info("Stopped. Answers are saved.")
+    finally:
+        server.server_close()
+
+
 def main() -> None:
     """Run one step for one dataset and part."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["generate", "mentions", "verify", "panel"])
+    parser.add_argument(
+        "step", choices=["generate", "mentions", "verify", "panel", "search", "review"])
     parser.add_argument("--dataset", choices=["mimiciv", "mdace"], required=True)
     parser.add_argument("--part", choices=["dev", "confirm", "test"], default="dev")
     parser.add_argument("--n", type=int, default=100)
     parser.add_argument("--model", choices=GENERATORS)
     parser.add_argument("--verifiers", nargs="+", default=["V0", "V1", "V2", "V3"])
     parser.add_argument("--kinds", nargs="+", default=["natural", "reference", "planted"])
+    parser.add_argument("--reviewer", choices=["author", "independent"], default="author")
+    parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     charts = load_charts(args.dataset, args.part, args.n)
@@ -169,6 +215,10 @@ def main() -> None:
         label_mdace(charts, OllamaClient(), path)
     elif args.step == "panel":
         panel(args.dataset, args.part, charts)
+    elif args.step == "search":
+        search(args.dataset, args.part, charts)
+    elif args.step == "review":
+        review(args.dataset, args.part, charts, args.reviewer, args.port)
     else:
         verify(args.dataset, args.part, charts, args.verifiers, args.kinds)
 

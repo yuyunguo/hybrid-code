@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code review</title>
+<style>
+:root { --bg:#f6f7f8; --card:#fff; --ink:#1b2227; --soft:#5c6870; --line:#d9dee2; --main:#0b5c7a; --mark:#fff1c2; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2327; --ink:#e8ecee; --soft:#9fabb3; --line:#343d43; --main:#6cc0df; --mark:#4d4112; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:860px; margin:0 auto; padding:20px 20px 150px; }
+header { display:flex; justify-content:space-between; align-items:center; color:var(--soft); font-size:14px; }
+progress { width:100%; height:6px; accent-color:var(--main); }
+h1 { font-size:18px; margin:20px 0 8px; }
+.codes { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+.code, .excerpt, details, #chart { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+.code b { color:var(--main); display:block; }
+.code span { font-size:19px; font-weight:600; }
+.excerpt, #chart { white-space:pre-wrap; margin:10px 0; font:15px/1.55 ui-monospace, Menlo, monospace; overflow-wrap:anywhere; }
+mark { background:var(--mark); color:inherit; }
+details { margin:14px 0; font-size:14px; }
+button { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; cursor:pointer; }
+button:hover, button:focus-visible { border-color:var(--main); outline:2px solid var(--main); outline-offset:1px; }
+button.chosen { background:var(--main); color:var(--bg); }
+footer { position:fixed; inset:auto 0 0; background:var(--card); border-top:1px solid var(--line); padding:12px 20px; }
+footer div { max-width:860px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; }
+kbd { color:var(--soft); font-size:12px; margin-left:6px; }
+.chosen kbd { color:inherit; }
+.push { margin-left:auto; }
+#error { color:#c0392b; min-height:1.5em; }
+</style>
+</head>
+<body>
+<main>
+<header><span id="count"></span><span id="left"></span></header>
+<progress id="bar" value="0" max="1"></progress>
+<h1 id="ask"></h1>
+<div class="codes" id="codes"></div>
+<details><summary>How to decide</summary>
+<p><b>Correct:</b> the chart documents that the patient has this condition or status during this admission, and nothing contradicts the type, site, severity, or other detail in the title.</p>
+<p><b>Incorrect:</b> it is not documented, is denied or ruled out, is fully in the past while the title describes a current condition, belongs to someone else, or differs in detail.</p>
+<p><b>Unsure:</b> the chart does not settle it. If the excerpts are not enough, open the full chart.</p>
+<p>For two codes, choose the one that fits better. Choose "Both fit" only if either code would be acceptable.</p></details>
+<h1 id="found"></h1>
+<div id="excerpts"></div>
+<button id="open">Show full chart</button>
+<div id="chart" hidden></div>
+<p id="error" role="alert"></p>
+</main>
+<footer><div id="answers"></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { correct:"Correct", incorrect:"Incorrect", unsure:"Unsure", first:"First code", second:"Second code", both:"Both fit", neither:"Neither fits" };
+let total = 0, saved = {}, now = null, started = 0, opened = false, busy = false;
+const el = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+async function get(path) { const r = await fetch(path); if (!r.ok) throw new Error(); return r.json(); }
+const fail = () => { $("error").textContent = "Could not reach the review program. Check that it is still running, then try again."; };
+async function show(id) {
+  try { now = await get("/api/question/" + id); } catch { return fail(); }
+  $("error").textContent = ""; opened = false; started = Date.now();
+  const pair = now.codes.length === 2, done = Object.keys(saved).length;
+  $("count").textContent = "Code " + id + " of " + total;
+  $("left").textContent = done === total ? "All answered. Thank you!" : done + " answered";
+  $("bar").max = total; $("bar").value = done;
+  $("ask").textContent = pair ? "Which code fits this admission better?" : "Does this code belong on the final list for this admission?";
+  $("codes").replaceChildren(...now.codes.map((c, i) => { const box = el("div", "", "code"); box.append(el("b", (pair ? ["First: ", "Second: "][i] : "") + c.code), el("span", c.title)); return box; }));
+  $("found").textContent = now.excerpts.length ? "Related passages (" + now.excerpts.length + ")" : "No related passage was found. Check the full chart if needed.";
+  $("excerpts").replaceChildren(...now.excerpts.map(t => el("div", t, "excerpt")));
+  $("chart").hidden = true; $("chart").replaceChildren(); $("open").textContent = "Show full chart";
+  const buttons = now.answers.map((a, i) => { const b = el("button", LABELS[a], saved[id] === a ? "chosen" : ""); b.append(el("kbd", i + 1)); b.onclick = () => answer(a); return b; });
+  const back = el("button", "Back", "push"), next = el("button", "Skip");
+  back.onclick = () => id > 1 && show(id - 1); next.onclick = () => id < total && show(id + 1);
+  $("answers").replaceChildren(...buttons, back, next);
+  scrollTo(0, 0);
+}
+async function answer(a) {
+  if (busy) return; busy = true;
+  try {
+    const r = await fetch("/api/answer", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ id:now.id, answer:a, seconds:Math.round((Date.now() - started) / 1000), opened_chart:opened }) });
+    if (!r.ok) throw new Error();
+    saved[now.id] = a; await show(nextOpen(now.id));
+  } catch { fail(); } finally { busy = false; }
+}
+function nextOpen(from) { for (let k = 1; k <= total; k++) { const id = (from - 1 + k) % total + 1; if (!saved[id]) return id; } return from; }
+$("open").onclick = async () => {
+  if (!$("chart").hidden) { $("chart").hidden = true; $("open").textContent = "Show full chart"; return; }
+  let c; try { c = await get("/api/chart/" + now.id); } catch { return fail(); }
+  let at = 0; const parts = [];
+  for (const [b, e] of c.spans) { parts.push(c.text.slice(at, b), el("mark", c.text.slice(b, e))); at = e; }
+  $("chart").replaceChildren(...parts, c.text.slice(at)); $("chart").hidden = false; opened = true; $("open").textContent = "Hide full chart";
+};
+addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !now) return; const a = now.answers[Number(e.key) - 1]; if (a) answer(a); });
+get("/api/progress").then(p => { total = p.total; saved = p.answers; show(nextOpen(total)); }).catch(fail);
+</script>
+</body>
+</html>
