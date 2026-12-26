@@ -151,7 +151,7 @@ C1 is checked with `/clarity-review` and by one human reader outside the project
 
 ### Task 7: Pilot gate
 - [ ] Run everything on the MDACE pilot charts and 100 MIMIC-IV development charts. Record parse rate, runtime, error counts, and the design effect.
-- [ ] The LLM panel checks at least 20 planted errors per class. Before its verdicts are used, measure its agreement with MDACE human annotations on pilot charts.
+- [ ] The LLM panel checks at least 20 planted errors per class. Before its verdicts are used, measure its agreement with MDACE human annotations on pilot charts. *Fixed before any panel verdict, 2026-12-26:* the panel is `qwen3.8:latest` and `llama3.1:8b-instruct-q8_0`. Each judges one code per request, in random order, with no mention of its source. A planted error counts as confirmed only if both models say incorrect; the denominator is every checked plant, and disagreements are reported as unresolved. Nonexistent codes are confirmed by the official code tables, not by the panel. Agreement with human annotation uses 4 coded and up to 2 uncoded proposed codes per chart and generator.
 - [ ] Continue only if at least 95% of LLM outputs parse, each LLM beats a most-frequent-codes baseline on micro-F1, and the panel confirms at least 90% of checked planted errors in each class. Drop or rebuild a class that fails.
 - [ ] Report the expected CI width for H1. Set the MIMIC-IV test size from the measured design effect and runtime; the starting assumption is 500 to 1,000 charts.
 

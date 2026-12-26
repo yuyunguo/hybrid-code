@@ -14,6 +14,7 @@ from study.generate import GENERATORS, run_generation
 from study.mdace import load_mdace
 from study.mentions import LABELER, find_candidates, label_mentions, phrases_by_code
 from study.ollama import OllamaClient
+from study.panel import PANEL, choose_items, judge_items
 from study.plant import Mention, PlantContext
 from study.trials import (
     Trial, append_row, natural_trials, planted_trials, read_rows, reference_trials, run_trials,
@@ -24,6 +25,8 @@ logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
 MDACE_DEV_PATIENTS = 50
 LABEL_BATCH = 25
+# Pilot panel sample: codes per chart, and per chart and model.
+PANEL_REFERENCES, PANEL_NATURALS = 4, 2
 # V3 was tuned on the first 300 sampled development charts, so checks start after them.
 TUNING_CHARTS = 300
 MDACE_FOLDER = CONFIG.data_dir / "external" / "mdace" / "MDACE-main"
@@ -133,10 +136,20 @@ def verify(
             run_trials(mine, charts, "V4", LlmVerifier(model, OllamaClient()), path)
 
 
+def panel(dataset: str, part: str, charts: Sequence[Chart]) -> None:
+    """Have each panel model judge the same blinded codes, one model after the other."""
+    items = choose_items(
+        charts, build_trials(dataset, part, charts), PANEL_REFERENCES, PANEL_NATURALS, CONFIG.seed)
+    logger.info("Panel sample: %d codes", len(items))
+    for model in PANEL:
+        path = CONFIG.data_dir / "panel" / f"{dataset}_{part}.jsonl"
+        judge_items(items, charts, model, OllamaClient(), path)
+
+
 def main() -> None:
     """Run one step for one dataset and part."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["generate", "mentions", "verify"])
+    parser.add_argument("step", choices=["generate", "mentions", "verify", "panel"])
     parser.add_argument("--dataset", choices=["mimiciv", "mdace"], required=True)
     parser.add_argument("--part", choices=["dev", "confirm", "test"], default="dev")
     parser.add_argument("--n", type=int, default=100)
@@ -154,6 +167,8 @@ def main() -> None:
     elif args.step == "mentions":
         path = CONFIG.data_dir / "mentions" / f"mdace_{args.part}.jsonl"
         label_mdace(charts, OllamaClient(), path)
+    elif args.step == "panel":
+        panel(args.dataset, args.part, charts)
     else:
         verify(args.dataset, args.part, charts, args.verifiers, args.kinds)
 
