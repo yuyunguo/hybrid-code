@@ -9,7 +9,7 @@ from study.ollama import ModelTimeout, Reply, fit_note
 from study.verify.base import Decision
 
 MIN_RUN = 3
-# Smallest quote match that counts as evidence. 1.0 means word for word.
+# Smallest quote match that counts as evidence. 1.0 still allows exact fragments joined together.
 MIN_QUOTE_MATCH = 1.0
 SYSTEM = (
     "You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code "
