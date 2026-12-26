@@ -12,6 +12,7 @@ from study.charts import Chart
 from study.icd import is_valid
 from study.plant import ERROR_CLASSES, STRUCTURAL, PlantContext, plant
 from study.verify.base import Verifier
+from study.verify.llm import MIN_QUOTE_MATCH
 
 
 @dataclass(frozen=True)
@@ -99,7 +100,11 @@ def run_trials(
 
 
 def tabulate(charts: Sequence[Chart], path: Path) -> pd.DataFrame:
-    """Return one row per scored code. In planted trials only the target is scored."""
+    """Return one row per scored code. In planted trials only the target is scored.
+
+    Quote rejections are read under the current cutoff, because some rows were
+    saved under a stricter one.
+    """
     by_id = {chart.chart_id: chart for chart in charts}
     rows = []
     for row in read_rows(path):
@@ -107,6 +112,8 @@ def tabulate(charts: Sequence[Chart], path: Path) -> pd.DataFrame:
         for code, verdict, layer, score in row["decisions"]:
             if row["kind"] == "planted" and code != row["target"]:
                 continue
+            if layer == "quote" and score is not None and score >= MIN_QUOTE_MATCH:
+                verdict, layer = "accept", "none"
             rows.append({
                 "verifier": row["verifier"], "patient_id": chart.patient_id,
                 "chart_id": chart.chart_id, "kind": row["kind"], "group": row["group"],

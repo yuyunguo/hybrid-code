@@ -78,3 +78,19 @@ def test_scores_are_saved_and_a_changed_plant_is_judged_again(tmp_path):
     table = tabulate(charts, path)
     assert table["code"].tolist() == ["R079", "K3580"]
     assert table["score"].tolist() == [0.8, 0.8]
+
+
+def test_saved_quote_rejections_follow_the_current_cutoff(tmp_path):
+    """Rows judged under the stricter first cutoff are read under the tuned one."""
+    class Strict:
+        def verify(self, chart, codes):
+            scores = {"I10": 0.7, "R079": 0.69}
+            return [Decision(c, "reject", "quote", score=scores[c]) if c in scores
+                    else Decision(c, "reject", "llm") for c in codes]
+
+    charts, path = [chart()], tmp_path / "d.jsonl"
+    trial = Trial("c1", "natural", "m", ("I10", "R079", "N179"))
+    run_trials([trial], charts, "V4", Strict(), path)
+    table = tabulate(charts, path)
+    assert list(zip(table.code, table.verdict, table.layer)) == [
+        ("I10", "accept", "none"), ("R079", "reject", "quote"), ("N179", "reject", "llm")]

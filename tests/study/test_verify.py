@@ -159,3 +159,13 @@ def test_llm_decisions_keep_the_quote_score_for_tuning():
 
     assert Decision("I10", "accept", score=1.0).score == 1.0
     assert Decision("I10", "accept").score is None
+
+
+def test_a_quote_with_seventy_percent_of_its_words_in_runs_is_enough():
+    from study.verify.llm import LlmVerifier
+
+    record = "a b c d e f g"
+    enough = {"supported": True, "quote": "a b c d e f g x y z"}  # 7 of 10 words
+    short = {"supported": True, "quote": "a b c d e f x y z"}  # 6 of 9 words
+    assert LlmVerifier._decide("I10", enough, record).verdict == "accept"
+    assert LlmVerifier._decide("I10", short, record).layer == "quote"

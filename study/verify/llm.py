@@ -9,8 +9,9 @@ from study.ollama import ModelTimeout, Reply, fit_note
 from study.verify.base import Decision
 
 MIN_RUN = 3
-# Smallest quote match that counts as evidence. 1.0 still allows exact fragments joined together.
-MIN_QUOTE_MATCH = 1.0
+# Smallest quote match that counts as evidence. Chosen by the preset rule on 100 MIMIC-IV
+# development charts (plan amendment 11).
+MIN_QUOTE_MATCH = 0.7
 SYSTEM = (
     "You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code "
     "against the record and accept it only if the record supports it."
