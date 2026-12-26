@@ -8,6 +8,9 @@ from study.icd import load_edition, normalize
 from study.ollama import ModelTimeout, Reply, fit_note
 from study.verify.base import Decision
 
+MIN_RUN = 3
+# Smallest quote match that counts as evidence. 1.0 means word for word.
+MIN_QUOTE_MATCH = 1.0
 SYSTEM = (
     "You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code "
     "against the record and accept it only if the record supports it."
@@ -44,6 +47,25 @@ def _plain(text: str) -> str:
     return re.sub(r"\W+", " ", text.lower()).strip()
 
 
+def quote_match(quote: str, record: str) -> float:
+    """Return the share of quote words found in the record in runs of at least MIN_RUN words.
+
+    A quote copied exactly scores 1, whatever its length. Both texts are compared
+    without case or punctuation.
+    """
+    quote, record = _plain(quote), _plain(record)
+    if not quote:
+        return 0.0
+    if quote in record:
+        return 1.0
+    words, padded = quote.split(), f" {record} "
+    found = [False] * len(words)
+    for start in range(len(words) - MIN_RUN + 1):
+        if f" {' '.join(words[start:start + MIN_RUN])} " in padded:
+            found[start:start + MIN_RUN] = [True] * MIN_RUN
+    return sum(found) / len(words)
+
+
 class LlmVerifier:
     """Asks one local model about all codes in a chart at once."""
 
@@ -73,7 +95,8 @@ class LlmVerifier:
             return Decision(code, "missing", "llm")
         if not answer["supported"]:
             return Decision(code, "reject", "llm")
-        quote = _plain(str(answer.get("quote", "")))
-        if not quote or quote not in record:
-            return Decision(code, "reject", "quote")
-        return Decision(code, "accept", quote=str(answer["quote"]))
+        quote = str(answer.get("quote", ""))
+        score = quote_match(quote, record)
+        if score < MIN_QUOTE_MATCH:
+            return Decision(code, "reject", "quote", score=score)
+        return Decision(code, "accept", quote=quote, score=score)

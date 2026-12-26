@@ -23,7 +23,9 @@ from study.verify import AcceptAll, Catalog, Legacy, LlmVerifier, Symbolic, Veri
 logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
 MDACE_DEV_PATIENTS = 50
-CANDIDATES_PER_CHART = 25
+LABEL_BATCH = 25
+# V3 was tuned on the first 300 sampled development charts, so checks start after them.
+TUNING_CHARTS = 300
 MDACE_FOLDER = CONFIG.data_dir / "external" / "mdace" / "MDACE-main"
 
 
@@ -55,6 +57,8 @@ def load_mdace_charts() -> tuple[Chart, ...]:
 def load_charts(dataset: str, part: str, n: int) -> list[Chart]:
     """Load development or test charts from one dataset."""
     require_unlocked(part)
+    if dataset == "mimiciv" and part == "confirm":
+        return load_mimiciv("train", TUNING_CHARTS + n, CONFIG.seed)[TUNING_CHARTS:]
     if dataset == "mimiciv":
         return load_mimiciv("train" if part == "dev" else "test", n, CONFIG.seed)
     charts = load_mdace_charts()
@@ -82,8 +86,12 @@ def label_mdace(charts: Sequence[Chart], client: OllamaClient, path: Path) -> No
     for chart in charts:
         if chart.chart_id in done:
             continue
-        candidates = find_candidates(chart, every, CANDIDATES_PER_CHART, CONFIG.seed)
-        mentions = label_mentions(chart, candidates, LABELER, client)
+        candidates = find_candidates(chart, every, None, CONFIG.seed)
+        mentions = [
+            mention for start in range(0, len(candidates), LABEL_BATCH)
+            for mention in label_mentions(
+                chart, candidates[start:start + LABEL_BATCH], LABELER, client)
+        ]
         row = {"chart_id": chart.chart_id, "candidates": len(candidates),
                "mentions": [[m.code, m.label] for m in mentions], "retried": True}
         append_row(path, row)
@@ -108,9 +116,11 @@ def build_trials(dataset: str, part: str, charts: Sequence[Chart]) -> list[Trial
     return trials + planted_trials(charts, context, CONFIG.seed)
 
 
-def verify(dataset: str, part: str, charts: Sequence[Chart], names: Sequence[str]) -> None:
+def verify(
+    dataset: str, part: str, charts: Sequence[Chart], names: Sequence[str], kinds: Sequence[str]
+) -> None:
     """Run the named verifiers. V5 is derived later from V3 and V4."""
-    trials = build_trials(dataset, part, charts)
+    trials = [t for t in build_trials(dataset, part, charts) if t.kind in kinds]
     path = CONFIG.data_dir / "decisions" / f"{dataset}_{part}.jsonl"
     makers: dict[str, Callable[[], Verifier]] = {
         "V0": AcceptAll, "V1": Catalog, "V2": Legacy, "V3": Symbolic}
@@ -128,10 +138,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["generate", "mentions", "verify"])
     parser.add_argument("--dataset", choices=["mimiciv", "mdace"], required=True)
-    parser.add_argument("--part", choices=["dev", "test"], default="dev")
+    parser.add_argument("--part", choices=["dev", "confirm", "test"], default="dev")
     parser.add_argument("--n", type=int, default=100)
     parser.add_argument("--model", choices=GENERATORS)
     parser.add_argument("--verifiers", nargs="+", default=["V0", "V1", "V2", "V3"])
+    parser.add_argument("--kinds", nargs="+", default=["natural", "reference", "planted"])
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     charts = load_charts(args.dataset, args.part, args.n)
@@ -144,7 +155,7 @@ def main() -> None:
         path = CONFIG.data_dir / "mentions" / f"mdace_{args.part}.jsonl"
         label_mdace(charts, OllamaClient(), path)
     else:
-        verify(args.dataset, args.part, charts, args.verifiers)
+        verify(args.dataset, args.part, charts, args.verifiers, args.kinds)
 
 
 if __name__ == "__main__":

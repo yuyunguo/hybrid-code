@@ -72,9 +72,9 @@ def phrases_by_code(charts: Sequence[Chart]) -> dict[str, tuple[str, ...]]:
 
 
 def find_candidates(
-    chart: Chart, charts: Sequence[Chart], limit: int, seed: int
+    chart: Chart, charts: Sequence[Chart], limit: Optional[int], seed: int
 ) -> list[Candidate]:
-    """Return up to `limit` mentions, one per code, whose category the chart lacks."""
+    """Return up to `limit` mentions (None for all), one per code, whose category the chart lacks."""
     others = [c for c in charts if c.patient_id != chart.patient_id]
     coded = {code[:3] for code in chart.codes}
     text = chart.text.lower()

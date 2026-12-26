@@ -4,8 +4,11 @@ import json
 import numpy as np
 
 from study.plant import PlantContext
-from study.trials import h1_arms, natural_trials, planted_trials, reference_trials, run_trials, tabulate
+from study.trials import (
+    Trial, h1_arms, natural_trials, planted_trials, reference_trials, run_trials, tabulate,
+)
 from study.verify import AcceptAll, Catalog
+from study.verify.base import Decision
 from tests.study.fictional import chart
 
 CONTEXT = PlantContext(pool=("I10", "N179", "K3580"), phrases={}, mentions={})
@@ -60,3 +63,18 @@ def test_h1_arms_hold_only_valid_wrong_codes(tmp_path):
     assert natural["code"].tolist() == ["I10"]
     assert set(planted["group"]) == {"specificity", "unsupported"}
     assert not natural["rejected"].any()
+
+
+def test_scores_are_saved_and_a_changed_plant_is_judged_again(tmp_path):
+    class Scored:
+        def verify(self, chart, codes):
+            return [Decision(c, "accept", score=0.8) for c in codes]
+
+    charts, path = [chart()], tmp_path / "d.jsonl"
+    old = Trial("c1", "planted", "negated", ("I10", "R079"), "R079")
+    new = Trial("c1", "planted", "negated", ("I10", "K3580"), "K3580")
+    run_trials([old], charts, "V4", Scored(), path)
+    run_trials([old, new], charts, "V4", Scored(), path)
+    table = tabulate(charts, path)
+    assert table["code"].tolist() == ["R079", "K3580"]
+    assert table["score"].tolist() == [0.8, 0.8]

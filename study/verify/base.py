@@ -15,6 +15,7 @@ class Decision:
     verdict: Verdict
     layer: str = "none"
     quote: Optional[str] = field(default=None, repr=False)
+    score: Optional[float] = None
 
 
 class Verifier(Protocol):

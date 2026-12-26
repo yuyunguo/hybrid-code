@@ -141,3 +141,21 @@ def test_combined_rejects_when_either_part_rejects():
                         fixed("accept", "accept", "missing", "missing"))
     result = combined.verify(chart(), ["A", "B", "C", "D"])
     assert [d.verdict for d in result] == ["accept", "reject", "missing", "reject"]
+
+
+def test_quote_match_scores_words_found_in_runs_of_three():
+    from study.verify.llm import quote_match
+
+    record = "patient has type 2 diabetes with neuropathy and stable angina on aspirin"
+    assert quote_match("type 2 diabetes with neuropathy", record) == 1.0
+    assert quote_match("type 2 diabetes ... stable angina on", record) == 1.0
+    assert quote_match("type 2 diabetes and gout", record) == 0.6
+    assert quote_match("diabetes angina", record) == 0.0
+    assert quote_match("", record) == 0.0
+
+
+def test_llm_decisions_keep_the_quote_score_for_tuning():
+    from study.verify.base import Decision
+
+    assert Decision("I10", "accept", score=1.0).score == 1.0
+    assert Decision("I10", "accept").score is None

@@ -44,3 +44,24 @@ def test_only_charts_whose_labels_all_failed_are_labeled_again():
         {"chart_id": "tried_in_halves", "candidates": 3, "mentions": [], "retried": True},
     ]
     assert labeled_charts(rows) == {"good", "nothing_to_label", "tried_in_halves"}
+
+
+def test_confirmation_charts_come_after_every_chart_used_for_tuning(monkeypatch):
+    from study import run
+
+    monkeypatch.setattr(run, "load_mimiciv", lambda split, n, seed: [f"{split}{i}" for i in range(n)])
+    assert run.load_charts("mimiciv", "confirm", 2) == ["train300", "train301"]
+
+
+def test_every_candidate_is_labeled_in_batches(monkeypatch, tmp_path):
+    from study import run
+    from study.trials import read_rows
+    from tests.study.fictional import chart
+
+    sizes = []
+    monkeypatch.setattr(run, "load_mdace_charts", lambda: ())
+    monkeypatch.setattr(run, "find_candidates", lambda *a: list(range(60)))
+    monkeypatch.setattr(run, "label_mentions", lambda c, batch, m, cl: sizes.append(len(batch)) or ())
+    run.label_mdace([chart()], None, tmp_path / "m.jsonl")
+    assert sizes == [25, 25, 10]
+    assert read_rows(tmp_path / "m.jsonl")[0]["candidates"] == 60

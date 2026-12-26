@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-25-verifier-stress-test-design.md`. Where the two differ, this plan takes precedence once the author approves it.
 
-**Status:** Approved by the author on 2026-12-25, with amendments 8 and 9 added the same day after an early look at pilot charts.
+**Status:** Approved by the author on 2026-12-25, with amendments 8 and 9 added the same day after an early look at pilot charts, and 10 and 11 on 2026-12-26 after the pilot.
 
 ## Terms
 
@@ -40,6 +40,8 @@
 7. **One study, two outlets.** The arXiv replacement and the JMIR submission share the same results. The audit of the archived 1,000-note run is the motivating pilot.
 8. **H1 compares valid codes only.** Natural errors that are not valid codes are left out of H1 and reported separately, because semantic plants are always valid codes. *Author approved. This change was prompted by pilot data, before any test chart was opened; the paper must say so.*
 9. **A local LLM panel replaces the two certified coders.** *Author preference.* The panel is described as an LLM panel, never as expert or human review. Its accuracy is measured against MDACE's human coder annotations. A human also checks about 100 codes: an independent qualified person if one can be found, otherwise the author, who is an MD.
+10. **All candidate mentions are labeled, not 25 per chart.** *Author approved 2026-12-26, after the pilot gave only 7 past-condition plants.* The class stays in H1 with equal weight.
+11. **V4 quotes may differ slightly from the chart.** *Author approved 2026-12-26, after the pilot.* A quote's score is the share of its words found in the chart in runs of at least three; an exact quote scores 1. Threshold rule, fixed before any scores were seen: among 0.5, 0.6, 0.7, 0.8, 0.9, and 1.0, choose the value with the highest V5 sensitivity plus specificity on codes the models proposed for the first 100 MIMIC-IV development charts; ties go to the stricter value. The choice is then checked once on 100 MIMIC-IV development charts used for no earlier tuning. The 5-point margin does not change.
 
 ## Hypotheses and tests
 

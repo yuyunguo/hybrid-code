@@ -2,7 +2,7 @@
 
 **Working title:** Valid but Wrong: What Verification Layers Catch in Large Language Model-Based ICD-10-CM Coding
 **Target:** JMIR Medical Informatics, Original Paper. Backup: MDPI Bioengineering.
-**Status:** Approved by the author on 2026-12-25. Nine approved amendments are listed in `docs/superpowers/plans/2026-12-25-verifier-stress-test.md`. Where the two differ, the plan takes precedence.
+**Status:** Approved by the author on 2026-12-25. Eleven approved amendments are listed in `docs/superpowers/plans/2026-12-25-verifier-stress-test.md`. Where the two differ, the plan takes precedence.
 **Outlets:** the same study replaces arXiv 2512.23743 and is submitted to JMIR Medical Informatics.
 
 ## 1. Purpose

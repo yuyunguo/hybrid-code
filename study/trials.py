@@ -31,9 +31,9 @@ class Trial:
     target: Optional[str] = None
 
     @property
-    def key(self) -> tuple[str, str, str]:
+    def key(self) -> tuple[str, str, str, Optional[str]]:
         """Identify the trial within one verifier's results."""
-        return (self.chart_id, self.kind, self.group)
+        return (self.chart_id, self.kind, self.group, self.target)
 
 
 def natural_trials(charts: Sequence[Chart], rows: Iterable[dict[str, Any]]) -> list[Trial]:
@@ -82,7 +82,10 @@ def run_trials(
 ) -> None:
     """Judge each trial, saving as it goes. Quotes are not saved, only verdicts."""
     by_id = {chart.chart_id: chart for chart in charts}
-    done = {(r["chart_id"], r["kind"], r["group"]) for r in read_rows(path) if r["verifier"] == name}
+    done = {
+        (r["chart_id"], r["kind"], r["group"], r["target"])
+        for r in read_rows(path) if r["verifier"] == name
+    }
     for trial in trials:
         if trial.key in done:
             continue
@@ -90,7 +93,7 @@ def run_trials(
         row = {
             "verifier": name, "chart_id": trial.chart_id, "kind": trial.kind,
             "group": trial.group, "target": trial.target,
-            "decisions": [[d.code, d.verdict, d.layer] for d in decisions],
+            "decisions": [[d.code, d.verdict, d.layer, d.score] for d in decisions],
         }
         append_row(path, row)
 
@@ -101,13 +104,13 @@ def tabulate(charts: Sequence[Chart], path: Path) -> pd.DataFrame:
     rows = []
     for row in read_rows(path):
         chart = by_id[row["chart_id"]]
-        for code, verdict, layer in row["decisions"]:
+        for code, verdict, layer, score in row["decisions"]:
             if row["kind"] == "planted" and code != row["target"]:
                 continue
             rows.append({
                 "verifier": row["verifier"], "patient_id": chart.patient_id,
                 "chart_id": chart.chart_id, "kind": row["kind"], "group": row["group"],
-                "code": code, "verdict": verdict, "layer": layer,
+                "code": code, "verdict": verdict, "layer": layer, "score": score,
                 "correct": row["kind"] != "planted" and code in chart.codes,
             })
     return pd.DataFrame(rows)
