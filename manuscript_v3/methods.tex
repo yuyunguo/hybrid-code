@@ -1,0 +1,137 @@
+% Methods. Written before any test result was opened. \pending{} marks facts still to be filled in.
+\section{Methods}
+
+\subsection{Study Design}
+We tested whether programs that check automated ICD-10-CM codes (\emph{verifiers}) catch deliberately planted errors more often than the errors that code-generating models make on their own.
+Each verifier read a hospital record and a list of proposed codes, and it accepted or rejected each code.
+We called a rejection of a wrong code a detection.
+Sensitivity was the share of wrong codes rejected, and specificity was the share of correct codes accepted.
+
+The hypotheses, outcome definitions, and statistical tests were fixed in a written plan before any test record was opened.
+A SHA-256 hash of the plan was saved, and the study program refuses to open test records if the plan changes.
+The plan was not deposited in a public registry.
+Section~\ref{sec:pilot} lists the decisions made after we saw pilot results.
+
+\subsection{Data}
+We used two datasets of deidentified records from one hospital in Boston, Massachusetts (Table~\ref{tab:data}).
+
+\textbf{MDACE} contains MIMIC-III inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
+We used all 302 inpatient records with ICD-10-CM codes.
+All annotated notes of an admission were joined into one record.
+We assigned patients at random to a pilot set (53 records from 50 patients) and a test set (the remaining 249 records), so no patient is in both.
+
+\textbf{MIMIC-IV} contains discharge summaries with the ICD-10-CM codes assigned for billing~\cite{mimic4}.
+We used the published split of Edin et al~\cite{edin}: 400 pilot records from the training part and 500 test records drawn at random from the test part.
+Admissions coded in both ICD-9 and ICD-10 were excluded.
+
+The two datasets may share patients, so neither is an external validation of the other.
+
+\begin{table}[ht]
+\centering
+\caption{Datasets and their use.}
+\label{tab:data}
+\begin{tabular}{llll}
+\hline
+Dataset & Pilot records & Test records & Purpose \\
+\hline
+MDACE & 53 & 249 & Planted vs natural errors (H1) \\
+MIMIC-IV & 400 & 500 & Combined verifier (H2) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Natural Errors}
+Two open-weight language models, Gemma~3 (27B)~\cite{gemma3} and gpt-oss (20B)~\cite{gptoss}, proposed diagnosis codes for each record.
+Both ran on a local server with temperature 0, a fixed seed, and a required JSON format, so no note text left our machines.
+Records longer than 70,662 characters were cut at that length to fit the models' context.
+A \emph{natural error} was a proposed code that was not among the record's reference codes.
+It is therefore a disagreement with human coders, not proof of a mistake.
+
+On MIMIC-IV, we also ran the published PLM-ICD classifier~\cite{plmicd,edin} as a descriptive comparison.
+
+\subsection{Planted Errors}
+We planted errors in MDACE records only, because its annotations show which text supports each code.
+For each record and error class, we placed at most one wrong code in the reference code list and scored only that code.
+Table~\ref{tab:plants} defines the classes.
+Four classes are \emph{semantic}: the code exists but is wrong for the patient.
+Two are \emph{structural}: the code breaks a rule of the code book.
+Structural errors served as positive controls, because the rule-based verifier holds the rules they break.
+
+\begin{table}[ht]
+\centering
+\caption{Classes of planted errors.}
+\label{tab:plants}
+\begin{tabular}{lp{11cm}}
+\hline
+Class & How the wrong code was made \\
+\hline
+\multicolumn{2}{l}{\emph{Semantic}} \\
+Wrong specificity & A reference code was replaced by a valid code that differs only in its last character. \\
+Negated & A code was added for a condition that the record says the patient does not have. \\
+Historical & A code was added for a condition that the record says is over. \\
+Unsupported & A valid code, drawn in proportion to its frequency in MDACE, was added when none of the wording annotators had marked for it appeared in the record. \\
+\multicolumn{2}{l}{\emph{Structural}} \\
+Nonexistent & The last character of a reference code was changed so that no edition from 2016 to 2023 contains the code. \\
+Excludes1 conflict & A code was added that an Excludes1 note bars alongside a reference code. \\
+\hline
+\end{tabular}
+\end{table}
+
+For the negated and historical classes, we searched each record for wording that annotators had marked in other patients' records.
+A separate language model, Phi-4~\cite{phi4}, labeled each match as denied, past, current, or unclear.
+We used a model instead of a list of cue words so that planting would share no rules with the verifier under test.
+
+\subsection{Verifiers}
+We compared six verifiers.
+\begin{description}
+\item[V0] accepts every code.
+\item[V1] rejects codes that are not billable in any edition the admission could have used.
+\item[V2] is the auditor from our earlier preprint~\cite{hybridcode}, unchanged and run without its optional language-processing library.
+\item[V3] is a repaired rule-based verifier. It rejects a code if the code is not billable, if the record never mentions the condition, if every mention is negated, if an acute condition is mentioned only as history, or if an Excludes1 note bars it alongside a code with more supporting mentions (both are rejected if tied). Its negation rules follow the approach of NegEx~\cite{negex}. Its vocabulary comes from official code titles, inclusion terms, and the Alphabetic Index, plus a short list of abbreviations. Codes for status, external causes, and places are exempt from the mention rule, because notes rarely name them.
+\item[V4] is a language model that must quote the record to accept a code. A code is rejected if the model calls it unsupported or if less than 70\% of the quote's words appear in the record in runs of at least three words. The generator that proposed a code never judged it: Gemma~3 judged the codes of gpt-oss, and the reverse. Gemma~3 also judged all planted and reference codes, so differences between planted and natural errors for V4 and V5 partly reflect which model judged them. V3, used for H1, is not affected.
+\item[V5] rejects a code if V3 or V4 rejects it.
+\end{description}
+
+V3 was tuned on 300 MIMIC-IV pilot records and never on MDACE.
+
+\subsection{Outcomes and Hypotheses}
+\textbf{H1 (primary).} On MDACE, V3 rejects a larger share of planted semantic errors than of natural errors.
+Natural errors that are not valid codes were left out of this comparison, because planted semantic errors are always valid codes; we report them separately.
+The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally.
+
+\textbf{H2.} On MIMIC-IV, V5 rejects more natural errors than V3 and loses less than 5 percentage points of specificity.
+Pilot data suggested that H2 would fail, with an expected specificity loss of 9.0 points.
+We kept the hypothesis and its margin unchanged.
+
+Descriptive outcomes were rejection rates by error class and generator, H1 repeated for V4 and V5, precision, recall, and $F_1$ before and after each verifier, the V3 rule behind each rejection, and the number of codes a reviewer would read per error found.
+We also report results by age, sex, race and ethnicity, and note length, showing only counts for groups with fewer than 20 records.
+
+\subsection{Statistical Analysis}
+We computed 95\% CIs from 10,000 bootstrap samples of patients, with the same patients resampled in both arms of a comparison.
+\textit{P} values used the bootstrap standard error and a normal approximation, and the Holm method adjusted them for the two hypotheses.
+H1 was supported if the difference was positive and its adjusted \textit{P} value was below .05.
+H2 was supported if the CI for the gain in sensitivity was above 0, the lower limit for the change in specificity was above $-5$ points, and the adjusted \textit{P} value was below .05.
+A code for which a verifier gave no readable answer counted as not rejected.
+
+With 249 records, pilot variance gave an expected 95\% CI of about $\pm$3.5 points for H1 and 80\% power to detect a true difference of 5.0 points.
+
+Because natural errors are disagreements and not proven mistakes, some may be acceptable codes that human coders left out.
+A verifier should accept such codes, which would lower its apparent sensitivity to natural errors.
+We therefore computed a \emph{tipping point}: the share of natural errors that would have to be acceptable codes to erase the difference in H1, if V3 rejected them as often as it rejects correct codes.
+In a second sensitivity analysis, we left out natural errors that share a three-character category with a reference code.
+In a third, we left out records with an unreadable verifier reply.
+
+\subsection{Decisions Made After Pilot Results}
+\label{sec:pilot}
+Five decisions followed pilot results and preceded the opening of test records.
+\begin{enumerate}
+\item H1 was limited to valid codes.
+\item All candidate mentions were labeled for the negated and historical classes, instead of 25 per record, because the first pilot run yielded too few historical errors.
+\item V4 was allowed to quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. Relative to V3, V5 then lost 6.5 percentage points of specificity on those records and 11.7 points on 100 fresh pilot records.
+\item We planned to confirm the planted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them.
+\item After that failure, H1 was reworded to compare planted errors with disagreements with human coders.
+\end{enumerate}
+No person reviewed codes for this study beyond the MDACE annotators.
+
+\subsection{Ethical Considerations}
+\pending{Author to confirm: PhysioNet credentialing, data use agreements, and the ethics determination for secondary use of deidentified data.}
