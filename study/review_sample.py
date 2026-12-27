@@ -122,6 +122,15 @@ def physician_share(
     return [replace(item, item_id=n) for n, item in enumerate(kept, start=1)]
 
 
+def with_coded(items: Sequence[ReviewItem], coded: Sequence[Item]) -> list[ReviewItem]:
+    """Add human-assigned codes as single questions, skipping any already present."""
+    present = {(item.chart_id, item.code) for item in items}
+    extra = [c for c in coded if (c.chart_id, c.code) not in present]
+    return [*items, *(
+        ReviewItem(n, c.chart_id, c.code, "coded", "coded", None, False)
+        for n, c in enumerate(extra, start=len(items) + 1))]
+
+
 def search_list(items: Sequence[ReviewItem]) -> list[Item]:
     """Return each code to search once, grouped by chart so the server can reuse the record."""
     wanted = {(item.chart_id, code) for item in items for code in item.shown()}

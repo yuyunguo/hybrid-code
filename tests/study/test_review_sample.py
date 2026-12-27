@@ -1,6 +1,8 @@
 """The blinded sample a physician reviews."""
 from study.review_sample import (
-    PHYSICIAN_COUNTS, ReviewItem, SourceCounts, choose_review, physician_share, search_list)
+    PHYSICIAN_COUNTS, ReviewItem, SourceCounts, choose_review, physician_share,
+    search_list, with_coded)
+from study.panel import Item
 from study.trials import Trial
 from tests.study.fictional import chart
 
@@ -67,3 +69,9 @@ def test_physician_judges_a_random_part_of_each_group():
     seen = {(i.chart_id, i.code, i.shown()) for i in items}
     assert all((i.chart_id, i.code, i.shown()) in seen for i in part)
     assert PHYSICIAN_COUNTS == SourceCounts(planted=8, natural=10, coded=8)
+
+
+def test_human_assigned_codes_are_added_once_as_single_questions():
+    first = ReviewItem(1, "c1", "I10", "coded", "coded", None, False)
+    more = with_coded([first], [Item("c1", "I10"), Item("c1", "J189")])
+    assert more == [first, ReviewItem(2, "c1", "J189", "coded", "coded", None, False)]

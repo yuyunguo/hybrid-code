@@ -1,7 +1,7 @@
 """Scoring rules fixed before any answer was saved."""
 import pytest
 
-from study.review_score import adjusted_share, model_score, passes_gate, verdict
+from study.review_score import adjusted_share, agreed, model_score, passes_gate, verdict
 
 
 @pytest.mark.parametrize("shown,answer,expected", [
@@ -46,3 +46,14 @@ def test_groups_count_by_their_size_not_by_how_many_were_reviewed():
     groups = ["a"] * 6 + ["b"] * 2
     reviewed = {0: 1.0, 1: 1.0, 6: 0.0, 7: 0.0}
     assert adjusted_share(groups, [0.5] * 8, reviewed) == pytest.approx(0.75)
+
+
+def test_models_must_agree_for_a_verdict_to_count():
+    assert agreed(["wrong", "wrong"]) == "wrong"
+    assert agreed(["correct", "correct"]) == "correct"
+    assert agreed(["wrong", "correct"]) == agreed(["wrong", "unsure"]) == "unsure"
+
+
+def test_human_assigned_codes_must_be_accepted():
+    assert passes_gate(["correct"] * 18 + ["wrong"] * 2, expected="correct")
+    assert not passes_gate(["correct"] * 17 + ["wrong"] * 3, expected="correct")

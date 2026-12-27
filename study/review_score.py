@@ -1,4 +1,4 @@
-"""Score the review by rules fixed before any answer was saved (plan, amendment 13)."""
+"""Score the review by rules fixed before any answer was saved (plan, amendments 13 and 14)."""
 from typing import Literal, Mapping, Sequence
 
 import numpy as np
@@ -24,9 +24,14 @@ def model_score(verdicts: Sequence[Verdict]) -> float:
     return float(np.mean([POINTS[v] for v in verdicts]))
 
 
-def passes_gate(verdicts: Sequence[Verdict]) -> bool:
-    """Tell whether the physician confirmed at least 90% of planted codes as wrong."""
-    return sum(v == "wrong" for v in verdicts) >= MIN_CONFIRMED * len(verdicts)
+def agreed(verdicts: Sequence[Verdict]) -> Verdict:
+    """Return the verdict all models share, or "unsure" if they differ."""
+    return verdicts[0] if len(set(verdicts)) == 1 else "unsure"
+
+
+def passes_gate(verdicts: Sequence[Verdict], expected: Verdict = "wrong") -> bool:
+    """Tell whether at least 90% of codes with a known answer got that answer."""
+    return sum(v == expected for v in verdicts) >= MIN_CONFIRMED * len(verdicts)
 
 
 def adjusted_share(

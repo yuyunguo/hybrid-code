@@ -21,6 +21,7 @@ from study.plant import Mention, PlantContext
 from study.review import Question, Session, build_questions, make_server
 from study.review_sample import (
     PHYSICIAN_COUNTS, PILOT_COUNTS, ReviewItem, choose_review, physician_share, search_list,
+    with_coded,
 )
 from study.review_setup import all_searches, check_search
 from study.trials import (
@@ -186,9 +187,10 @@ def questions_for(
 
 
 def judge(dataset: str, part: str, charts: Sequence[Chart]) -> None:
-    """Have each local model answer every review question from the excerpts."""
+    """Have each local model judge the review codes and the human-assigned test codes."""
     trials = build_trials(dataset, part, charts)
-    items = choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed)
+    items = with_coded(
+        choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed), gate_items(charts, trials))
     questions = questions_for(dataset, part, charts, items, trials)
     for model in PANEL:
         path = CONFIG.data_dir / "excerpt_judge" / f"{dataset}_{part}.jsonl"
