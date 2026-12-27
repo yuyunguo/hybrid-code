@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 _MIMICIV = """
     SELECT a.hadm_id, p.anchor_age + extract(year FROM a.admittime)::int - p.anchor_year,
-           p.gender, a.ethnicity
+           p.gender, a.race
     FROM mimic_core.admissions a JOIN mimic_core.patients p ON p.subject_id = a.subject_id
     WHERE a.hadm_id = ANY(%s)"""
 
