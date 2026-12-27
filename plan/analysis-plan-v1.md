@@ -1,7 +1,7 @@
 # Analysis plan, version 1
 
 **Study:** Do verifiers of automated ICD-10-CM codes catch planted errors more often than natural ones?
-**Status:** DRAFT, not approved. Test charts are locked until the author approves this file and its hash is saved.
+**Status:** Approved by the author on 2026-12-26, before any test chart was opened. The file's SHA-256 hash is saved in `plan/analysis-plan-v1.sha256`; the program refuses to open test charts if the file changes.
 **Written:** 2026-12-26, after pilot work and before any test chart was opened.
 
 ## 1. Data
