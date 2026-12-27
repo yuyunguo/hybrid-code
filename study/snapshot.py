@@ -30,16 +30,27 @@ def load_mimiciv_demographics(charts: Sequence[Chart], conn: connection) -> Demo
         return {str(hadm_id): (age, sex, race) for hadm_id, age, sex, race in cur}
 
 
+def _with_validity(charts: Sequence[Chart], decisions: pd.DataFrame) -> pd.DataFrame:
+    """Mark which codes are valid in the chart's plausible editions."""
+    editions = {chart.chart_id: set(chart.editions) for chart in charts}
+    valid = [is_valid(code, editions[c]) for code, c in zip(decisions["code"], decisions["chart_id"])]
+    return decisions.assign(valid=valid)
+
+
+def save_plm(charts: Sequence[Chart], source: Path, folder: Path, part: str) -> None:
+    """Write PLM-ICD decisions, which are kept apart from the generators' decisions."""
+    decisions = _with_validity(charts, tabulate(charts, source))
+    decisions.to_csv(folder / f"mimiciv_plm_{part}_decisions.csv", index=False)
+
+
 def save_tables(
     charts: Sequence[Chart], demographics: Demographics, decisions: pd.DataFrame,
     folder: Path, name: str,
 ) -> None:
     """Write one table of charts and one of decisions."""
-    editions = {chart.chart_id: set(chart.editions) for chart in charts}
-    valid = [is_valid(code, editions[c]) for code, c in zip(decisions["code"], decisions["chart_id"])]
     folder.mkdir(parents=True, exist_ok=True)
     chart_facts(charts, demographics).to_csv(folder / f"{name}_charts.csv", index=False)
-    decisions.assign(valid=valid).to_csv(folder / f"{name}_decisions.csv", index=False)
+    _with_validity(charts, decisions).to_csv(folder / f"{name}_decisions.csv", index=False)
     logger.info("%s: %d charts, %d decisions", name, len(charts), len(decisions))
 
 
@@ -61,6 +72,9 @@ def main() -> None:
     name = f"{args.dataset}_{args.part}"
     decisions = tabulate(charts, CONFIG.data_dir / "decisions" / f"{name}.jsonl")
     save_tables(charts, groups, decisions, CONFIG.data_dir / "tables", name)
+    plm = CONFIG.data_dir / "plm_icd" / f"decisions_{args.part}.jsonl"
+    if not is_mdace and plm.exists():
+        save_plm(charts, plm, CONFIG.data_dir / "tables", args.part)
 
 
 if __name__ == "__main__":

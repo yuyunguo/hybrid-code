@@ -1,8 +1,10 @@
 """Saved tables: codes, sizes, and groups, never note text."""
+import json
+
 import pandas as pd
 
 from study.db import connect
-from study.snapshot import load_mimiciv_demographics, save_tables
+from study.snapshot import load_mimiciv_demographics, save_plm, save_tables
 from tests.study.fictional import chart
 
 
@@ -25,3 +27,13 @@ def test_mimiciv_query_matches_the_database():
         assert load_mimiciv_demographics([chart(chart_id="-1")], conn) == {}
     finally:
         conn.close()
+
+
+def test_plm_decisions_are_saved_beside_the_main_ones(tmp_path):
+    row = {"verifier": "V0", "chart_id": "c1", "kind": "natural", "group": "plm-icd",
+           "target": None, "decisions": [["J189", "accept", "none", None]]}
+    source = tmp_path / "decisions.jsonl"
+    source.write_text(json.dumps(row) + "\n")
+    save_plm([chart()], source, tmp_path, "test")
+    saved = pd.read_csv(tmp_path / "mimiciv_plm_test_decisions.csv")
+    assert saved.loc[0, "correct"] and saved.loc[0, "valid"]

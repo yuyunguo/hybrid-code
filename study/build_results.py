@@ -25,6 +25,7 @@ CONFIG = StudyConfig()
 ALPHA = 0.05
 MIN_CHARTS = 20
 CATEGORY = 3
+IDS = {"chart_id": str, "patient_id": str}
 LABELS = {
     "specificity": "Wrong detail", "negated": "Negated", "historical": "Historical",
     "unsupported": "Unsupported", "gemma3:27b": "Gemma", "gpt-oss:20b": "GPT-OSS",
@@ -35,9 +36,8 @@ NAMES = {"V3": "V3 rules", "V4": "V4 LLM", "V5": "V5 rules or LLM"}
 
 
 def _load(folder: Path, name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    ids = {"chart_id": str, "patient_id": str}
-    return (pd.read_csv(folder / f"{name}_charts.csv", dtype=ids),
-            pd.read_csv(folder / f"{name}_decisions.csv", dtype=ids))
+    return (pd.read_csv(folder / f"{name}_charts.csv", dtype=IDS),
+            pd.read_csv(folder / f"{name}_decisions.csv", dtype=IDS))
 
 
 def _cohort(charts: pd.DataFrame) -> dict[str, Any]:
@@ -102,6 +102,10 @@ def build(tables: Path, part: str, out: Path, n_boot: int, seed: int) -> None:
                 "category": _gap(_without_near_misses(codes, charts), n_boot, seed),
                 "tipping_by_generator": _tipping_by_generator(codes)}
             draw_figure(made["rates"], out / "figure1")
+        elif (tables / f"mimiciv_plm_{part}_decisions.csv").exists():
+            plm = by_code(pd.read_csv(tables / f"mimiciv_plm_{part}_decisions.csv", dtype=IDS))
+            scores_by_verifier(plm, reference, [v for v in VERIFIERS if v in plm]).to_csv(
+                out / "scores_plm.csv", index=False)
     pairs = codes_for["mimiciv"]
     pairs = pairs[pairs["kind"] == "natural"]
     h2 = h2_test(pairs, n_boot, seed)

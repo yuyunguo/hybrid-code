@@ -36,3 +36,15 @@ def test_figure_is_saved_as_vector_and_image(tmp_path):
     draw_figure(rates, tmp_path / "figure1")
     assert (tmp_path / "figure1.pdf").stat().st_size > 1000
     assert (tmp_path / "figure1.png").stat().st_size > 1000
+
+
+def test_plm_scores_count_every_chart_including_those_without_codes(tmp_path):
+    for name in ("mdace_dev", "mimiciv_dev"):
+        _tables(tmp_path, name)
+    plm = _decisions().query("kind == 'natural' and verifier != 'V4'").assign(group="plm-icd")
+    plm.to_csv(tmp_path / "mimiciv_plm_dev_decisions.csv", index=False)
+    out = tmp_path / "out"
+    build(tmp_path, "dev", out, n_boot=50, seed=1)
+    scores = pd.read_csv(out / "scores_plm.csv").set_index("verifier")
+    # One hit among four reference codes: c1 and c2 list two codes each, but only c1 has output.
+    assert scores.loc["V0", "recall"] == 0.25 and scores.loc["V3", "kept"] == 2
