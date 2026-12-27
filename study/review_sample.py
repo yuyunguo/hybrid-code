@@ -1,6 +1,6 @@
 """Choose the codes a physician reviews, blinded to where each came from."""
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal, Optional, Sequence
 
 import numpy as np
@@ -25,6 +25,8 @@ class SourceCounts:
 
 
 PILOT_COUNTS = SourceCounts(planted=20, natural=20, coded=20)
+# The physician judges this many of the codes above; local models judge them all.
+PHYSICIAN_COUNTS = SourceCounts(planted=8, natural=10, coded=8)
 
 
 @dataclass(frozen=True)
@@ -104,6 +106,20 @@ def choose_review(
         for n, ((source, group, draw), swap) in enumerate(
             zip((drawn[i] for i in order), swaps), start=1)
     ]
+
+
+def physician_share(
+    items: Sequence[ReviewItem], counts: SourceCounts, seed: int
+) -> list[ReviewItem]:
+    """Draw the physician's codes at random within each group, renumbered from 1."""
+    rng = np.random.default_rng(seed)
+    sizes = {"planted": counts.planted, "natural": counts.natural, "coded": counts.coded}
+    kept: list[ReviewItem] = []
+    for source, group in sorted({(item.source, item.group) for item in items}):
+        pool = [item for item in items if (item.source, item.group) == (source, group)]
+        kept += [pool[i] for i in rng.permutation(len(pool))[:sizes[source]]]
+    kept.sort(key=lambda item: item.item_id)
+    return [replace(item, item_id=n) for n, item in enumerate(kept, start=1)]
 
 
 def search_list(items: Sequence[ReviewItem]) -> list[Item]:

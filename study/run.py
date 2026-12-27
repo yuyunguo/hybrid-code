@@ -11,14 +11,17 @@ from study.cohort import load_mimiciv
 from study.config import ROOT, StudyConfig
 from study.db import connect
 from study.evidence import search_items
+from study.excerpt_judge import judge_questions
 from study.generate import GENERATORS, run_generation
 from study.mdace import load_mdace
 from study.mentions import LABELER, find_candidates, label_mentions, phrases_by_code
 from study.ollama import OllamaClient
 from study.panel import PANEL, Item, choose_items, judge_items
 from study.plant import Mention, PlantContext
-from study.review import Session, build_questions, make_server
-from study.review_sample import PILOT_COUNTS, choose_review, search_list
+from study.review import Question, Session, build_questions, make_server
+from study.review_sample import (
+    PHYSICIAN_COUNTS, PILOT_COUNTS, ReviewItem, choose_review, physician_share, search_list,
+)
 from study.review_setup import all_searches, check_search
 from study.trials import (
     Trial, append_row, natural_trials, planted_trials, read_rows, reference_trials, run_trials,
@@ -169,17 +172,37 @@ def search(dataset: str, part: str, charts: Sequence[Chart]) -> None:
         search_items(items, charts, model, OllamaClient(), path)
 
 
-def review(dataset: str, part: str, charts: Sequence[Chart], reviewer: str, port: int) -> None:
-    """Open the local review page, if the evidence search passed its test."""
-    trials = build_trials(dataset, part, charts)
-    items = choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed)
+def questions_for(
+    dataset: str, part: str, charts: Sequence[Chart], items: Sequence[ReviewItem],
+    trials: Sequence[Trial],
+) -> list[Question]:
+    """Join codes to their excerpts, if the evidence search passed its test."""
     gate = gate_items(charts, trials)
     rows = read_rows(CONFIG.data_dir / "evidence" / f"{dataset}_{part}.jsonl")
     wanted = [*gate, *search_list(items)]
     searches = all_searches(wanted, charts, load_mdace_charts(), rows, PANEL)
     check_search(gate, charts, searches)
+    return build_questions(items, charts, searches)
+
+
+def judge(dataset: str, part: str, charts: Sequence[Chart]) -> None:
+    """Have each local model answer every review question from the excerpts."""
+    trials = build_trials(dataset, part, charts)
+    items = choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed)
+    questions = questions_for(dataset, part, charts, items, trials)
+    for model in PANEL:
+        path = CONFIG.data_dir / "excerpt_judge" / f"{dataset}_{part}.jsonl"
+        judge_questions(questions, model, OllamaClient(), path)
+
+
+def review(dataset: str, part: str, charts: Sequence[Chart], reviewer: str, port: int) -> None:
+    """Open the local page with the physician's part of the review questions."""
+    trials = build_trials(dataset, part, charts)
+    items = physician_share(
+        choose_review(charts, trials, PILOT_COUNTS, CONFIG.seed), PHYSICIAN_COUNTS, CONFIG.seed)
+    questions = questions_for(dataset, part, charts, items, trials)
     path = CONFIG.data_dir / "review" / f"{dataset}_{part}_{reviewer}.jsonl"
-    server = make_server(Session(build_questions(items, charts, searches), path), port)
+    server = make_server(Session(questions, path), port)
     logger.info("Open http://127.0.0.1:%d in a browser. Press Control-C to stop.", port)
     try:
         server.serve_forever()
@@ -193,7 +216,7 @@ def main() -> None:
     """Run one step for one dataset and part."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "step", choices=["generate", "mentions", "verify", "panel", "search", "review"])
+        "step", choices=["generate", "mentions", "verify", "panel", "search", "judge", "review"])
     parser.add_argument("--dataset", choices=["mimiciv", "mdace"], required=True)
     parser.add_argument("--part", choices=["dev", "confirm", "test"], default="dev")
     parser.add_argument("--n", type=int, default=100)
@@ -217,6 +240,8 @@ def main() -> None:
         panel(args.dataset, args.part, charts)
     elif args.step == "search":
         search(args.dataset, args.part, charts)
+    elif args.step == "judge":
+        judge(args.dataset, args.part, charts)
     elif args.step == "review":
         review(args.dataset, args.part, charts, args.reviewer, args.port)
     else:

@@ -1,5 +1,6 @@
 """The blinded sample a physician reviews."""
-from study.review_sample import SourceCounts, ReviewItem, choose_review, search_list
+from study.review_sample import (
+    PHYSICIAN_COUNTS, ReviewItem, SourceCounts, choose_review, physician_share, search_list)
 from study.trials import Trial
 from tests.study.fictional import chart
 
@@ -53,3 +54,16 @@ def test_both_codes_of_a_pair_are_searched_once():
     item = ReviewItem(7, "c1", "E118", "planted", "specificity", "E119", swapped=False)
     listed = [(i.chart_id, i.code) for i in search_list([item, item])]
     assert listed == [("c1", "E118"), ("c1", "E119")]
+
+
+def test_physician_judges_a_random_part_of_each_group():
+    charts, trials = _setup()
+    items = choose_review(charts, trials, SourceCounts(planted=4, natural=4, coded=4), seed=42)
+    part = physician_share(items, SourceCounts(planted=1, natural=2, coded=3), seed=42)
+    groups = [item.group for item in part]
+    assert {g: groups.count(g) for g in set(groups)} == {
+        "negated": 1, "specificity": 1, "m1": 2, "m2": 2, "coded": 3}
+    assert [i.item_id for i in part] == list(range(1, 10))
+    seen = {(i.chart_id, i.code, i.shown()) for i in items}
+    assert all((i.chart_id, i.code, i.shown()) in seen for i in part)
+    assert PHYSICIAN_COUNTS == SourceCounts(planted=8, natural=10, coded=8)
