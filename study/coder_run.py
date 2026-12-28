@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from study.coder_review import (
-    CODERS, FOUR, TWO, agreement, cross_table, disputes, natural_shares, read_csv_answers,
+    CODERS, FOUR, TWO, agreement, combined, cross_table, disputes, natural_shares, read_csv_answers,
     save_first, settled, settled_counts,
 )
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
@@ -72,10 +72,31 @@ def resolve() -> None:
     logger.info("Natural shares: %s", json.dumps({k: asdict(v) for k, v in shares.items()}))
 
 
+def as_received() -> None:
+    """Compute analyses 2 to 5 from each coder's answers and from both combined (amendment 2)."""
+    require_plan_2()
+    draws = codes_for("independent")
+    judgments = {coder: read_csv_answers(REVIEW / f"first_{coder}.csv", draws) for coder in CODERS}
+    codes = saved_codes()
+    views = {}
+    for name, final in {**judgments, "combined": combined(judgments)}.items():
+        shares = natural_shares(codes, draws, final, CONFIG.n_boot, CONFIG.seed)
+        views[name] = {"counts": settled_counts(final, draws),
+                       "natural_shares": {k: asdict(v) for k, v in shares.items()}}
+    _save("coders.json", {
+        "rule": "agreed answers stand; a code answered differently is unclear",
+        "views": views})
+    for name, view in views.items():
+        logger.info("%s: natural %s; inserted %s; human %s; reasons %s", name,
+                    view["counts"]["natural"]["total"], view["counts"]["inserted"]["total"],
+                    view["counts"]["human"], view["counts"]["wrong_reasons"])
+        logger.info("%s: natural shares %s", name, json.dumps(view["natural_shares"]))
+
+
 def main() -> None:
     """Run one step of the coders' review."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["first", "settled"])
+    parser.add_argument("step", choices=["first", "settled", "as_received"])
     parser.add_argument("--JD", type=Path, help="the first coder's exported file")
     parser.add_argument("--NS", type=Path, help="the second coder's exported file")
     args = parser.parse_args()
@@ -84,8 +105,10 @@ def main() -> None:
         if not (args.JD and args.NS):
             parser.error("first needs --JD and --NS")
         first({"JD": args.JD, "NS": args.NS})
-    else:
+    elif args.step == "settled":
         resolve()
+    else:
+        as_received()
 
 
 if __name__ == "__main__":

@@ -240,6 +240,26 @@ def settled(judgments: Judgments, resolved: Judgment) -> Judgment:
     return final
 
 
+def combined(judgments: Judgments) -> Judgment:
+    """Return one judgment from both coders with no discussion (amendment 2).
+
+    An answer both gave stands. A code they answered differently is unclear. A code both
+    called wrong for different reasons gets the reason `differ`.
+
+    Raises:
+        ValueError: If there are not two coders who judged the same codes.
+    """
+    if set(judgments) != set(CODERS):
+        raise ValueError("Two coders are needed")
+    one, two = (judgments[coder] for coder in CODERS)
+    if one.keys() != two.keys():
+        raise ValueError("The coders judged different codes")
+    return {
+        key: (answer, reason if reason == two[key][1] else DIFFER) if answer == two[key][0]
+        else ("unclear", None)
+        for key, (answer, reason) in one.items()}
+
+
 def _tally(final: Judgment, selected: Iterable[Draw]) -> dict[str, int]:
     """Return how many of the codes got each answer, errors counted together."""
     answers = [final[(d.chart_id, d.code)][0] for d in selected]
@@ -249,7 +269,7 @@ def _tally(final: Judgment, selected: Iterable[Draw]) -> dict[str, int]:
 
 
 def settled_counts(final: Judgment, draws: Sequence[Draw]) -> dict[str, Any]:
-    """Return analyses 2 to 5 of amendment 1 as raw counts from the settled answers.
+    """Return analyses 2 to 5 of amendment 1 as raw counts from one judgment.
 
     A code drawn for two strata counts in both.
 
@@ -297,7 +317,7 @@ def natural_shares(
 
 
 __all__ = [
-    "CODERS", "DIFFER", "ERRORS", "FOUR", "TWO", "Agreement", "agreement", "cross_table",
-    "disputes", "kappa", "natural_shares", "read_csv_answers", "save_first", "settled",
+    "CODERS", "DIFFER", "ERRORS", "FOUR", "TWO", "Agreement", "agreement", "combined",
+    "cross_table", "disputes", "kappa", "natural_shares", "read_csv_answers", "save_first", "settled",
     "settled_counts",
 ]

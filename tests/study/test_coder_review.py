@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from study.coder_review import (
-    Agreement, agreement, cross_table, disputes, kappa, natural_shares, read_csv_answers,
+    Agreement, agreement, combined, cross_table, disputes, kappa, natural_shares, read_csv_answers,
     save_first, settled, settled_counts,
 )
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
@@ -111,6 +111,20 @@ def test_patients_not_codes_are_resampled() -> None:
     four = agreement({"JD": JD, "NS": NS}, DRAWS, ["only"] * 60, 300, 42)["four"]
     assert (four.percent_lo, four.percent_hi) == (0.85, 0.85)
     assert four.kappa_lo == four.kappa_hi == pytest.approx((0.85 - 0.535) / (1 - 0.535))
+
+
+def test_combining_without_a_discussion_keeps_agreement_and_calls_the_rest_unclear() -> None:
+    final = combined({"JD": JD, "NS": NS})
+    assert len(final) == 60
+    assert all(final[(d.chart_id, d.code)] == ("unclear", None) for d in DRAWS[51:60])
+    assert final[("900000", "J189")] == ("correct", None)
+    assert final[("900016", "J189")] == ("wrong", "past")
+    differing = {"JD": {**JD, ("900000", "J189"): ("wrong", "past")},
+                 "NS": {**NS, ("900000", "J189"): ("wrong", "denied")}}
+    assert combined(differing)[("900000", "J189")] == ("wrong", "differ")
+    assert combined(differing)[("900016", "J189")] == ("wrong", "past")
+    with pytest.raises(ValueError, match="different codes"):
+        combined({"JD": JD, "NS": {k: v for k, v in NS.items() if k != ("900000", "J189")}})
 
 
 def test_the_cross_table_counts_each_pair() -> None:
