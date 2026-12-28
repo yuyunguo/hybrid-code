@@ -1,0 +1,30 @@
+# Citation audit, manuscript v3
+
+**Date:** 2026-12-28. **File:** `manuscript_v3/references.bib`. **Cited entries:** 18. **Method:** title, first author, number of authors, year, volume, and first page compared with Crossref, OpenAlex, DataCite, arXiv, and PubMed.
+
+**Result: 18 VALID, 0 WARNING, 0 ERROR.** One uncited entry (`cremls`, 10.2196/52508) is also valid and is kept for the reporting checklist.
+
+| Key | Label | Sources that match |
+|---|---|---|
+| mimic3, mimic4, mdace, edin, plmicd, negex, soroush, qiu, abudayeh, khadka | VALID | Crossref, OpenAlex |
+| gemma3, gptoss, phi4, hybridcode, mindgap, bn, wu | VALID | DataCite, arXiv, OpenAlex |
+| zhang | VALID | PubMed (PMID 43128328), OpenAlex |
+
+`gptoss`: DataCite lists 127 creators and the entry has 126, because DataCite counts the colon in "OpenAI:" as a person.
+
+## Do the sources support what the paper says?
+
+| Key | Statement in the paper | Read | Verdict |
+|---|---|---|---|
+| soroush | Language models often return wrong or nonexistent codes | Abstract | Supported (ICD-10-CM exact match at most 33.9%; "fabricated information") |
+| bn | Results on planted hallucinations did not reliably predict results on natural ones | Full text | Supported |
+| wu | Error correction degraded from synthetic to the models' own errors | Abstract | Supported |
+| zhang | Benchmarks are typically built by injecting errors; most models could not tell the pair apart | Abstract | Supported (13 of 15 models) |
+| mindgap | The verifier is the main bottleneck | Full text, most | Supported |
+| qiu | Verification is evaluated by accuracy after verification | Abstract only | Supported by the abstract; **full text not read** (site refuses access) |
+| abudayeh, khadka | Language models audit codes already assigned in research datasets | Abstracts | Supported |
+| mimic3, mimic4 | Review boards approved the work and waived consent | Full-text sentences (Europe PMC) | Supported |
+
+Dropped: Iwamoto et al. (2606.27959), because its abstract does not report a gap between synthetic and real errors.
+
+**Self-citation:** 1 of 18 (6%).

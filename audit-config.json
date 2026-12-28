@@ -1,0 +1,12 @@
+{
+  "results_dirs": ["study_data/results/test"],
+  "synonyms": {
+    "record": ["record", "chart", "note"],
+    "natural error": ["natural error", "real error", "genuine error"],
+    "planted error": ["planted error", "injected error", "synthetic error"],
+    "reject": ["reject", "flag"],
+    "verifier": ["verifier", "auditor", "checker"]
+  },
+  "acronym_whitelist": ["ICD", "CM", "CI", "JSON", "MIMIC", "MDACE", "PLM", "IQR", "SHA", "US", "AI", "III", "IV", "YY"],
+  "extra_banned": ["\\bguarantee", "\\beliminate"]
+}

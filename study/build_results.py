@@ -32,7 +32,7 @@ LABELS = {
 }
 # Okabe-Ito colors, readable with color vision deficiency.
 COLORS = {"V3": "#0072B2", "V4": "#E69F00", "V5": "#009E73"}
-NAMES = {"V3": "V3 rules", "V4": "V4 LLM", "V5": "V5 rules or LLM"}
+NAMES = {"V3": "V3 rules", "V4": "V4 language model", "V5": "V5 rules or language model"}
 
 
 def _load(folder: Path, name: str) -> tuple[pd.DataFrame, pd.DataFrame]:

@@ -105,7 +105,7 @@ Pilot data suggested that H2 would fail, with an expected specificity loss of 9.
 We kept the hypothesis and its margin unchanged.
 
 Descriptive outcomes were rejection rates by error class and generator, H1 repeated for V4 and V5, precision, recall, and $F_1$ before and after each verifier, the V3 rule behind each rejection, PLM-ICD results before and after V1 and V3, and the number of codes a reviewer would read per error found.
-We also report results by age, sex, race and ethnicity, and note length, showing only counts for groups with fewer than 20 records.
+We also report results by age, sex, race and ethnicity, and record length, showing only counts for groups with fewer than 20 records.
 
 \subsection{Statistical Analysis}
 We computed 95\% CIs from 10,000 bootstrap samples of patients, with the same patients resampled in both arms of a comparison.
@@ -130,7 +130,7 @@ Five decisions followed pilot results and preceded the opening of test records.
 \item H1 was limited to valid codes.
 \item All candidate mentions were labeled for the negated and historical classes, instead of 25 per record, because the first pilot run yielded too few historical errors.
 \item V4 was allowed to quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. Relative to V3, V5 then lost 6.5 percentage points of specificity on those records and 11.7 points on 100 fresh pilot records.
-\item We planned to confirm the planted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them.
+\item We planned to confirm the planted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them. The judges agreed that a code was wrong for 70\% to 90\% of planted codes, depending on the class. Among pilot codes that both judges called wrong, V3 rejected planted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 planted and 19 natural codes).
 \item After that failure, H1 was reworded to compare planted errors with disagreements with human coders.
 \end{enumerate}
 No person reviewed codes for this study beyond the MDACE annotators.

@@ -30,6 +30,9 @@ def test_paper_folder_is_complete_and_has_no_identifiers(tmp_path):
     assert (paper / "figure1.pdf").exists()
     # V5 adds one wrong code (I10) for each generator and rejects no correct code.
     assert "\\newcommand{\\MdaceExtraWrong}{2}" in text and "\\MdaceExtraCorrect}{0}" in text
+    for name in ("rates", "scores", "subgroups"):
+        assert (tmp_path / "out" / f"paper_{name}_mdace.csv").exists()
+    assert (tmp_path / "out" / "paper_numbers.csv").exists()
     prompts = (paper / "prompts.tex").read_text()
     assert "Judge every proposed code" in prompts and "denied: the patient" in prompts
     assert not any("c1" in p.read_text() for p in paper.glob("*.tex"))
