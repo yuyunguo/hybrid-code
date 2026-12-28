@@ -72,4 +72,4 @@ def draw_sample(codes: pd.DataFrame, n_charts: int, planned: Planned, seed: int)
             found[(str(row["chart_id"]), str(row["code"]))].append(stratum)
     place = {str(chart): i for i, chart in enumerate(charts)}
     keys = [sorted(found)[i] for i in rng.permutation(len(found))]
-    return [Draw(*key, tuple(found[key])) for key in sorted(keys, key=lambda k: place[k[0]])]
+    return [Draw(key[0], key[1], tuple(found[key])) for key in sorted(keys, key=lambda k: place[k[0]])]

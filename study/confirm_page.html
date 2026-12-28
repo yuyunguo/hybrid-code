@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm codes</title>
+<style>
+:root { --bg:#f6f7f8; --card:#fff; --ink:#1b2227; --soft:#5c6870; --line:#d9dee2; --main:#0b5c7a; --mark:#fff1c2; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2327; --ink:#e8ecee; --soft:#9fabb3; --line:#343d43; --main:#6cc0df; --mark:#4d4112; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:920px; margin:0 auto; padding:20px 20px 150px; }
+header { display:flex; justify-content:space-between; align-items:center; color:var(--soft); font-size:14px; }
+progress { width:100%; height:6px; accent-color:var(--main); }
+h1 { font-size:18px; margin:20px 0 8px; }
+.codes { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+.code, .excerpt, details, #chart { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+.code b { color:var(--main); display:block; }
+.code span { font-size:19px; font-weight:600; }
+.excerpt, #chart { white-space:pre-wrap; margin:10px 0; font:15px/1.55 ui-monospace, Menlo, monospace; overflow-wrap:anywhere; }
+mark { background:var(--mark); color:inherit; }
+details { margin:14px 0; font-size:14px; }
+button { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; cursor:pointer; }
+button:hover, button:focus-visible { border-color:var(--main); outline:2px solid var(--main); outline-offset:1px; }
+button.chosen { background:var(--main); color:var(--bg); }
+footer { position:fixed; inset:auto 0 0; background:var(--card); border-top:1px solid var(--line); padding:12px 20px; }
+footer div { max-width:860px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; }
+kbd { color:var(--soft); font-size:12px; margin-left:6px; }
+.chosen kbd { color:inherit; }
+.push { margin-left:auto; }
+#error { color:#c0392b; min-height:1.5em; }
+.code small { color:var(--soft); }
+#tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 12px; flex:1 1 220px; }
+mark.hit { background:#f3b562; color:#1b2227; }
+mark.now { outline:2px solid var(--main); }
+#chart { max-height:65vh; overflow:auto; }
+#siblings { max-height:240px; overflow:auto; margin:8px 0 0; padding-left:20px; }
+#tag { color:var(--main); font-weight:600; }
+#hint { color:var(--soft); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+<header><span><span id="tag"></span> <span id="count"></span></span><span id="left"></span></header>
+<progress id="bar" value="0" max="1"></progress>
+<h1>Should this code be reported for this admission?</h1>
+<div class="code"><b id="code"></b><span id="title"></span></div>
+<details><summary>Other codes in this category</summary><ul id="siblings"></ul></details>
+<details><summary>How to decide</summary>
+<p><b>Correct:</b> the record supports the code at this level of detail, and it should be reported.</p>
+<p><b>Wrong:</b> the record shows that another code, or no code, is right. You then mark the reason.</p>
+<p><b>Not documented:</b> the record does not support the code. Open the full record before choosing this.</p>
+<p><b>Unclear:</b> the record or the coding rules allow more than one reading.</p>
+<p>Coding rules, paraphrased from the ICD-10-CM Official Guidelines, FY 2022:</p>
+<ol>
+<li>A condition is reportable if it was evaluated, treated, or monitored, or if it lengthened the stay. A condition treated and resolved during this admission counts. One from an earlier episode with no bearing on this stay does not.</li>
+<li>Personal and family history codes are acceptable when the history is documented and bears on care or risk.</li>
+<li>A diagnosis still called probable, suspected, likely, questionable, possible, still to be ruled out, compatible with, or consistent with at discharge is coded as if present. HIV, Zika virus, COVID-19, and influenza coded to J09 or J10 need confirmation.</li>
+<li>An abnormal test result is not coded unless the provider states its clinical significance.</li>
+</ol></details>
+<h1 id="found"></h1>
+<p id="hint">Found by an automatic search. The list may be incomplete, and an empty list does not mean the code is unsupported.</p>
+<div id="excerpts"></div>
+<div id="tools"><button id="open"></button><input id="find" type="search" placeholder="Search the full record" aria-label="Search the full record"><button id="next">Next match</button><span id="hits" role="status"></span></div>
+<div id="chart" tabindex="0" hidden></div>
+<p id="error" role="alert"></p>
+</main>
+<footer><div id="answers"></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { correct:"Correct", wrong:"Wrong", not_documented:"Not documented", unclear:"Unclear",
+  wrong_detail:"Wrong detail, right condition", denied:"Denied or ruled out", past:"Only in the past", other_condition:"A different condition", other_rule:"Another coding rule" };
+let total = 0, saved = {}, now = null, record = null, started = 0, opened = false, busy = false, asking = false, at = -1;
+const el = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+async function get(path) { const r = await fetch(path); if (!r.ok) throw new Error(); return r.json(); }
+const say = text => { $("error").textContent = text; };
+const fail = () => say("Could not reach the review program. Check that it is still running, then try again.");
+async function show(id) {
+  try { now = await get("/api/question/" + id); } catch { return fail(); }
+  say(""); record = null; opened = false; asking = false; at = -1; started = Date.now();
+  const done = Object.keys(saved).length;
+  $("tag").textContent = now.practice ? "Practice" : "";
+  $("count").textContent = "Code " + id + " of " + total;
+  $("left").textContent = done === total ? "All answered. Thank you!" : done + " answered";
+  $("bar").max = total; $("bar").value = done;
+  $("code").textContent = now.code; $("title").textContent = now.title;
+  $("siblings").replaceChildren(...now.siblings.map(s => el("li", s.code + "  " + s.title)));
+  $("found").textContent = now.excerpts.length ? "Related passages (" + now.excerpts.length + ")" : "No passage was found automatically";
+  $("excerpts").replaceChildren(...now.excerpts.map(t => el("div", t, "excerpt")));
+  $("chart").hidden = true; $("chart").replaceChildren(); $("open").textContent = "Show full record";
+  $("find").value = ""; $("hits").textContent = "";
+  buttons(); scrollTo(0, 0);
+}
+function buttons() {
+  const list = asking ? now.reasons : now.answers;
+  const made = list.map((a, i) => { const b = el("button", LABELS[a], !asking && saved[now.id] === a ? "chosen" : ""); b.append(el("kbd", i + 1)); b.onclick = () => choose(a); return b; });
+  const back = el("button", asking ? "Cancel" : "Back", "push"), next = el("button", "Skip");
+  back.onclick = () => { if (asking) { asking = false; buttons(); } else if (now.id > 1) show(now.id - 1); };
+  next.onclick = () => now.id < total && show(now.id + 1);
+  $("answers").replaceChildren(...made, back, ...(asking ? [] : [next]));
+}
+function choose(a) {
+  if (asking) return send("wrong", a);
+  if (a === "wrong") { asking = true; return buttons(); }
+  if (a === "not_documented" && !opened) return say("Open the full record first, then choose \"Not documented\".");
+  send(a);
+}
+async function send(a, reason) {
+  if (busy) return; busy = true;
+  try {
+    const body = { id:now.id, answer:a, seconds:Math.round((Date.now() - started) / 1000), opened_chart:opened };
+    if (reason) body.reason = reason;
+    const r = await fetch("/api/answer", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    saved[now.id] = a; await show(nextOpen(now.id));
+  } catch { fail(); } finally { busy = false; }
+}
+function nextOpen(from) { for (let k = 1; k <= total; k++) { const id = (from - 1 + k) % total + 1; if (!saved[id]) return id; } return from; }
+function draw(word) {
+  const text = record.text, cuts = [], low = text.toLowerCase(), want = word.toLowerCase();
+  if (want.length > 1) for (let i = low.indexOf(want); i >= 0; i = low.indexOf(want, i + want.length)) cuts.push([i, i + want.length, "hit"]);
+  else for (const [b, e] of record.spans) cuts.push([b, e, ""]);
+  let from = 0; const parts = [];
+  for (const [b, e, name] of cuts) { parts.push(text.slice(from, b), el("mark", text.slice(b, e), name)); from = e; }
+  $("chart").replaceChildren(...parts, text.slice(from));
+  $("hits").textContent = want.length > 1 ? cuts.length + " matches" : "";
+}
+async function open() {
+  const id = now.id;
+  if (!record) { let r; try { r = await get("/api/chart/" + id); } catch { fail(); return false; } if (now.id !== id) return false; record = r; draw(""); }
+  $("chart").hidden = false; opened = true; say(""); $("open").textContent = "Hide full record"; return true;
+}
+function jump() {
+  const marks = $("chart").querySelectorAll("mark"); if (!marks.length) return;
+  marks[at]?.classList.remove("now"); at = (at + 1) % marks.length; marks[at].classList.add("now");
+  marks[at].scrollIntoView({ block:"center" });
+}
+$("open").onclick = async () => { if ($("chart").hidden) { await open(); } else { $("chart").hidden = true; $("open").textContent = "Show full record"; } };
+$("next").onclick = async () => { if (await open()) jump(); };
+$("find").oninput = async () => { if (await open()) { at = -1; draw($("find").value.trim()); } };
+$("find").onkeydown = e => { if (e.key === "Enter") jump(); };
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !now || e.target.tagName === "INPUT") return;
+  if (e.key === "Escape" && asking) { asking = false; return buttons(); }
+  const a = (asking ? now.reasons : now.answers)[Number(e.key) - 1]; if (a) choose(a);
+});
+get("/api/progress").then(p => { total = p.total; saved = p.answers; show(nextOpen(total)); }).catch(fail);
+</script>
+</body>
+</html>

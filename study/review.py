@@ -69,7 +69,8 @@ class Question:
         }
 
 
-def _dotted(code: str) -> str:
+def dotted(code: str) -> str:
+    """Return the code with its decimal point."""
     return f"{code[:3]}.{code[3:]}" if len(code) > 3 else code
 
 
@@ -85,7 +86,7 @@ def build_questions(
         lines = [found for code in item.shown() for found in searches[(item.chart_id, code)]]
         questions.append(Question(
             item=item,
-            titles=tuple((_dotted(c), titles.get(c, "no official title")) for c in item.shown()),
+            titles=tuple((dotted(c), titles.get(c, "no official title")) for c in item.shown()),
             text=chart.text,
             spans=tuple(excerpts(chart.text, lines)),
         ))
@@ -126,7 +127,8 @@ class Session:
 
 
 class _Handler(BaseHTTPRequestHandler):
-    session: Session
+    session: Any
+    page: Path
 
     def _send(self, status: int, body: bytes, kind: str = "application/json") -> None:
         self.send_response(status)
@@ -152,7 +154,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._is_local():
             return self._json({"error": "forbidden"}, 403)
         if self.path == "/":
-            return self._send(200, PAGE.read_bytes(), "text/html")
+            return self._send(200, self.page.read_bytes(), "text/html")
         if self.path == "/api/progress":
             return self._json(
                 {"total": len(self.session.questions), "answers": self.session.answers()})
@@ -181,7 +183,7 @@ class _Handler(BaseHTTPRequestHandler):
         """Keep requests out of the log."""
 
 
-def make_server(session: Session, port: int) -> ThreadingHTTPServer:
+def make_server(session: Any, port: int, page: Path = PAGE) -> ThreadingHTTPServer:
     """Return a server that only this computer can reach."""
-    handler = type("Handler", (_Handler,), {"session": session})
+    handler = type("Handler", (_Handler,), {"session": session, "page": page})
     return ThreadingHTTPServer(("127.0.0.1", port), handler)
