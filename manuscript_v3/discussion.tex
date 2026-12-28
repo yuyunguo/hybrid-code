@@ -18,6 +18,12 @@ Such errors turn on whether a condition is current, reportable, or coded at the 
 A review of errors left in another coding system fits this account: 22\% were adjacent or overly specific codes, and 16\% confused past with active conditions~\cite{qiu}.
 We did not classify natural errors by type, so this explanation remains to be tested.
 
+After the test, two coders from outside the study reviewed a random sample of \CoderN{} codes to estimate how many natural errors were acceptable codes.
+In the combined answers, \CoderBothNatErrorShare\% of the natural errors were confirmed as errors, \CoderBothNatCorrectShare\% were judged acceptable, and \CoderBothNatUnclearShare\% were left unclear, because the coders disagreed on many codes.
+The share judged acceptable lies below the \PostFragile\% and \HOneTip\% thresholds (Figure~\ref{fig:labels}), and at that share the difference would remain.
+The review was small, however, and the coders judged few of the human-assigned codes correct.
+We therefore still describe the difference in H1 as one between inserted errors and disagreements with human coders, a difference that may come partly from mislabeled natural errors.
+
 Adding a language model did not remove the trade-off, although its size depended on the pair of models.
 On average, it caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
 Whether that trade is acceptable depends on the use: a verifier that flags codes for a human coder can afford more false alarms than one that deletes codes.
@@ -47,11 +53,19 @@ Third, always report the share of correct codes rejected alongside sensitivity.
 Inserted errors remain useful for confirming that a rule works as intended.
 
 \subsection{Limitations}
-First, natural errors were disagreements with human coders, and coders miss acceptable codes.
+First, natural errors were disagreements with human coders, and human coders miss acceptable codes.
 If about one-third of these codes were acceptable, the difference in H1 would disappear, and at about one-quarter it would no longer be statistically clear.
-We had planned a second source to settle this, but the language models that we tested as judges failed preset accuracy checks, and no person reviewed the codes for this study.
+We had planned a second source to settle this, but the language models that we tested as judges failed preset accuracy checks.
 In a small pilot sample that both of these models called wrong, the difference was reversed ($-$4.9 points) but too imprecise to interpret.
-An independent review by certified coders of a sample of natural errors would resolve this uncertainty.
+Two coders from outside the study then reviewed \CoderN{} codes after the test.
+In the combined answers, \CoderBothNatCorrectShare\% of the natural errors were judged acceptable (95\% CI \CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), below both values.
+The review has limits of its own.
+It covered \CoderNaturalN{} natural errors, so its intervals are wide.
+The coders disagreed on \CoderDisputes{} of \CoderN{} codes, and every disagreement counts as unclear, which is why \CoderBothNatUnclearShare\% of the natural errors are unclear.
+They did not discuss their disagreements, as the plan had asked.
+They judged only \CoderBothHumanCorrect{} of \CoderHumanN{} human-assigned codes correct, so the review included no check of how well the coders read the records.
+The estimate also assumes that acceptable codes are rejected as often as correct codes.
+The review narrows the uncertainty about the labels without removing it; a larger review, with the coders' accuracy checked on more human-assigned codes, would settle it.
 
 Second, some inserted codes were probably acceptable, especially historical codes for personal history or past procedures and codes for conditions that the record describes as current elsewhere.
 Leaving out the codes we could identify made the difference larger, so this problem probably led us to understate it.
@@ -65,8 +79,9 @@ Fourth, the reference codes are not always right.
 In a study that used a language model to check MIMIC-IV, 84.6\% of assigned ICD-10-CM codes were judged valid~\cite{wang}.
 Some rejections that we counted as lost correct codes in H2 may therefore have been justified, and the true loss of specificity may be smaller than we report.
 
-Fifth, each generator's codes were judged by only one model.
-The inserted-versus-natural comparison for the language-model and combined verifiers therefore mixes the type of error with the model that judged it, and the difference between generators in H2 may reflect the generator, the judge, or both.
+Fifth, in the main study each generator's codes were judged by only one model.
+The inserted-versus-natural comparison for the language-model and combined verifiers therefore mixed the type of error with the model that judged it, and the difference between generators in H2 may reflect the generator, the judge, or both.
+A supporting experiment had both models judge every code list (Section~\ref{sec:supportingresults}).
 We draw no conclusion about whether language-model verifiers show a larger difference than rules.
 
 Sixth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
@@ -77,5 +92,6 @@ Finally, the analysis plan was fixed before the test but was not publicly regist
 
 \subsection{Conclusions}
 Among valid codes, this rule-based verifier caught inserted ICD-10-CM coding errors more often than codes on which language models disagreed with human coders.
-In post hoc analyses, the advantage came mainly from unsupported and negated codes.
+In post hoc analyses, the advantage came mainly from unsupported and negated codes, and ten new sets of inserted errors gave differences of \SeedsMinGap{} to \SeedsMaxGap{} points.
+A review by two outside coders judged few natural errors acceptable, but only \CoderN{} codes were reviewed and \CoderBothNatUnclearShare\% of the natural errors were left unclear, so the labels remain unconfirmed.
 Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.

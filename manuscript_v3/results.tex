@@ -72,9 +72,9 @@ Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoS
 \end{table}
 
 \subsection{Sensitivity Analyses for H1}
-The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as rarely as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
+The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as often as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
 The 95\% CI would first include 0 at \PostFragile\%.
-We cannot say whether the true share is below these values.
+We cannot say whether the true share is below these values; the review of a sample of codes below estimates it with a wide interval.
 Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
 
 In post hoc analyses (Table~\ref{tab:posthoc}), the difference was \PostNoUnsupported{} points without the unsupported class (95\% CI \PostNoUnsupportedLo{} to \PostNoUnsupportedHi) and \PostNoNegated{} points without the negated class (\PostNoNegatedLo{} to \PostNoNegatedHi).
@@ -87,6 +87,88 @@ Without them and the codes for personal history or past procedures, it was \Post
 The basic rules showed the same pattern as the rule-based verifier (\PostBasic{} points; \PostBasicLo{} to \PostBasicHi).
 
 The language-model and combined verifiers also rejected inserted errors more often than natural errors, but the model that judged the codes differed between the two groups.
+Section~\ref{sec:supportingresults} repeats this comparison with each model judging every code list.
+
+\subsection{Review of a Sample of Codes by Two Outside Coders}
+This review estimated how many natural errors were acceptable codes.
+The coders agreed on \CoderFourAgree\% of the \CoderN{} codes over the four answers (95\% CI \CoderFourAgreeLo\% to \CoderFourAgreeHi\%; $\kappa$=\CoderFourKappa, 95\% CI \CoderFourKappaLo\ to \CoderFourKappaHi).
+On whether a code was an error, they agreed on \CoderErrorAgree\% (95\% CI \CoderErrorAgreeLo\% to \CoderErrorAgreeHi\%; $\kappa$=\CoderErrorKappa, \CoderErrorKappaLo\ to \CoderErrorKappaHi).
+Of the \CoderDisputes{} disagreements, \CoderDiffWrongUnclear{} set wrong against unclear, \CoderDiffWrongNotDocumented{} wrong against not documented, and \CoderDiffWithCorrect{} involved the answer correct.
+Every code that either coder called not documented was called not documented by both (\CoderBothNotDocumented{} codes).
+
+Of the \CoderNaturalN{} natural errors, the combined answers confirmed \CoderBothNatError{} as errors, judged \CoderBothNatCorrect{} correct, and left \CoderBothNatUnclear{} unclear (Table~\ref{tab:coders}).
+Weighted to all valid natural errors of both generators, \CoderBothNatErrorShare\% were confirmed as errors (95\% CI \CoderBothNatErrorShareLo\% to \CoderBothNatErrorShareHi\%), \CoderBothNatCorrectShare\% were judged correct (\CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), and \CoderBothNatUnclearShare\% were unclear (\CoderBothNatUnclearShareLo\% to \CoderBothNatUnclearShareHi\%).
+The unclear codes are the natural errors on which the coders disagreed.
+Alone, Coder~1 judged \CoderOneNatCorrect{} natural errors correct and Coder~2 \CoderTwoNatCorrect{}; weighted, these shares were \CoderOneNatCorrectShare\% (95\% CI \CoderOneNatCorrectShareLo\% to \CoderOneNatCorrectShareHi\%) and \CoderTwoNatCorrectShare\% (\CoderTwoNatCorrectShareLo\% to \CoderTwoNatCorrectShareHi\%).
+The combined share judged correct lies below the \PostFragile\% at which the 95\% CI of the H1 difference would first include 0 and the \HOneTip\% at which the difference would disappear.
+For the coders alone, the upper limits of their CIs for the share judged correct (\CoderOneNatCorrectShareHi\% and \CoderTwoNatCorrectShareHi\%) lay above the \PostFragile\% share, so the review cannot rule out a share large enough to make the H1 interval include 0.
+If acceptable codes are rejected as often as correct codes, the difference at the combined share would be \CoderGapAtReview{} points, and \CoderGapAtReviewLo{} to \CoderGapAtReviewHi\ points at the limits of the share's interval, instead of \HOneGap{} (Figure~\ref{fig:labels}).
+
+Of the \CoderInsertedN{} inserted errors, the combined answers confirmed \CoderBothInsError{} as errors, judged \CoderBothInsCorrect{} correct, and left \CoderBothInsUnclear{} unclear; alone, the coders confirmed \CoderOneInsError{} and \CoderTwoInsError{}.
+All \CoderBothInsUnsupportedN{} unsupported and all \CoderBothInsNegatedN{} negated codes were confirmed as errors, as were \CoderBothInsHistoricalError{} of \CoderBothInsHistoricalN{} historical codes and \CoderBothInsSpecificityError{} of \CoderBothInsSpecificityN{} codes with the wrong specificity.
+
+Of the \CoderHumanN{} human-assigned codes, the combined answers called \CoderBothHumanCorrect{} correct, Coder~1 \CoderOneHumanCorrect{}, and Coder~2 \CoderTwoHumanCorrect{}.
+That check of the plan was dropped when the sample fell to \CoderHumanN{} codes; these counts would not have met it, but with 7 codes they are too few to test the coders' accuracy either way.
+
+Coder~1 gave the answer wrong to \CoderOneWrongN{} codes and Coder~2 to \CoderTwoWrongN{}.
+Coder~1 most often chose the reasons a different condition (\CoderOneReasonOtherCondition{}) and another coding rule (\CoderOneReasonOtherRule{}), and Coder~2 the reason wrong detail within the right condition (\CoderTwoReasonWrongDetail{}).
+Of the codes both called wrong, \CoderBothReasonDiffer{} carried different reasons.
+
+\begin{table}[ht]
+\centering
+\caption{Review of \CoderN{} codes by two coders from outside the study. ``Combined'' keeps an answer both gave and counts a code they answered differently as unclear. Shares are weighted to all valid natural errors of both generators, with equal weight, with 95\% CIs from 10,000 bootstrap samples of patients.}
+\label{tab:coders}
+\small
+\input{table_coders}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\linewidth]{figure2}
+\caption{The difference in H1 under assumptions about the labels. Each curve gives the inserted-minus-natural difference if a given share of the natural errors were acceptable codes that the rule-based verifier rejected at the rate labeled on the curve. The dashed line marks the share at which the difference would disappear, and the dotted line the share at which its 95\% CI would first include 0; both rest on the assumption that acceptable codes are rejected as often as correct codes. The shaded band is the share of natural errors judged correct in the combined answers (95\% CI); the marks under the axis are the shares each coder judged correct alone.}
+\label{fig:labels}
+\end{figure}
+
+\subsection{Supporting Experiments}
+\label{sec:supportingresults}
+We report the three experiments in the order of the Methods.
+
+With both models judging every code list, Gemma~3 rejected \CrossGemmaInserted\% of inserted errors, \CrossGemmaOther\% of the natural errors of gpt-oss, \CrossGemmaOwn\% of its own natural errors, and \CrossGemmaReference\% of human-assigned codes.
+Its differences were \CrossGemmaGapOther{} points against the codes of gpt-oss (95\% CI \CrossGemmaGapOtherLo{} to \CrossGemmaGapOtherHi) and \CrossGemmaGapOwn{} points against its own codes (\CrossGemmaGapOwnLo{} to \CrossGemmaGapOwnHi).
+gpt-oss rejected \CrossGptInserted\% of inserted errors, \CrossGptOther\% of the natural errors of Gemma~3, \CrossGptOwn\% of its own, and \CrossGptReference\% of human-assigned codes.
+Its differences were \CrossGptGapOther{} points (\CrossGptGapOtherLo{} to \CrossGptGapOtherHi) and \CrossGptGapOwn{} points (\CrossGptGapOwnLo{} to \CrossGptGapOwnHi) (Table~\ref{tab:crossed}).
+
+Ten new sets of inserted errors gave inserted-error rejection rates of \SeedsMinInserted\% to \SeedsMaxInserted\% (mean \SeedsMeanInserted\%) and differences from natural errors of \SeedsMinGap{} to \SeedsMaxGap{} points (mean \SeedsMeanGap; Table~\ref{tab:seeds}).
+The \HOneGap{} points of the main analysis fall within this range, near its low end.
+The class rates were stable as well: on average the verifier rejected \SeedsMeanUnsupported\% of unsupported, \SeedsMeanNegated\% of negated, \SeedsMeanHistorical\% of historical, and \SeedsMeanSpecificity\% of codes with the wrong specificity.
+
+With corrected rules and instructions, on the same code lists without the \CorrDroppedN{} inserted codes for personal history or past procedures, the rule-based verifier rejected \CorrRulesFixedPlanted\% of inserted errors and \CorrRulesFixedNatural\% of natural errors, a difference of \CorrRulesFixedGap{} points (95\% CI \CorrRulesFixedGapLo{} to \CorrRulesFixedGapHi).
+With the original rules on these lists the difference was \CorrRulesGap{} points (\CorrRulesGapLo{} to \CorrRulesGapHi).
+The language-model verifier's difference was \CorrLlmFixedGap{} points (\CorrLlmFixedGapLo{} to \CorrLlmFixedGapHi) with the corrected instructions and \CorrLlmGap{} points (\CorrLlmGapLo{} to \CorrLlmGapHi) with the original ones (Table~\ref{tab:corrected}).
+
+\begin{table}[ht]
+\centering
+\caption{Ten new sets of inserted errors, judged by the unchanged rule-based verifier. Rates are percentages of codes rejected, with each error class weighted equally in the total. The difference is inserted minus natural errors in percentage points; the natural rate of \SeedsNatural\% is that of the main analysis.}
+\label{tab:seeds}
+\small
+\input{table_seeds}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Each model as judge of every code list, with the original instructions. Rates are percentages of codes rejected, with 95\% CIs; differences are inserted minus natural errors in percentage points. A judge's ``own'' natural errors are the codes it proposed itself.}
+\label{tab:crossed}
+\small
+\input{table_crossed}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Original and corrected verifiers on the same MDACE code lists, which leave out \CorrDroppedN{} inserted codes for personal history or past procedures. Rates are percentages; the difference is inserted minus natural errors in percentage points with 95\% CI. The tipping point is the share of natural errors that would have to be acceptable codes to erase the difference.}
+\label{tab:corrected}
+\small
+\input{table_corrected}
+\end{table}
 
 \subsection{Combining Rules and a Language Model (H2)}
 H2 was not supported.

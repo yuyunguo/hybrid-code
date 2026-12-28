@@ -4,7 +4,7 @@ from typing import Any, Mapping, Sequence
 from study.build_paper import latex_table, percent
 
 VIEWS = {"combined": "Both", "JD": "One", "NS": "Two"}
-VIEW_LABELS = {"combined": "Both coders", "JD": "Coder 1", "NS": "Coder 2"}
+VIEW_LABELS = {"combined": "Combined", "JD": "Coder 1", "NS": "Coder 2"}
 NATURAL = ("natural", "total")
 INSERTED = ("inserted", "total")
 HUMAN = ("human", "total")
@@ -37,12 +37,15 @@ def _pairs(table: Mapping[str, Mapping[str, int]]) -> dict[str, str]:
     }
 
 
-def _numbers(views: Mapping[str, Counts], agreement: Mapping[str, Any]) -> dict[str, str]:
+def _numbers(views: Mapping[str, Counts], agreement: Mapping[str, Any],
+             frame: Mapping[str, int]) -> dict[str, str]:
     """Return every number of the review by macro name."""
     four, error = agreement["agreement"]["four"], agreement["agreement"]["error"]
     counts = {name: view["counts"] for name, view in views.items()}
     both = counts["combined"]
     values = {
+        "ReviewPlannedN": str(frame["planned_codes"]), "ReviewPlannedRecords": str(frame["planned_records"]),
+        "ReviewDrawnN": str(frame["drawn_codes"]), "ReviewDrawnRecords": str(frame["drawn_records"]),
         "CoderN": str(four["n"]), "CoderDisputes": str(agreement["disputes"]),
         "CoderFourAgree": percent(four["percent"]), "CoderFourAgreeLo": percent(four["percent_lo"]),
         "CoderFourAgreeHi": percent(four["percent_hi"]),
@@ -136,7 +139,7 @@ def coder_parts(
 
     `agreement` is agreement.json and `coders` is coders.json, both written by study.coder_run.
     """
-    return _numbers(coders["views"], agreement), _table(coders["views"])
+    return _numbers(coders["views"], agreement, coders["frame"]), _table(coders["views"])
 
 
 __all__ = ["coder_parts"]

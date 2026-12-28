@@ -12,8 +12,8 @@ from study.coder_review import (
 )
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
 from study.config import StudyConfig
-from study.confirm_run import codes_for, require_plan_2, saved_codes
-from study.confirm_sample import Draw
+from study.confirm_run import codes_for, require_plan_2, saved_codes, the_sample
+from study.confirm_sample import N_CHARTS, PLANNED, Draw
 
 logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
@@ -72,6 +72,14 @@ def resolve() -> None:
     logger.info("Natural shares: %s", json.dumps({k: asdict(v) for k, v in shares.items()}))
 
 
+def frame() -> dict[str, int]:
+    """Return the review's sampling frame: what plan 2 planned and what it drew."""
+    draws = the_sample()
+    strata = 2 * (4 * PLANNED.planted + 2 * PLANNED.natural) + PLANNED.reference
+    return {"planned_codes": strata, "planned_records": N_CHARTS, "drawn_codes": len(draws),
+            "drawn_records": len({d.chart_id for d in draws})}
+
+
 def as_received() -> None:
     """Compute analyses 2 to 5 from each coder's answers and from both combined (amendment 2)."""
     require_plan_2()
@@ -85,7 +93,7 @@ def as_received() -> None:
                        "natural_shares": {k: asdict(v) for k, v in shares.items()}}
     _save("coders.json", {
         "rule": "agreed answers stand; a code answered differently is unclear",
-        "views": views})
+        "frame": frame(), "views": views})
     for name, view in views.items():
         logger.info("%s: natural %s; inserted %s; human %s; reasons %s", name,
                     view["counts"]["natural"]["total"], view["counts"]["inserted"]["total"],

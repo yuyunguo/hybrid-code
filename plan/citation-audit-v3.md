@@ -33,3 +33,17 @@
 Dropped: Iwamoto et al. (2606.27959), because its abstract does not report a gap between synthetic and real errors.
 
 **Self-citation:** none.
+
+## Round 2 (2026-12-28, follow-up study added): 2 new entries
+
+**Result: 2 VALID, 0 WARNING, 0 ERROR.** Cited entries are now 22.
+
+| Key | Entry | Sources that match |
+|---|---|---|
+| cohen1960 | Cohen J. A coefficient of agreement for nominal scales. Educ Psychol Meas. 1960;20(1):37-46. doi:10.1177/001316446002000104 | VALID: Crossref (title, author, journal, volume, issue, pages, year, DOI all match) |
+| guidelines2022 | ICD-10-CM Official Guidelines for Coding and Reporting, FY 2022 (updated April 1, 2022). CMS and NCHS | VALID: primary source only. The document was fetched from the CDC FTP folder linked on the CDC ICD-10-CM files page (ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2022/); its title page names CMS, NCHS, and the four Cooperating Parties |
+
+| Key | Statement in the paper | Read | Verdict |
+|---|---|---|---|
+| cohen1960 | Cohen kappa as the chance-corrected agreement statistic | Original article (bibliographic record) | Supported; the statistic is standard |
+| guidelines2022 | Four rules paraphrased for the coders (Section~\ref{sec:review}); "resolved" and Excludes1 corrections | Section I.A.12.a read again for this audit: "An exception to the Excludes1 definition is the circumstance when the two conditions are unrelated to each other." The other sections (III, I.C.21.c.4, II.H and III.C, III.B) were read in full when plan 2 was written | Supported |

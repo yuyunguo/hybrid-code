@@ -154,7 +154,75 @@ Pilot data informed five decisions, all made before the test records were opened
 \item We planned to confirm the inserted and natural errors with a second source. Two other language models (Qwen 3.8 and Llama 3.1, 8B) reviewed codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned, compared with the preset minimum of 90\%. We therefore report these reviews as a failed check and base no claim on them. The two reviewer models agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both reviewer models called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
 \item Because no second source was available, H1 compares inserted errors with disagreements with human coders, not with confirmed mistakes.
 \end{enumerate}
-No person reviewed codes for this study beyond the MDACE annotators.
+In the main study, no person reviewed codes beyond the MDACE annotators.
+The review by two coders from outside the study came after the test and is described next.
+
+\subsection{Review of a Sample of Codes by Two Outside Coders}
+\label{sec:review}
+After the test results were known, we planned a second study to estimate how many natural errors were in fact acceptable codes.
+Its plan was fixed, and its hash saved, before any code was reviewed.
+With the study's fixed random seed, the plan drew codes from MDACE test records: 15 inserted errors from each of the four semantic classes, half rejected and half accepted by the rule-based verifier; 45 valid natural errors from each generator, half rejected and half accepted; and 40 human-assigned codes, that is, reference codes.
+That made \ReviewPlannedN{} codes from \ReviewPlannedRecords{} records.
+The plan named the author, a physician, as reviewer of all of them, with an optional second reviewer for a random 60, and set two tests: whether the rule-based verifier rejects a larger share of inserted than of natural errors among the codes confirmed as errors, and a check that at least 80\% of the 40 human-assigned codes be judged correct.
+Before answering any code, the author withdrew, because judging one's own study is weak evidence.
+Two coders from outside the study took part instead, each judging the 60 codes drawn for the second reviewer.
+The smaller sample was chosen for workload, before any answer was seen.
+The changes to the plan are recorded in dated amendments kept with it.
+The outside coders replaced the author, and the review shrank from the planned codes to 60.
+The test of confirmed errors and the 80\% check were dropped, because \CoderNaturalN{} natural and \CoderInsertedN{} inserted codes were too few for a useful estimate and only \CoderHumanN{} human-assigned codes were drawn.
+And the coders' answers were used as they were, although the plan had asked them to discuss their disagreements.
+Each amendment was written before the analysis it changed was run.
+
+\textbf{Sample.} The draw gave \ReviewDrawnN{} codes from \ReviewDrawnRecords{} records; a code that both generators proposed was drawn for two strata, and every stratum had enough codes.
+The \CoderN{} reviewed codes are a random subset of them: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
+
+\textbf{What the coders saw.} A spreadsheet listed each code with its official title and a neutral number for its record.
+A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 and Llama 3.1, 8B).
+The coders were not told where a code came from, any verifier decision, or the human coders' list.
+They were asked to search the full record before answering that a code was not documented.
+
+\textbf{Question and answers.} For each code, the coders answered: ``Should this code be reported for this admission?''
+The answers were \emph{correct} (the record supports the code at this level of detail, and it should be reported), \emph{wrong} (the record shows that another code, or no code, is right), \emph{not documented} (the record does not support the code), and \emph{unclear} (the record or the coding rules allow more than one reading).
+For ``wrong'' they also chose a reason: wrong detail within the right condition, denied or ruled out, only in the past, a different condition, or another coding rule.
+
+\textbf{Coding rules.} The instructions paraphrased four rules from the ICD-10-CM Official Guidelines for Coding and Reporting, fiscal year 2022~\cite{guidelines2022}.
+A condition that was evaluated, treated, or monitored during the admission is reportable, also when it was treated and resolved during the stay; a condition from an earlier episode with no bearing on the stay is not.
+Personal and family history codes are acceptable when the history is documented and bears on care or risk.
+In an inpatient record, a diagnosis still called probable, suspected, or similar at discharge is coded as present, except for human immunodeficiency virus (HIV), Zika virus, coronavirus disease 2019 (COVID-19), and influenza coded to J09 or J10.
+An abnormal test result is not coded unless the provider states its clinical significance.
+The records follow several editions of the code book; the instructions named the edition of the rules.
+
+\textbf{Coders.} Two coders from outside the study worked alone and did not discuss any code.
+\pending{State their credentials, for example whether they are certified inpatient coders, and how they were compensated.}
+
+\textbf{Analyses.} All analyses are descriptive.
+We computed percent agreement and Cohen $\kappa$~\cite{cohen1960} over the four answers and over error (wrong or not documented) against not error, with 95\% CIs from 10,000 bootstrap samples of patients.
+For the natural errors we report the share confirmed as errors, judged correct, and unclear, as raw counts and as shares weighted to all valid natural errors of both generators, with 95\% CIs from the same bootstrap.
+We report the inserted errors confirmed as errors, overall and by class; the human-assigned codes judged correct; and the reasons given for ``wrong.''
+Each analysis is given for each coder alone and for the two answers combined.
+Combined means that an answer both coders gave stands, and that a code they answered differently is unclear.
+No verifier's performance on confirmed errors was computed from these 60 codes.
+
+\subsection{Supporting Experiments}
+\label{sec:supporting}
+The second plan also fixed three exploratory experiments on the MDACE test records and one display of the label assumptions.
+
+\textbf{Both models as judges.} In the main study, each generator's codes were judged by only one model.
+Gemma~3 and gpt-oss therefore judged every code list with the original instructions: the inserted semantic errors, the human-assigned codes, and the codes of both generators.
+For each judge we report the share rejected of inserted errors, of the other generator's natural errors, of its own natural errors, and of human-assigned codes, and the inserted-minus-natural difference for the other generator's codes and for its own.
+
+\textbf{Ten new sets of inserted errors.} We inserted errors again with ten other random seeds in place of the study's seed, judged them with the unchanged rule-based verifier, and report the H1 difference for each seed, its mean, and its range.
+
+\textbf{Corrected rules and instructions.} From the official guidelines we chose three corrections~\cite{guidelines2022}.
+The rule-based verifier no longer treats ``resolved'' alone as marking a condition as past.
+It no longer rejects two codes linked by an Excludes1 note, because the guidelines allow both codes when the two conditions are unrelated (Section I.A.12.a).
+The language-model verifier's instructions state the rules on history, uncertain diagnoses, conditions treated during the stay, and test results that the coders also saw.
+Personal-history and past-procedure codes were left out of the inserted errors.
+The changes were chosen from the guidelines and tested only on fictional examples and pilot records, then fixed and run once on the test records.
+The original verifiers were compared on the same code lists.
+
+\textbf{Label assumptions.} Figure~\ref{fig:labels} shows the H1 difference for every mix of two assumptions: the share of natural errors that are acceptable codes, and how often the verifier rejects them.
+The share judged correct by the coders is marked on it.
 
 \subsection{Ethical Considerations}
 This study was a secondary analysis of existing deidentified records and involved no contact with patients.
@@ -164,4 +232,5 @@ Before release, the database authors removed the identifiers listed in the Healt
 The author completed the required training in human subjects research, is credentialed by PhysioNet, and signed the data use agreements for MIMIC-III, MIMIC-IV, and MIMIC-IV-Note.
 No attempt was made to identify any patient.
 All record text was processed on local machines, and none was sent to an outside service.
+The two coders read MIMIC-III records from the offline file. \pending{State that both were credentialed PhysioNet users who had signed the MIMIC-III data use agreement, or describe the agreement under which they could read the records.}
 No separate institutional review board review was sought for this secondary analysis of deidentified data.

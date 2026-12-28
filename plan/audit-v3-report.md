@@ -47,3 +47,61 @@ Author approved the claim changes on 2026-12-28 and kept 14.7 points as the main
 | Class contrasts use different sets of records | S3 | Checked: same-record contrasts differ by at most 1.4 points |
 | 18 of 574 mentions got no usable label in the second search | S3 | Recorded here only |
 | Small print in tables S1, S2, S7, S8 | S3 | Open |
+
+## Round 2 (2026-12-28, evening): follow-up study (analysis plan 2 with amendments 1 and 2)
+
+**State: not ready to circulate. Four author items are open (S1); two model runs are unfinished.**
+
+What changed: the two outside coders' review (60 codes) is reported in Methods, Results, Table 5, and Figure 2; ten new sets of inserted errors in Results and Table 6; the supporting experiments (both models as judges; corrected rules and instructions) are written with their numbers pending; the title, abstract, principal findings, first and fifth limitations, and conclusions are narrowed as amendments 1 and 2 preset; the AI-use statement, data availability, acknowledgments, and ethics name the follow-up study. Two references were added and verified (`citation-audit-v3.md`, round 2). Every new number comes from `study/paper_coders.py` and `study/paper_plan2.py`, which read `study_data/results/plan2/*.json|csv` and the decision files; nothing is typed by hand.
+
+| Layer | Verdict | Evidence or action |
+|---|---|---|
+| L0 Claims | Pass, pending author | Title now says "disagreements with human coders" instead of "naturally occurring errors" (amendment 1). Abstract conclusions: "the labels remain unconfirmed". Author to approve the title |
+| L2 Validity | Flag S2, reduced | Natural errors were reviewed: combined, 7.3% judged acceptable (95% CI 0 to 19.8), 58.5% confirmed as errors, 34.2% unclear. The 80% check on human-assigned codes was not met (3 of 7) and is reported; the coders' judgments are therefore not treated as a reference standard. First limitation rewritten |
+| L3 Numbers | Pass | Mechanical audit: 10 unmatched decimals, all of the known benign classes (version 1.4; cohort-table percentages computed from the row; one cited paper's 61.8). New acronyms HIV, COVID-19, GLM defined at first use (Fix, S3) |
+| L4 Plan | Pass | Plan 2 and amendments 1 and 2 reported in full: agreement (analysis 1), natural errors (2), inserted (3), human-assigned (4), reasons (5); H3 not tested, and the paper says why. Deviations are dated and described in Methods. Seeds (experiment B) reported; A and C pending their runs |
+| L6.1 Citations | Pass | 22 of 22 valid |
+| L6.3 Statements | Flag S1 | Four `\pending{}` items must be completed by the author before circulation: coders' credentials and compensation; the agreement under which the coders could read MIMIC-III records; whether to name the coders; confirmation of the revised AI-use statement (it now names GLM through OpenCode) |
+| L6.3 Unfinished runs | Flag S1 | Crossed and corrected experiments show red `\pending{}` macros until `logs/finish_plan2.sh` completes; the builder refuses incomplete files. Interpretive sentences for A and C are deliberately absent until the numbers exist |
+| L7 Blind review | Not redone | To be repeated before submission (Full depth) |
+| L8 Production | Pass | 0 errors, 0 undefined references or macros; 24 pages |
+
+Findings of this round and actions:
+
+| Finding | Severity | Action |
+|---|---|---|
+| Label chart first used a mixture model under which acceptable codes could never erase a positive gap; the paper's tipping point uses the dilution model | S1 (caught before any number was printed) | `label_gap` rewritten to the paper's definition; a test now checks that the gap is 0 at `tipping_point` |
+| Chart drew the coders' own estimates on the zero line, where they read as data points | S2 | Moved to ticks under the axis; legend names both reference lines |
+| Review's check on human-assigned codes (80% of 40) could not be applied to 7 codes | S2 | Count reported with the sentence that it would not have been met; carried into the first limitation |
+| Coder-alone intervals for the share judged correct reach 26.9% and 30.0%, above the 26% fragile share | S2 | Stated in Results; the combined estimate is the one the paper relies on, and the text says so |
+| Ten seeds: smallest gap 14.5 points, below the main 14.7 | S3 | Text says "close to", not "at least" |
+| "Both coders", "combined judgment", "judged together" used as variants | S3 | Defined once in Methods ("Both coders" in the table means ...); clarity review pending |
+
+### Clarity gate (Section 15), run 2026-12-28 evening on the revised sections
+
+Reviewer: `clarity-reviewer` subagent, read-only. Verdict as compiled: FAIL on one S1 (the Supporting-Experiments results are placeholder macros until the two runs finish; by design and logged above); the coder-review content passes the one-read test after fixes. All findings and actions:
+
+| # | Finding | Severity | Action taken |
+|---|---|---|---|
+| 1 | Supporting-experiments results are placeholders; limitation 5 points to them | S1 | Open until `logs/finish_plan2.sh` finishes; interpretive sentences withheld |
+| 2 | Four surface forms for one concept ("judged together", "combined judgment", "both coders", "combined") | S2 | One term, "combined answers", defined once in Methods and at first use in the abstract; table column renamed "Combined"; "judged together" removed everywhere |
+| 3 | Abstract introduced the review without its purpose | S2 | "to estimate how many natural errors were acceptable codes" added |
+| 4 | Author-as-reviewer had to be inferred | S2 | "The plan named the author, a physician, as reviewer" |
+| 5 | 80% check never stated in Methods; shrink from 340 to 60 uncounted among the amendments | S2 | Both tests stated where the plan is described; amendments listed as three changes including the shrink |
+| 6 | Sampling frame and weighting population unstated; "billable" vs "all" natural errors | S2 | Frame stated (strata, 15/45/40, 340 from 120; drawn 337 from 111, as generated macros); "valid natural errors" used throughout; Results and caption say "all valid natural errors" |
+| 7 | "Close to the main analysis" shaped belief more than the numbers support | S2 | Now: range 14.5 to 18.9, mean 16.9; "the 14.7 points of the main analysis fall within this range, near its low end"; conclusions give the range |
+| 8 | Wrong antecedent for "the intervals" | S2 | "the upper limits of their CIs for the share judged correct ... so the review cannot rule out a share large enough to make the H1 interval include 0" |
+| 9 | Four `\pending{}` author items | S1 | Open; listed for the author |
+| 10 | Title: double "With", misparsing | S3 | "Inserted Errors Versus Disagreements With Human Coders in Testing Safety Checks for AI-Assisted Medical Coding" |
+| 11 | Abstract conclusions repeated "small"; "often disagreed" sat oddly beside 78% | S3 | Rewritten with the unclear share |
+| 12 | Seed 42 used for two draws; main insertion seed revealed late | S3 | "the study's fixed random seed" / "in place of the study's seed" |
+| 13 | "Three experiments" followed by four blocks; results in a different order with no framing | S3 | "three exploratory experiments and one display"; results reordered to the Methods' order with a framing sentence |
+| 14 | "human-assigned codes" never linked to "reference codes" | S3 | Linked at first use |
+| 15 | "fade" as a new synonym; ambiguous "which" | S3 | Thresholds named with macros and the figure; "a difference that may come partly from mislabeled natural errors" |
+| 16 | Bare "coders" after a paragraph where it meant the reviewers | S3 | "human coders miss acceptable codes" |
+| 17 | "not well checked" conflated a weak and a failed check; "certified coders" introduced once; 80% bar at n=7 is a coin flip for a true-80% reviewer | S2 | Results: "too few to test the coders' accuracy either way"; limitation: "included no check of how well the coders read the records"; closing sentence no longer presumes certification |
+| 18 | Figure caption: "rate named"; assumption clause seemed to cover one line; "own" reused | S3 | Caption rewritten |
+| 19 | "as rarely as" vs "as often as" | S3 | Unified on "as often as" (abstract and results) |
+| 20 | "Qwen 3.8" may read as a version number | S3 | Author to confirm the model's name; left as the pilot section has it |
+| 21 | "every inserted code was valid" untrue of structural errors | S3 | "every inserted semantic error was a valid code" |
+| 22 | Review results opened on statistics with no role statement | S3 | Opening sentence added |

@@ -157,12 +157,15 @@ def review() -> tuple[dict, dict]:
                        "wrong": {**zero, "wrong": 24, "not_documented": 3, "unclear": 5},
                        "not_documented": {**zero, "not_documented": 16}, "unclear": zero}}
     views = {name: {"counts": counts, "natural_shares": share} for name in ("combined", "JD", "NS")}
-    return {"agreement": agreement, "disputes": 13, "tables": tables}, {"views": views}
+    frame = {"planned_codes": 340, "planned_records": 120, "drawn_codes": 337, "drawn_records": 111}
+    return {"agreement": agreement, "disputes": 13, "tables": tables}, {"views": views, "frame": frame}
 
 
 def test_coder_numbers_and_table_come_from_the_saved_results() -> None:
     values, table = coder_parts(*review())
     assert values["CoderN"] == "60" and values["CoderDisputes"] == "13"
+    assert (values["ReviewPlannedN"], values["ReviewDrawnN"], values["ReviewDrawnRecords"]) == (
+        "340", "337", "111")
     assert (values["CoderFourAgree"], values["CoderFourAgreeLo"], values["CoderFourKappa"]) == (
         "85.0", "80.0", "0.68")
     assert values["CoderBothNatCorrectShareHi"] == "20.0" and values["CoderBothNatError"] == "18"
