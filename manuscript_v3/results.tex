@@ -103,6 +103,9 @@ Alone, Coder~1 judged \CoderOneNatCorrect{} natural errors correct and Coder~2 \
 The combined share judged correct lies below the \PostFragile\% at which the 95\% CI of the H1 difference would first include 0 and the \HOneTip\% at which the difference would disappear.
 For the coders alone, the upper limits of their CIs for the share judged correct (\CoderOneNatCorrectShareHi\% and \CoderTwoNatCorrectShareHi\%) lay above the \PostFragile\% share, so the review cannot rule out a share large enough to make the H1 interval include 0.
 If acceptable codes are rejected as often as correct codes, the difference at the combined share would be \CoderGapAtReview{} points, and \CoderGapAtReviewLo{} to \CoderGapAtReviewHi\ points at the limits of the share's interval, instead of \HOneGap{} (Figure~\ref{fig:labels}).
+What a differing code counts as decides this (Table~\ref{tab:rules}).
+If every natural error the coders answered differently was in fact acceptable, \CoderRuleCorrectCorrectShare\% would be acceptable (\CoderRuleCorrectCorrectShareLo\% to \CoderRuleCorrectCorrectShareHi\%) and the difference at that share would be \CoderRuleCorrectGap{} points (\CoderRuleCorrectGapLo{} to \CoderRuleCorrectGapHi), that is, gone.
+If those codes were errors, the shares would be those of the rule used.
 
 Of the \CoderInsertedN{} inserted errors, the combined answers confirmed \CoderBothInsError{} as errors, judged \CoderBothInsCorrect{} correct, and left \CoderBothInsUnclear{} unclear; alone, the coders confirmed \CoderOneInsError{} and \CoderTwoInsError{}.
 All \CoderBothInsUnsupportedN{} unsupported and all \CoderBothInsNegatedN{} negated codes were confirmed as errors, as were \CoderBothInsHistoricalError{} of \CoderBothInsHistoricalN{} historical codes and \CoderBothInsSpecificityError{} of \CoderBothInsSpecificityN{} codes with the wrong specificity.
@@ -129,6 +132,14 @@ Of the codes both called wrong, \CoderBothReasonDiffer{} carried different reaso
 \caption{The difference in H1 under assumptions about the labels. Each curve gives the inserted-minus-natural difference if a given share of the natural errors were acceptable codes that the rule-based verifier rejected at the rate labeled on the curve. The dashed line marks the share at which the difference would disappear, and the dotted line the share at which its 95\% CI would first include 0; both rest on the assumption that acceptable codes are rejected as often as correct codes. The shaded band is the share of natural errors judged correct in the combined answers (95\% CI); the marks under the axis are the shares each coder judged correct alone.}
 \label{fig:labels}
 \end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Sensitivity of the review to what a code the coders answered differently counts as. Shares are weighted to all valid natural errors of both generators, with 95\% CIs from 10,000 bootstrap samples of patients. The difference is the H1 difference at that share if acceptable codes are rejected as often as correct codes, given at the limits of the share's interval.}
+\label{tab:rules}
+\small
+\input{table_rules}
+\end{table}
 
 \subsection{Supporting Experiments}
 \label{sec:supportingresults}

@@ -20,6 +20,7 @@ from study.crossed import PREFIX, by_judge  # noqa: E402
 from study.run import judge_for  # noqa: E402
 from study.final import by_code, h1_block, natural_errors, semantic_plants  # noqa: E402
 from study.paper_coders import CLASSES, coder_parts  # noqa: E402
+from study.coder_review import RULES as CODER_RULES  # noqa: E402
 from study.plant import STRUCTURAL  # noqa: E402
 from study.post_hoc import STATUS  # noqa: E402
 from study.trials import read_rows  # noqa: E402
@@ -223,6 +224,32 @@ def gap_at_review(h1: Mapping[str, Any], judged: Mapping[str, float]) -> dict[st
             for key in ("lo", "est", "hi")}
 
 
+RULE_WORDS = {"unclear": "Unclear", "error": "Error", "correct": "Correct"}
+RULE_LABELS = {"unclear": "Unclear (the rule used)", "error": "Not documented",
+               "correct": "Correct"}
+
+
+def rule_parts(review: Mapping[str, Any], h1: Mapping[str, Any]) -> tuple[dict[str, str], str]:
+    """Return how the review's estimates depend on what a code the coders answered differently counts as."""
+    shares = {"unclear": review["views"]["combined"]["natural_shares"], **review["rules"]}
+    values: dict[str, str] = {}
+    rows = []
+    for rule in CODER_RULES:
+        correct = shares[rule]["correct"]
+        word = RULE_WORDS[rule]
+        values.update({f"CoderRule{word}CorrectShare": percent(correct["est"]),
+                       f"CoderRule{word}CorrectShareLo": percent(correct["lo"]),
+                       f"CoderRule{word}CorrectShareHi": percent(correct["hi"])})
+        values.update(interval(f"CoderRule{word}Gap", gap_at_review(h1, correct)))
+        rows.append([RULE_LABELS[rule],
+                     percent(correct["est"], correct["lo"], correct["hi"]).replace("--", " to "),
+                     f"{values[f'CoderRule{word}Gap']} ({values[f'CoderRule{word}GapLo']} to "
+                     f"{values[f'CoderRule{word}GapHi']})"])
+    return values, latex_table(
+        ["A differing code counts as", "Natural errors judged acceptable, \\% (95\\% CI)",
+         "H1 difference at that share, points"], rows, 1)
+
+
 def draw_labels_chart(h1: Mapping[str, Any], fragile: float, coders: Mapping[str, Any], path: Path) -> None:
     """Draw the H1 difference for every mix of label assumptions, with the coders' estimate (plan 2, D)."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -289,6 +316,9 @@ def plan2_parts(
         judged = review["views"]["combined"]["natural_shares"]["correct"]
         numbers.update(interval("CoderGapAtReview", gap_at_review(h1, judged)))
         values.update(numbers)
+        if "rules" in review:
+            numbers, texts["rules"] = rule_parts(review, h1)
+            values.update(numbers)
         if out is not None:
             draw_labels_chart(h1, fragile, review, out / "figure2")
     codes = by_code(pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS))

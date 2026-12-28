@@ -158,7 +158,12 @@ def review() -> tuple[dict, dict]:
                        "not_documented": {**zero, "not_documented": 16}, "unclear": zero}}
     views = {name: {"counts": counts, "natural_shares": share} for name in ("combined", "JD", "NS")}
     frame = {"planned_codes": 340, "planned_records": 120, "drawn_codes": 337, "drawn_records": 111}
-    return {"agreement": agreement, "disputes": 13, "tables": tables}, {"views": views, "frame": frame}
+    generous = {"correct": {"est": 0.4, "lo": 0.2, "hi": 0.6, "dropped": 0},
+                "error": {"est": 0.5, "lo": 0.3, "hi": 0.7, "dropped": 0},
+                "unclear": {"est": 0.1, "lo": 0.0, "hi": 0.2, "dropped": 0}}
+    rules = {"error": {**share, "correct": share["correct"]}, "correct": generous}
+    return {"agreement": agreement, "disputes": 13, "tables": tables}, {
+        "views": views, "frame": frame, "rules": rules}
 
 
 def test_coder_numbers_and_table_come_from_the_saved_results() -> None:
@@ -208,6 +213,8 @@ def test_unfinished_runs_stay_pending_and_the_chart_is_drawn(tmp_path: Path) -> 
     assert values["CoderN"] == "60" and "Crossed run not finished" in texts["crossed"]
     assert values["CoderGapAtReviewLo"] == "7.5" and values["CoderGapAtReviewHi"] == "14.7"
     assert values["CoderGapAtReview"] == "11.5"
+    assert values["CoderRuleCorrectCorrectShare"] == "40.0" and values["CoderRuleCorrectGap"] == "$-$4.5"
+    assert values["CoderRuleUnclearGap"] == "11.5" and "rules" in texts
     assert (tmp_path / "out" / "figure2.pdf").exists() and (tmp_path / "out" / "figure2.png").exists()
 
 

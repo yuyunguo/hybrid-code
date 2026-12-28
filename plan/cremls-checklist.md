@@ -41,3 +41,22 @@ Items from El Emam et al, 2024 (10.2196/52508). Checked 2026-12-28.
 | 5.1 Important features | Tables S5 and S6 (rule behind each rejection) | Yes |
 | 5.2 Plausibility of outputs | Figure 1; Table S1 | Yes, by error class |
 | 5.3 Interpretation by users | Discussion | Partial; no user study |
+
+## Round 2 (2026-12-28, evening): follow-up study (analysis plan 2, amendments 1 and 2)
+
+Checked against the same items. Table and section numbers refer to `manuscript_v3/draft-v3-plan2.pdf`.
+
+| Item | Where | Reported |
+|---|---|---|
+| 1.4 Known predictors and confounders | Methods, Review (passages from a keyword search that shares vocabulary with the verifier; coders blind to source and verdicts); Limitations, first | Yes |
+| 1.10 Ethics | Methods, Ethical Considerations | Yes; **open**: the coders' MIMIC-III data-access agreement (`\pending{}`) |
+| 2.3 Bias from data collection | Limitations, first (labels are disagreements; what a differing code counts as decides the result: 7.3% vs 36.6% acceptable); Table 6 | Yes |
+| 2.6 Known quality issues | Results, Review (3 of 7 human-assigned codes judged correct; 10 of 10 marked spans shown); Limitations, first | Yes |
+| 2.7 Sample size | Methods, Review (60 codes; why the planned 340 became 60; why the tests were dropped) | Yes |
+| 3.9 Tuning | Methods, Supporting Experiments (corrections chosen from the guidelines, tested on fictional examples and pilot records, fixed before one run) | Yes |
+| 4.3 Internal validation | Results, Review (descriptive, no verifier performance computed); Results, Supporting Experiments (ten seeds); crossed and corrected runs pending | Partial until the two runs finish |
+| 4.6 Data shift | unchanged | Partial |
+| 5.3 Interpretation by users | Results, Review (two certified inpatient coders read the codes); Limitations | Partial; no adjudication, no discussion |
+| Agreement of human judges | Results, Table 5 (percent agreement and Cohen kappa over four answers and over error against not, with 95% CIs) | Yes |
+| Deviations from the plan | Methods, Review (dated amendments: outside coders replaced the author; review shrank to 60 codes; tests dropped; answers used as they were) | Yes |
+| Model names and sizes | Methods, Review (Qwen 3.8, 27B; Llama 3.1, 8B; parameter counts checked on the serving workstation) | Yes, corrected this round |

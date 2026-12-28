@@ -22,6 +22,7 @@ from study.review import dotted
 from study.second_review import ANSWERS, REASONS
 
 CODERS = ("JD", "NS")
+RULES = ("unclear", "error", "correct")
 FOUR = tuple(ANSWERS.values())
 TWO = ("error", "not")
 ERRORS = frozenset({"wrong", "not_documented"})
@@ -240,23 +241,29 @@ def settled(judgments: Judgments, resolved: Judgment) -> Judgment:
     return final
 
 
-def combined(judgments: Judgments) -> Judgment:
+def combined(judgments: Judgments, rule: str = "unclear") -> Judgment:
     """Return one judgment from both coders with no discussion (amendment 2).
 
-    An answer both gave stands. A code they answered differently is unclear. A code both
+    An answer both gave stands. What a differing code counts as depends on `rule`: "unclear"
+    (the rule of amendment 2), "error" (not documented, the reading least favorable to the
+    natural-error labels), or "correct" (the reading most favorable to them). A code both
     called wrong for different reasons gets the reason `differ`.
 
     Raises:
-        ValueError: If there are not two coders who judged the same codes.
+        ValueError: If there are not two coders who judged the same codes, or `rule` is unknown.
     """
+    if rule not in RULES:
+        raise ValueError(f"Unknown rule: {rule}")
     if set(judgments) != set(CODERS):
         raise ValueError("Two coders are needed")
     one, two = (judgments[coder] for coder in CODERS)
     if one.keys() != two.keys():
         raise ValueError("The coders judged different codes")
+    differing = {"unclear": ("unclear", None), "error": ("not_documented", None),
+                 "correct": ("correct", None)}[rule]
     return {
-        key: (answer, reason if reason == two[key][1] else DIFFER) if answer == two[key][0]
-        else ("unclear", None)
+        key: ((answer, reason if reason == two[key][1] else DIFFER) if answer == two[key][0]
+              else differing)
         for key, (answer, reason) in one.items()}
 
 
@@ -317,7 +324,7 @@ def natural_shares(
 
 
 __all__ = [
-    "CODERS", "DIFFER", "ERRORS", "FOUR", "TWO", "Agreement", "agreement", "combined",
+    "CODERS", "DIFFER", "ERRORS", "FOUR", "RULES", "TWO", "Agreement", "agreement", "combined",
     "cross_table", "disputes", "kappa", "natural_shares", "read_csv_answers", "save_first", "settled",
     "settled_counts",
 ]

@@ -151,7 +151,7 @@ Pilot data informed five decisions, all made before the test records were opened
 \item H1 compares valid codes only.
 \item For the negated and historical classes, we labeled a mention of every candidate condition, because a limit of 25 conditions per record yielded too few historical errors.
 \item The language-model verifier may quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. With this cutoff, the combined verifier lost 6.5 percentage points of specificity on those records and 11.7 points on 100 other pilot records, relative to the rule-based verifier.
-\item We planned to confirm the inserted and natural errors with a second source. Two other language models (Qwen 3.8 and Llama 3.1, 8B) reviewed codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned, compared with the preset minimum of 90\%. We therefore report these reviews as a failed check and base no claim on them. The two reviewer models agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both reviewer models called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
+\item We planned to confirm the inserted and natural errors with a second source. Two other language models (Qwen 3.8 (27B) and Llama 3.1 (8B)) reviewed codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned, compared with the preset minimum of 90\%. We therefore report these reviews as a failed check and base no claim on them. The two reviewer models agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both reviewer models called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
 \item Because no second source was available, H1 compares inserted errors with disagreements with human coders, not with confirmed mistakes.
 \end{enumerate}
 In the main study, no person reviewed codes beyond the MDACE annotators.
@@ -177,7 +177,7 @@ Each amendment was written before the analysis it changed was run.
 The \CoderN{} reviewed codes are a random subset of them: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
 
 \textbf{What the coders saw.} A spreadsheet listed each code with its official title and a neutral number for its record.
-A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 and Llama 3.1, 8B).
+A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 (27B) and Llama 3.1 (8B)).
 The coders were not told where a code came from, any verifier decision, or the human coders' list.
 They were asked to search the full record before answering that a code was not documented.
 The keyword search shares its vocabulary with the rule-based verifier, so an empty list of passages could have suggested the verifier's own verdict; the records file therefore warned that the list of passages may be incomplete.
@@ -214,6 +214,7 @@ Gemma~3 and gpt-oss therefore judged every code list with the original instructi
 For each judge we report the share rejected of inserted errors, of the other generator's natural errors, of its own natural errors, and of human-assigned codes, and the inserted-minus-natural difference for the other generator's codes and for its own.
 
 \textbf{Ten new sets of inserted errors.} We inserted errors again with ten other random seeds in place of the study's seed, judged them with the unchanged rule-based verifier, and report the H1 difference for each seed, its mean, and its range.
+The classes and the labeled mentions stayed the same; only the random choice of codes and mentions changed.
 
 \textbf{Corrected rules and instructions.} From the official guidelines we chose three corrections~\cite{guidelines2022}.
 The rule-based verifier no longer treats ``resolved'' alone as marking a condition as past.

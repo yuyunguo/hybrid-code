@@ -127,6 +127,16 @@ def test_combining_without_a_discussion_keeps_agreement_and_calls_the_rest_uncle
         combined({"JD": JD, "NS": {k: v for k, v in NS.items() if k != ("900000", "J189")}})
 
 
+def test_rules_for_differing_codes_change_what_they_count_as() -> None:
+    key, judgments = ("900017", "K219"), {"JD": JD, "NS": NS}
+    assert combined(judgments)[key] == ("unclear", None) == combined(judgments, "unclear")[key]
+    assert combined(judgments, "error")[key] == ("not_documented", None)
+    assert combined(judgments, "correct")[key] == ("correct", None)
+    assert combined(judgments, "correct")[("900000", "J189")] == ("correct", None)
+    with pytest.raises(ValueError, match="Unknown rule"):
+        combined(judgments, "maybe")
+
+
 def test_the_cross_table_counts_each_pair() -> None:
     four = ("correct", "wrong", "not_documented", "unclear")
     zero = {label: 0 for label in four}

@@ -109,3 +109,16 @@ Reviewer: `clarity-reviewer` subagent, read-only. Verdict as compiled: FAIL on o
 **Author decisions, 2026-12-28 evening:** the two coders are Certified Inpatient Coders (CIC, American Academy of Professional Coders; the credential's name checked against AAPC's own pages) and asked not to be named. Methods, abstract, table caption, discussion, and acknowledgments now say so; the credentials `\pending{}` is closed. Open S1 statements for the author: the agreement under which the coders could read MIMIC-III records (ethics), and the public code link. Whether the coders were compensated is not stated in the paper; if they were paid, the author should say so in the Funding statement.
 
 **Author decision, 2026-12-28 evening:** the coders were not paid; the acknowledgments now say so. The only open S1 author statements are the coders' MIMIC-III data-access agreement and the public code link.
+
+### Round 3 (2026-12-28, night): weaknesses named by the question "is the work rigorous enough?" and what was done
+
+| Weakness | Action |
+|---|---|
+| The combination rule (differing code = unclear) was chosen after agreement was seen | Sensitivity analysis added (Table 6): if every differing code was acceptable, 36.6% (95%% CI 18.3 to 55.5) of natural errors are acceptable and the H1 difference is gone ($-$1.9 points); if they were errors, the rule used holds (7.3%, 12.4 points). Stated in the abstract, Results, and the first limitation as the strongest reason the labels stay unconfirmed |
+| Plan 2 promised to report the evidence search's recall on human-assigned codes; not reported | Generated and stated: 10 of 10 marked spans shown on 7 codes (`study.coder_run recall`, `recall.json`) |
+| Plan 2's own limitation (keyword search shares vocabulary with the verifier) omitted | Stated in Methods (with the warning the coders saw) and the first limitation |
+| "Qwen 3.8" name and size unchecked | Checked on the serving workstation: a distinct model from qwen3.5:27b (27.3B parameters, renderer qwen3.8); sizes added: Qwen 3.8 (27B), Llama 3.1 (8B) |
+| Ten seeds could be read as testing the insertion procedure | Methods and limitation 3 now say the classes and labeled mentions stayed the same; only the random choice changed |
+| CREMLS checklist not updated for the follow-up study | Updated (round 2 section); one open item: coders' data-access agreement |
+
+Mechanical audit after this round: 10 unmatched decimals (unchanged benign set), 0 undefined acronyms, 0 banned words; 0 LaTeX errors.

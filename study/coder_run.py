@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from study.coder_review import (
-    CODERS, FOUR, TWO, agreement, combined, cross_table, disputes, natural_shares, read_csv_answers,
-    save_first, settled, settled_counts,
+    CODERS, FOUR, RULES, TWO, agreement, combined, cross_table, disputes, natural_shares,
+    read_csv_answers, save_first, settled, settled_counts,
 )
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
 from study.config import StudyConfig
@@ -100,7 +100,11 @@ def as_received() -> None:
                        "natural_shares": {k: asdict(v) for k, v in shares.items()}}
     _save("coders.json", {
         "rule": "agreed answers stand; a code answered differently is unclear",
-        "frame": frame(), "views": views})
+        "frame": frame(), "views": views,
+        "rules": {
+            other: {k: asdict(v) for k, v in natural_shares(
+                codes, draws, combined(judgments, other), CONFIG.n_boot, CONFIG.seed).items()}
+            for other in RULES if other != "unclear"}})
     for name, view in views.items():
         logger.info("%s: natural %s; inserted %s; human %s; reasons %s", name,
                     view["counts"]["natural"]["total"], view["counts"]["inserted"]["total"],
