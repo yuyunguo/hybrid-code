@@ -1,0 +1,326 @@
+"""Turn the supporting experiments of analysis plan 2 into numbers, tables, and a chart.
+
+Experiments whose runs are not finished yield red \\pending{} macros, so the manuscript
+shows what is missing instead of a stale or made-up number.
+"""
+import json
+from pathlib import Path
+from typing import Any, Mapping, Optional, Sequence
+
+import matplotlib
+import numpy as np
+import pandas as pd
+
+matplotlib.use("Agg")
+from matplotlib import pyplot as plt  # noqa: E402
+
+from study.analyze import rate, sensitivity_difference  # noqa: E402
+from study.build_paper import interval, latex_table, percent  # noqa: E402
+from study.crossed import PREFIX, by_judge  # noqa: E402
+from study.run import judge_for  # noqa: E402
+from study.final import by_code, h1_block, natural_errors, semantic_plants  # noqa: E402
+from study.paper_coders import CLASSES, coder_parts  # noqa: E402
+from study.plant import STRUCTURAL  # noqa: E402
+from study.post_hoc import STATUS  # noqa: E402
+from study.trials import read_rows  # noqa: E402
+from study.verify.llm import MIN_QUOTE_MATCH  # noqa: E402
+
+JUDGES = {"gemma3:27b": "Gemma", "gpt-oss:20b": "Gpt"}
+JUDGE_NAMES = {"gemma3:27b": "Gemma 3", "gpt-oss:20b": "gpt-oss"}
+JOIN = ["chart_id", "kind", "group", "code"]
+TRIAL = ["chart_id", "kind", "group", "target"]
+IDS = {"chart_id": str, "patient_id": str}
+RULES = (("V3", "Rules", "Rules, as tested"), ("V3c", "RulesFixed", "Rules, corrected"),
+         ("V4", "Llm", "Language model, as tested"), ("V4c", "LlmFixed", "Language model, corrected instructions"))
+SHADES = ("#0072B2", "#E69F00", "#D55E00")
+
+
+def verdict_rows(path: Path, verifiers: Sequence[str]) -> pd.DataFrame:
+    """Return one row per scored code from a saved verdict file, scored as `tabulate` does."""
+    rows = []
+    for row in read_rows(path):
+        if row["verifier"] not in verifiers:
+            continue
+        for code, verdict, layer, score in row["decisions"]:
+            if row["kind"] == "planted" and code != row["target"]:
+                continue
+            if layer == "quote" and score is not None and score >= MIN_QUOTE_MATCH:
+                verdict = "accept"
+            rows.append({"verifier": row["verifier"], "chart_id": row["chart_id"], "kind": row["kind"],
+                         "group": row["group"], "code": code, "verdict": verdict})
+    return pd.DataFrame(rows, columns=["verifier", *JOIN, "verdict"])
+
+
+def finished(path: Path, verifier: str, expected: int) -> bool:
+    """Return whether a run has judged every code list it must."""
+    keys = {tuple(row[k] for k in TRIAL) for row in read_rows(path) if row["verifier"] == verifier}
+    return len(keys) >= expected
+
+
+def _with_facts(rows: pd.DataFrame, codes: pd.DataFrame) -> pd.DataFrame:
+    """Add patient, correctness, and validity from the saved table, keeping codes in both."""
+    return rows[["verdict", *JOIN]].merge(
+        codes[JOIN + ["patient_id", "correct", "valid"]], on=JOIN, how="inner")
+
+
+def _missing(codes: pd.DataFrame, judge: str) -> int:
+    """Return how many code lists plan 1 gave to the other model, which `judge` now judges."""
+    frame = _semantic(codes)
+    return _trials(frame[[judge_for(str(group)) != judge for group in frame["group"]]])
+
+
+def _trials(frame: pd.DataFrame) -> int:
+    """Return how many code lists a frame holds: one per inserted code, model reply, or record."""
+    planted = int((frame["kind"] == "planted").sum())
+    natural = len(frame[frame["kind"] == "natural"].drop_duplicates(["chart_id", "group"]))
+    reference = frame.loc[frame["kind"] == "reference", "chart_id"].nunique()
+    return planted + natural + int(reference)
+
+
+def _status(codes: pd.DataFrame) -> pd.Series:
+    """Flag inserted historical codes for personal history or past procedures."""
+    planted = codes["kind"] == "planted"
+    return planted & codes["group"].eq("historical") & codes["code"].str[:3].isin(STATUS)
+
+
+def _semantic(codes: pd.DataFrame) -> pd.DataFrame:
+    """Return the codes whose lists a model judged: semantic inserts, proposals, and references."""
+    return codes[(codes["kind"] != "planted") | ~codes["group"].isin(STRUCTURAL)]
+
+
+def crossed_table(codes: pd.DataFrame, judged: pd.DataFrame, n_boot: int, seed: int) -> pd.DataFrame:
+    """Return what each model rejected, by where the codes came from (plan 2, experiment A).
+
+    `judged` is `by_judge` output: every model's verdict on every list, with a `judge` column.
+    "Other" is natural errors of the other generator; "own" is the model's own codes.
+    """
+    rows = []
+    for judge in JUDGES:
+        part = _with_facts(judged[judged["judge"] == judge], codes)
+        part = part.assign(rejected=part["verdict"] == "reject")
+        planted, natural = semantic_plants(part), natural_errors(part)
+        groups = {"inserted": planted, "other": natural[natural["group"] != judge],
+                  "own": natural[natural["group"] == judge], "reference": part[part["kind"] == "reference"]}
+        row: dict[str, Any] = {"judge": judge}
+        for name, frame in groups.items():
+            if len(frame):
+                found = rate(frame, n_boot, seed)
+                row.update({name: found.est, f"{name}_lo": found.lo, f"{name}_hi": found.hi,
+                            f"{name}_n": len(frame)})
+        for name in ("other", "own"):
+            if len(groups[name]) and len(planted):
+                found = sensitivity_difference(planted, groups[name], n_boot, seed)
+                row.update({f"gap_{name}": found.est, f"gap_{name}_lo": found.lo,
+                            f"gap_{name}_hi": found.hi})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _crossed_parts(table: pd.DataFrame) -> tuple[dict[str, str], str]:
+    values: dict[str, str] = {}
+    for row in table.to_dict("records"):
+        word = JUDGES[row["judge"]]
+        for name in ("inserted", "other", "own", "reference"):
+            if name in row and pd.notna(row[name]):
+                values[f"Cross{word}{name.capitalize()}"] = percent(row[name])
+                values[f"Cross{word}{name.capitalize()}N"] = str(int(row[f"{name}_n"]))
+        for name in ("other", "own"):
+            if f"gap_{name}" in row and pd.notna(row[f"gap_{name}"]):
+                values.update(interval(f"Cross{word}Gap{name.capitalize()}", {
+                    "est": row[f"gap_{name}"], "lo": row[f"gap_{name}_lo"],
+                    "hi": row[f"gap_{name}_hi"]}))
+    return values, _crossed_text(table)
+
+
+def _crossed_text(table: pd.DataFrame) -> str:
+    def cells(row: Any, name: str) -> str:
+        return (percent(row[name], row[f"{name}_lo"], row[f"{name}_hi"]).replace("--", " to ")
+                if name in row and pd.notna(row[name]) else "---")
+
+    rows = []
+    for row in table.to_dict("records"):
+        for name, label in (("inserted", "Inserted errors"), ("other", "Natural errors of the other model"),
+                            ("own", "Natural errors of its own"), ("reference", "Human-assigned codes")):
+            rows.append([JUDGE_NAMES[row["judge"]], label, str(int(row.get(f"{name}_n", 0))),
+                         cells(row, name)])
+    return latex_table(["Judge", "Codes", "n", "Rejected, \\% (95\\% CI)"], rows, 2)
+
+
+def _keep(codes: pd.DataFrame) -> pd.DataFrame:
+    """Return the codes the corrected run judges: no structural or personal-history inserts."""
+    semantic = _semantic(codes)
+    return semantic[~_status(semantic)]
+
+
+def corrected_table(codes: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
+    """Return the corrected trial set with the original and the corrected verdicts."""
+    wide = rows.pivot(index=JOIN, columns="verifier", values="verdict").reset_index()
+    for name in ("V3c", "V4c"):
+        wide[name] = wide[name] == "reject"
+    return _keep(codes).merge(wide, on=JOIN, how="inner")
+
+
+def _corrected_parts(table: pd.DataFrame, n_boot: int, seed: int, dropped: int) -> tuple[dict[str, str], str]:
+    values = {"CorrDroppedN": str(dropped)}
+    blocks = {}
+    for verifier, word, label in RULES:
+        blocks[verifier] = block = h1_block(table, verifier, n_boot, seed)
+        values.update({f"Corr{word}Planted": percent(block["planted"]),
+                       f"Corr{word}Natural": percent(block["natural"]),
+                       f"Corr{word}FalseReject": percent(block["false_reject"]),
+                       f"Corr{word}Tip": "none" if block["tipping_point"] is None else f"{100 * block['tipping_point']:.0f}",
+                       **interval(f"Corr{word}Gap", block)})
+
+    def cells(verifier: str) -> list[str]:
+        block = blocks[verifier]
+        tip = block["tipping_point"]
+        return [percent(block["planted"]), percent(block["natural"]),
+                percent(block["gap"], block["lo"], block["hi"]).replace("--", " to "),
+                percent(block["false_reject"]), "none" if tip is None else percent(tip)]
+
+    text = latex_table(["Verifier", "Inserted", "Natural", "Difference (95\\% CI)",
+                        "Correct codes rejected", "Tipping point"],
+                       [[label, *cells(v)] for v, _, label in RULES], 1)
+    return values, text
+
+
+def seeds_parts(seeds: pd.DataFrame, natural: float) -> tuple[dict[str, str], str]:
+    """Return the ten-seed experiment's numbers and table (plan 2, experiment B)."""
+    gap, inserted = seeds["gap"], seeds["inserted"]
+    values = {"SeedsN": str(len(seeds)), "SeedsNatural": percent(natural),
+              "SeedsMeanGap": percent(gap.mean()), "SeedsMinGap": percent(gap.min()),
+              "SeedsMaxGap": percent(gap.max()), "SeedsSdGap": percent(gap.std(ddof=1)),
+              "SeedsMeanInserted": percent(inserted.mean()), "SeedsMinInserted": percent(inserted.min()),
+              "SeedsMaxInserted": percent(inserted.max())}
+    for group, cls, _ in CLASSES:
+        values[f"SeedsMean{cls}"] = percent(seeds[group].mean())
+    rows = [[str(r["seed"]), *(percent(r[g]) for g, _, _ in CLASSES), percent(r["inserted"]),
+             percent(r["gap"])] for r in seeds.to_dict("records")]
+    labels = [label for _, _, label in CLASSES]
+    return values, latex_table(["Seed", *labels, "Inserted", "Difference"], rows)
+
+
+def label_gap(share: Any, rejected: float, planted: float, natural: float) -> Any:
+    """Return inserted minus natural rejection on the genuine errors, as `tipping_point` models it.
+
+    A `share` of the natural errors are acceptable codes that the verifier rejects at `rejected`;
+    they dilute the observed rate `natural`, so the rate on genuine errors is higher. The
+    difference shrinks as the share grows; it is undefined when every natural error is acceptable.
+    """
+    share = np.asarray(share, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gap = np.where(share >= 1, np.nan, planted - (natural - share * rejected) / (1 - share))
+    return float(gap) if gap.ndim == 0 else gap
+
+
+def gap_at_review(h1: Mapping[str, Any], judged: Mapping[str, float]) -> dict[str, float]:
+    """Return the H1 difference at the share of natural errors the coders judged correct.
+
+    The acceptable codes are assumed to be rejected as often as correct codes. The difference
+    shrinks as the share grows, so the interval of the share gives the interval of the difference.
+    """
+    return {key: float(label_gap(judged[key], h1["false_reject"], h1["planted"], h1["natural"]))
+            for key in ("lo", "est", "hi")}
+
+
+def draw_labels_chart(h1: Mapping[str, Any], fragile: float, coders: Mapping[str, Any], path: Path) -> None:
+    """Draw the H1 difference for every mix of label assumptions, with the coders' estimate (plan 2, D)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shares = np.linspace(0, 0.5, 251)
+    fig, axis = plt.subplots(figsize=(5.6, 3.8))
+    curves = ((0.0, "Acceptable codes never rejected"),
+              (h1["false_reject"], "Rejected as often as correct codes"),
+              (0.3, "Rejected in 30\\% of cases"))
+    for (rejected, label), color in zip(curves, SHADES):
+        gaps = label_gap(shares, rejected, h1["planted"], h1["natural"])
+        axis.plot(100 * shares, 100 * gaps, color=color, label=label.replace("\\%", "%"))
+    axis.axhline(0, color="0.5", linewidth=0.8)
+    axis.axvline(100 * h1["tipping_point"], color="0.3", linestyle="--", linewidth=0.8,
+                 label="Difference would disappear")
+    axis.axvline(100 * fragile, color="0.3", linestyle=":", linewidth=1.0,
+                 label="95\\% CI would first include 0".replace("\\%", "%"))
+    judged = coders["views"]["combined"]["natural_shares"]["correct"]
+    axis.axvspan(100 * judged["lo"], 100 * judged["hi"], color="#009E73", alpha=0.18,
+                 label="Share judged correct by both coders (95% CI)")
+    axis.axvline(100 * judged["est"], color="#009E73", linewidth=1.6)
+    # Each coder's own estimate is a tick under the axis, not a point on the zero line.
+    for name, mark in (("JD", "|"), ("NS", "|")):
+        axis.plot(100 * coders["views"][name]["natural_shares"]["correct"]["est"], -0.035, mark,
+                  color="#009E73", markersize=9, markeredgewidth=1.6, clip_on=False,
+                  transform=axis.get_xaxis_transform())
+    axis.set_xlabel("Natural errors that were acceptable codes (%)")
+    axis.set_ylabel("Inserted minus natural errors rejected (points)")
+    axis.set_xlim(0, 50)
+    axis.set_ylim(-20, 16)
+    axis.spines[["top", "right"]].set_visible(False)
+    axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8, frameon=False)
+    for kind in ("pdf", "png"):
+        fig.savefig(path.with_suffix(f".{kind}"), dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def _pending(names: Sequence[str], note: str) -> dict[str, str]:
+    return {name: f"\\pending{{{note}}}" for name in names}
+
+
+def plan2_parts(
+    data: Path, n_boot: int, seed: int, out: Optional[Path] = None
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Return every number and table of plan 2 that is ready.
+
+    Args:
+        data: The study's data folder, holding results, decisions, and tables.
+        out: Where to write the chart; None writes nothing.
+    """
+    plan2 = data / "results" / "plan2"
+    values: dict[str, str] = {}
+    texts: dict[str, str] = {}
+    h1 = json.loads((data / "results" / "test" / "results.json").read_text())["h1"]
+    fragile = json.loads((data / "results" / "test" / "post_hoc.json").read_text())["fragile"]["interval"]
+    agreement, coders = plan2 / "agreement.json", plan2 / "coders.json"
+    if agreement.exists() and coders.exists():
+        review = json.loads(coders.read_text())
+        numbers, texts["coders"] = coder_parts(json.loads(agreement.read_text()), review)
+        judged = review["views"]["combined"]["natural_shares"]["correct"]
+        numbers.update(interval("CoderGapAtReview", gap_at_review(h1, judged)))
+        values.update(numbers)
+        if out is not None:
+            draw_labels_chart(h1, fragile, review, out / "figure2")
+    codes = by_code(pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS))
+    decisions = data / "decisions"
+    seeds = plan2 / "seeds.csv"
+    if seeds.exists():
+        numbers, texts["seeds"] = seeds_parts(pd.read_csv(seeds), h1["natural"])
+        values.update(numbers)
+    else:
+        values.update(_pending(["SeedsN", "SeedsMeanGap", "SeedsMinGap", "SeedsMaxGap", "SeedsSdGap",
+                                "SeedsMeanInserted", "SeedsMinInserted", "SeedsMaxInserted",
+                                "SeedsNatural"], "ten seeds not yet run"))
+    crossed = decisions / "mdace_test_crossed.jsonl"
+    if crossed.exists() and all(finished(crossed, f"{PREFIX}{j}", _missing(codes, j)) for j in JUDGES):
+        old = pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS)
+        judged = by_judge(old[old["verifier"] == "V4"],
+                          verdict_rows(crossed, [f"{PREFIX}{j}" for j in JUDGES]))
+        numbers, texts["crossed"] = _crossed_parts(crossed_table(codes, judged, n_boot, seed))
+        values.update(numbers)
+    else:
+        values.update(_pending([f"Cross{JUDGES[j]}{n}" for j in JUDGES for n in (
+            "Inserted", "Other", "Own", "Reference", "GapOther", "GapOtherLo", "GapOtherHi",
+            "GapOwn", "GapOwnLo", "GapOwnHi")], "crossed run not finished"))
+        texts["crossed"] = "\\pending{Crossed run not finished.}\n"
+    corrected = decisions / "mdace_test_corrected.jsonl"
+    keep = _keep(codes)
+    if corrected.exists() and all(finished(corrected, v, _trials(keep)) for v in ("V3c", "V4c")):
+        table = corrected_table(codes, verdict_rows(corrected, ["V3c", "V4c"]))
+        numbers, texts["corrected"] = _corrected_parts(
+            table, n_boot, seed, int(_status(codes).sum()))
+        values.update(numbers)
+    else:
+        values.update(_pending([f"Corr{w}{n}" for _, w, _ in RULES for n in (
+            "Planted", "Natural", "FalseReject", "Tip", "Gap", "GapLo", "GapHi")] + ["CorrDroppedN"],
+            "corrected run not finished"))
+        texts["corrected"] = "\\pending{Corrected run not finished.}\n"
+    return values, texts
+
+
+__all__ = ["crossed_table", "label_gap", "plan2_parts", "seeds_parts", "verdict_rows"]
