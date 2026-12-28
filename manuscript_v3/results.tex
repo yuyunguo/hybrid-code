@@ -18,9 +18,9 @@ The language-model verifier gave no readable verdict for \MdaceUnread{} of \Mdac
 \input{table_cohort}
 \end{table}
 
-\subsection{Planted vs Natural Errors (H1)}
+\subsection{Inserted vs Natural Errors (H1)}
 H1 was supported.
-The rule-based verifier rejected \HOnePlanted\% of planted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
+The rule-based verifier rejected \HOnePlanted\% of inserted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
 It also rejected \HOneFalseReject\% of the proposed codes that were correct.
 
 The difference was not uniform across error classes (Figure~\ref{fig:rates}).
@@ -30,12 +30,12 @@ In a post hoc comparison with natural errors, its rejection rate was \GapUnsuppo
 It was similar for historical codes (\GapHistorical; \GapHistoricalLo{} to \GapHistoricalHi) and lower for codes with the wrong specificity (\GapSpecificity; \GapSpecificityLo{} to \GapSpecificityHi).
 
 As expected for positive controls, the rule-based verifier rejected every nonexistent code.
-It rejected \RateExcludesVThree\% of planted codes that broke an Excludes1 note.
+It rejected \RateExcludesVThree\% of inserted codes that broke an Excludes1 note.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figure1}
-\caption{Share of planted and natural errors rejected by the rule-based, language-model, and combined verifiers in \MdaceCharts{} MDACE test records. Planted errors are grouped by class, and natural errors by the model that proposed the code. Only valid codes are shown. For the language-model verifier, Gemma~3 judged all planted codes and the natural errors of gpt-oss, and gpt-oss judged the natural errors of Gemma~3. Confidence intervals are in Table~\ref{tab:ratesmdace}.}
+\caption{Share of inserted and natural errors rejected by the rule-based, language-model, and combined verifiers in \MdaceCharts{} MDACE test records. Inserted errors are grouped by class, and natural errors by the model that proposed the code. Only valid codes are shown. For the language-model verifier, Gemma~3 judged all inserted codes and the natural errors of gpt-oss, and gpt-oss judged the natural errors of Gemma~3. Confidence intervals are in Table~\ref{tab:ratesmdace}.}
 \label{fig:rates}
 \end{figure}
 
@@ -46,7 +46,7 @@ It rejected \RateExcludesVThree\% of planted codes that broke an Excludes1 note.
 \small
 \begin{tabular}{lrrr}
 \hline
-MDACE: share of errors rejected & Planted & Natural & Difference (95\% CI) \\
+MDACE: share of errors rejected & Inserted & Natural & Difference (95\% CI) \\
 \hline
 Rule-based (H1) & \HOnePlanted & \HOneNatural & \HOneGap{} (\HOneGapLo{} to \HOneGapHi) \\
 \quad Without natural errors in a reference category & \HOnePlanted & \HOneCategoryNatural & \HOneCategory{} (\HOneCategoryLo{} to \HOneCategoryHi) \\
@@ -64,7 +64,7 @@ Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoS
 \subsection{Sensitivity Analyses for H1}
 The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as rarely as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
 Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
-The language-model and combined verifiers also rejected planted errors more often than natural errors, but the model that judged the codes differed between the two groups.
+The language-model and combined verifiers also rejected inserted errors more often than natural errors, but the model that judged the codes differed between the two groups.
 
 \subsection{Combining Rules and a Language Model (H2)}
 H2 was not supported.

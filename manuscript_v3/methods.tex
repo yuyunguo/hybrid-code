@@ -2,7 +2,7 @@
 \section{Methods}
 
 \subsection{Study Design}
-We tested whether programs that check automated ICD-10-CM codes (\emph{verifiers}) catch deliberately planted errors more often than the errors that code-generating models make on their own.
+We tested whether programs that check automated ICD-10-CM codes (\emph{verifiers}) catch deliberately inserted errors more often than the errors that code-generating models make on their own.
 Each verifier read a hospital record and a list of proposed codes, and it accepted or rejected each code.
 We called a rejection of a wrong code a detection.
 Sensitivity was the share of wrong codes rejected, and specificity was the share of correct codes accepted.
@@ -34,7 +34,7 @@ The two datasets may share patients, so neither is an external validation of the
 \hline
 Dataset & Pilot records & Test records & Purpose \\
 \hline
-MDACE & 53 & 249 & Planted vs natural errors (H1) \\
+MDACE & 53 & 249 & Inserted vs natural errors (H1) \\
 MIMIC-IV & 400 & 500 & Combined verifier (H2) \\
 \hline
 \end{tabular}
@@ -49,18 +49,18 @@ It is therefore a disagreement with human coders, not proof of a mistake.
 
 On MIMIC-IV, we also ran the published PLM-ICD classifier~\cite{plmicd,edin} as a descriptive comparison.
 
-\subsection{Planted Errors}
-We planted errors in MDACE records only, because its annotations show which text supports each code.
+\subsection{Inserted Errors}
+We inserted errors in MDACE records only, because its annotations show which text supports each code.
 For each record and error class, we placed at most one wrong code in the reference code list and scored only that code.
-Table~\ref{tab:plants} defines the classes.
+Table~\ref{tab:inserted} defines the classes.
 Four classes are \emph{semantic}: the code exists but is wrong for the patient.
 Two are \emph{structural}: the code breaks a rule of the code book.
 Structural errors served as positive controls, because the rule-based verifier holds the rules they break.
 
 \begin{table}[ht]
 \centering
-\caption{Classes of planted errors.}
-\label{tab:plants}
+\caption{Classes of inserted errors.}
+\label{tab:inserted}
 \begin{tabular}{lp{11cm}}
 \hline
 Class & How the wrong code was made \\
@@ -79,7 +79,7 @@ Excludes1 conflict & A code was added that an Excludes1 note bars alongside a re
 
 For the negated and historical classes, we searched each record for wording that annotators had marked in other patients' records.
 A separate language model, Phi-4~\cite{phi4}, labeled each match as denied, past, current, or unclear.
-We used a model instead of a list of cue words so that planting would share no rules with the verifier under test.
+We used a model instead of a list of cue words so that the insertion method would share no rules with the verifier under test.
 
 \subsection{Verifiers}
 We compared five verifiers with accepting every proposed code (\emph{no verification}).
@@ -87,16 +87,16 @@ We compared five verifiers with accepting every proposed code (\emph{no verifica
 \item[Code-list check.] Rejects codes that are not billable in any edition the admission could have used.
 \item[Basic rules.] A simpler verifier that we developed before this study and included for comparison. It takes keywords from each code's description. It rejects a code if the code is not in its code list, if a main keyword is negated in the record, if an exclusion rule bars it alongside another proposed code, or, for codes outside its main vocabulary, if none of the keywords appears in the record. It is lenient: most valid codes pass even when no keyword is found.
 \item[Rule-based verifier.] The main verifier under test. It rejects a code if the code is not billable, if the record never mentions the condition, if every mention is negated, if an acute condition is mentioned only as history, or if an Excludes1 note bars it alongside a code with more supporting mentions (both are rejected if tied). Its negation rules follow the approach of NegEx~\cite{negex}. Its vocabulary comes from official code titles, inclusion terms, and the Alphabetic Index, plus a short list of abbreviations. Codes for status, external causes, and places are exempt from the mention rule, because hospital records rarely name them. We tuned it on 300 MIMIC-IV pilot records and never on MDACE.
-\item[Language-model verifier.] A language model that must quote the record to accept a code. A code is rejected if the model calls it unsupported or if less than 70\% of the quote's words appear in the record in runs of at least three words. The generator that proposed a code never judged it: Gemma~3 judged the codes of gpt-oss, and the reverse. Gemma~3 also judged all planted and reference codes.
+\item[Language-model verifier.] A language model that must quote the record to accept a code. A code is rejected if the model calls it unsupported or if less than 70\% of the quote's words appear in the record in runs of at least three words. The generator that proposed a code never judged it: Gemma~3 judged the codes of gpt-oss, and the reverse. Gemma~3 also judged all inserted and reference codes.
 \item[Combined verifier.] Rejects a code if the rule-based or the language-model verifier rejects it.
 \end{description}
 
-Because of how the judging models were assigned, differences between planted and natural errors for the language-model and combined verifiers partly reflect which model judged the codes.
+Because of how the judging models were assigned, differences between inserted and natural errors for the language-model and combined verifiers partly reflect which model judged the codes.
 The rule-based verifier, used for the primary hypothesis, is not affected.
 
 \subsection{Outcomes and Hypotheses}
-\textbf{H1 (primary).} On MDACE, the rule-based verifier rejects a larger share of planted semantic errors than of natural errors.
-Natural errors that are not valid codes were left out of this comparison, because planted semantic errors are always valid codes; we report them separately.
+\textbf{H1 (primary).} On MDACE, the rule-based verifier rejects a larger share of inserted semantic errors than of natural errors.
+Natural errors that are not valid codes were left out of this comparison, because inserted semantic errors are always valid codes; we report them separately.
 The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally.
 
 \textbf{H2.} On MIMIC-IV, the combined verifier rejects more natural errors than the rule-based verifier and loses less than 5 percentage points of specificity.
@@ -120,7 +120,7 @@ A verifier should accept such codes, which would lower its apparent sensitivity 
 We therefore computed a \emph{tipping point}: the share of natural errors that would have to be acceptable codes to erase the difference in H1, if the rule-based verifier rejected them as often as it rejects correct codes.
 In a second sensitivity analysis, we left out natural errors that share a three-character category with a reference code.
 For H2, we repeated the analysis without records that had an unreadable verifier reply.
-After seeing the test results, we also compared each class of planted error with natural errors; this analysis is post hoc and was not adjusted for multiple comparisons.
+After seeing the test results, we also compared each class of inserted error with natural errors; this analysis is post hoc and was not adjusted for multiple comparisons.
 
 \subsection{Decisions Informed by Pilot Data}
 \label{sec:pilot}
@@ -129,8 +129,8 @@ Pilot data informed five decisions, all made before the test records were opened
 \item H1 compares valid codes only.
 \item For the negated and historical classes, we labeled every candidate mention, because a limit of 25 per record yielded too few historical errors.
 \item The language-model verifier may quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. With this cutoff, the combined verifier lost 6.5 percentage points of specificity on those records and 11.7 points on 100 other pilot records, relative to the rule-based verifier.
-\item We planned to confirm the planted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them. The judges agreed that a code was wrong for 70\% to 90\% of planted codes, depending on the class. Among pilot codes that both judges called wrong, the rule-based verifier rejected planted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 planted and 19 natural codes).
-\item Because no second source was available, H1 compares planted errors with disagreements with human coders, not with confirmed mistakes.
+\item We planned to confirm the inserted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them. The judges agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both judges called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
+\item Because no second source was available, H1 compares inserted errors with disagreements with human coders, not with confirmed mistakes.
 \end{enumerate}
 No person reviewed codes for this study beyond the MDACE annotators.
 

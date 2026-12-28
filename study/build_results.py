@@ -146,7 +146,7 @@ def draw_figure(rates: pd.DataFrame, path: Path) -> None:
     axis.set_ylim(0, 108)
     axis.set_yticks(range(0, 101, 20))
     axis.set_ylabel("Codes rejected (%)")
-    for x, text in ((split / 2 - 0.25, "Planted errors"),
+    for x, text in ((split / 2 - 0.25, "Inserted errors"),
                     ((split + len(order) - 0.5) / 2, "Natural errors")):
         axis.text(x, 102, text, ha="center", fontweight="bold")
     axis.spines[["top", "right"]].set_visible(False)

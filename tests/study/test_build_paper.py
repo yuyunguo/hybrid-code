@@ -37,6 +37,7 @@ def test_paper_folder_is_complete_and_has_no_identifiers(tmp_path):
     assert (tmp_path / "out" / "paper_numbers.csv").exists()
     printed = "".join(p.read_text() for p in paper.glob("table_*.tex")) + (paper / "prompts.tex").read_text()
     assert not re.search(r"\bV[0-5]\b", printed) and "Rule-based" in printed
+    assert "Inserted error" in printed and "lanted" not in printed
     prompts = (paper / "prompts.tex").read_text()
     assert "Judge every proposed code" in prompts and "denied: the patient" in prompts
     assert not any("c1" in p.read_text() for p in paper.glob("*.tex"))

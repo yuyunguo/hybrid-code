@@ -1,15 +1,15 @@
 \section{Discussion}
 
 \subsection{Principal Findings}
-A rule-based verifier of ICD-10-CM codes rejected planted errors more often than the natural errors of two language models.
-A test built only from planted errors would therefore have overstated how well this verifier works on the codes it is meant to check.
-How large the overstatement is depends on which errors are planted.
-Planted codes with no support in the record, and codes for conditions the record denies, were much easier to catch than natural errors.
-Planted codes for past conditions, and codes with the wrong specificity, were not.
+A rule-based verifier of ICD-10-CM codes rejected inserted errors more often than the natural errors of two language models.
+A test built only from inserted errors would therefore have overstated how well this verifier works on the codes it is meant to check.
+How large the overstatement is depends on which errors are inserted.
+Inserted codes with no support in the record, and codes for conditions the record denies, were much easier to catch than natural errors.
+Inserted codes for past conditions, and codes with the wrong specificity, were not.
 
 One likely reason is how the errors arise.
-We planted unsupported codes only when the record contained none of the wording that annotators had marked for them, and the rule-based verifier rejects codes that the record never mentions.
-The planting method and the verifier thus rely on related signals, even though they share no word list.
+We inserted unsupported codes only when the record contained none of the wording that annotators had marked for them, and the rule-based verifier rejects codes that the record never mentions.
+The insertion method and the verifier thus rely on related signals, even though they share no word list.
 A language model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention.
 Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which the rules were weakest.
 We did not classify natural errors by type, so this explanation remains to be tested.
@@ -19,12 +19,12 @@ It caught more natural errors, but it also rejected more correct codes than our 
 Whether that trade is acceptable depends on the use: a verifier that flags codes for a human coder can afford more false alarms than one that deletes codes.
 
 \subsection{Comparison With Prior Work}
-That planted errors can misjudge a detector is known from other tasks.
-In medical summarization, performance on planted hallucinations did not reliably predict performance on natural ones~\cite{bn}.
+That inserted errors can misjudge a detector is known from other tasks.
+In medical summarization, performance on inserted hallucinations did not reliably predict performance on natural ones~\cite{bn}.
 In reasoning tasks, the ability to correct errors degraded when models moved from synthetic errors to their own~\cite{wu}.
 In clinical notes, most of the language models tested on injected errors could not reliably tell a note with an error from the corrected note, even when their $F_1$ scores looked moderate~\cite{zhang}.
 Our study extends this concern to ICD-10-CM coding, where a verifier makes an accept-or-reject decision on each code, and shows that the size of the problem differs by error class.
-To the best of our knowledge, this is the first study to compare a verifier's sensitivity to planted and natural errors in ICD-10-CM coding within the same records.
+To the best of our knowledge, this is the first study to compare a verifier's sensitivity to inserted and natural errors in ICD-10-CM coding within the same records.
 
 Recent coding systems use a language model to verify codes, and their evaluations report accuracy after verification~\cite{mindgap,qiu}.
 One such study identified the verifier as the main bottleneck~\cite{mindgap}.
@@ -33,10 +33,10 @@ A verifier can only remove codes; it cannot supply the many reference codes that
 
 \subsection{Implications}
 We suggest three practices for evaluating code verifiers.
-First, report sensitivity on errors made by the systems the verifier will check, not only on planted errors.
-Second, report planted errors by class, because an average hides the classes that a verifier misses.
+First, report sensitivity on errors made by the systems the verifier will check, not only on inserted errors.
+Second, report inserted errors by class, because an average hides the classes that a verifier misses.
 Third, always report the share of correct codes rejected alongside sensitivity.
-Planted errors remain useful for confirming that a rule works as intended.
+Inserted errors remain useful for confirming that a rule works as intended.
 
 \subsection{Limitations}
 First, natural errors were disagreements with human coders, and coders miss acceptable codes.
@@ -44,13 +44,13 @@ If about one-third of these codes were acceptable, the difference in H1 would di
 We had planned a second source to settle this, but the language models that we tested as judges failed preset accuracy checks, and no person reviewed the codes for this study.
 An independent review by certified coders of a sample of natural errors would resolve this uncertainty.
 
-Second, some planted codes may have been acceptable.
-The rule-based verifier rarely rejects acceptable codes, so such codes would tend to lower its apparent sensitivity to planted errors and make the difference look smaller, not larger.
+Second, some inserted codes may have been acceptable.
+The rule-based verifier rarely rejects acceptable codes, so such codes would tend to lower its apparent sensitivity to inserted errors and make the difference look smaller, not larger.
 
 Third, equal weighting of four error classes is a choice.
-Other mixtures would give other averages, and a test made only of historical or wrong-specificity codes would not have shown an advantage for planted errors.
+Other mixtures would give other averages, and a test made only of historical or wrong-specificity codes would not have shown an advantage for inserted errors.
 
-Fourth, the planted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
+Fourth, the inserted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
 We therefore draw no conclusion about whether language-model verifiers show a larger difference than rules.
 
 Fifth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
@@ -60,6 +60,6 @@ Billing codes may also rest on documents other than the discharge summary, which
 Finally, the analysis plan was fixed before the test but was not publicly registered, and pilot data informed several choices (Section~\ref{sec:pilot}).
 
 \subsection{Conclusions}
-A rule-based verifier caught planted ICD-10-CM coding errors more often than errors made by language models in the same records.
-The advantage came from the planted classes that were easiest to detect.
+A rule-based verifier caught inserted ICD-10-CM coding errors more often than errors made by language models in the same records.
+The advantage came from the inserted classes that were easiest to detect.
 Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.

@@ -32,10 +32,11 @@ NAMES = {
     "reference": "Human-assigned codes",
 }
 KINDS = {
-    "planted": "Planted error", "natural error, valid code": "Natural error, valid code",
+    "planted": "Inserted error", "natural error, valid code": "Natural error, valid code",
     "natural error, invalid code": "Natural error, invalid code",
     "natural correct": "Correct proposed code", "reference": "Reference code",
 }
+LAYER_KINDS = {"planted": "Inserted"}
 RULES = {"catalog": "Not billable", "evidence": "No supporting mention", "negation": "Negated",
          "history": "Only historical", "excludes1": "Excludes1 conflict"}
 FACTORS = {"age": "Age (y)", "sex": "Sex", "race": "Race and ethnicity", "length": "Record length"}
@@ -81,7 +82,7 @@ def _scores(table: pd.DataFrame) -> str:
 def _layers(path: Path) -> str:
     table = pd.read_csv(path)
     return latex_table(["Codes", "Rule", "Wrong", "Correct"], [
-        [r["kind"].capitalize(), RULES.get(r["layer"], r["layer"]), tex_number(r["wrong"]),
+        [LAYER_KINDS.get(r["kind"], r["kind"].capitalize()), RULES.get(r["layer"], r["layer"]), tex_number(r["wrong"]),
          tex_number(r["correct"])] for r in table.to_dict("records")], 2)
 
 
