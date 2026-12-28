@@ -107,3 +107,5 @@ Reviewer: `clarity-reviewer` subagent, read-only. Verdict as compiled: FAIL on o
 | 22 | Review results opened on statistics with no role statement | S3 | Opening sentence added |
 
 **Author decisions, 2026-12-28 evening:** the two coders are Certified Inpatient Coders (CIC, American Academy of Professional Coders; the credential's name checked against AAPC's own pages) and asked not to be named. Methods, abstract, table caption, discussion, and acknowledgments now say so; the credentials `\pending{}` is closed. Open S1 statements for the author: the agreement under which the coders could read MIMIC-III records (ethics), and the public code link. Whether the coders were compensated is not stated in the paper; if they were paid, the author should say so in the Funding statement.
+
+**Author decision, 2026-12-28 evening:** the coders were not paid; the acknowledgments now say so. The only open S1 author statements are the coders' MIMIC-III data-access agreement and the public code link.
