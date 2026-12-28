@@ -4,7 +4,7 @@ Records get neutral numbers. The workbook still describes MIMIC-III records, so 
 person with approved access to MIMIC-III may receive it.
 """
 from pathlib import Path
-from typing import Mapping, Optional, Sequence
+from typing import Iterable, Mapping, Optional, Sequence
 
 import numpy as np
 import openpyxl
@@ -34,8 +34,8 @@ GUIDE: tuple[tuple[str, str], ...] = (
     ("text", "Only a person with approved PhysioNet access to MIMIC-III. Do not forward it, upload "
              "it to an online service, or paste it into an AI tool. Do not type record text here."),
     ("head", "What to do"),
-    ("text", "1. Open the record with the number shown. The study author gives you the records "
-             "separately."),
+    ("text", "1. Open the records file in a web browser and choose the record and code with the "
+             "numbers shown. The study author gives you that file separately."),
     ("text", "2. Ask: should this code be reported for this admission?"),
     ("text", "3. On the Review sheet, fill in the yellow cells: choose an answer, and choose a "
              "reason if the answer is Wrong. A red cell means that a reason is missing."),
@@ -71,6 +71,11 @@ def choose_second(draws: Sequence[Draw], n: int, seed: int) -> list[Draw]:
     return [draws[int(i)] for i in sorted(chosen)]
 
 
+def record_numbers(chart_ids: Iterable[str]) -> dict[str, str]:
+    """Return a neutral number for each record, in order of first use."""
+    return {chart_id: f"R{i:02d}" for i, chart_id in enumerate(dict.fromkeys(chart_ids), start=1)}
+
+
 def _write_guide(sheet: Worksheet) -> None:
     sheet.column_dimensions["A"].width = 110
     sheet.sheet_view.showGridLines = False
@@ -97,10 +102,9 @@ def _write_codes(sheet: Worksheet, draws: Sequence[Draw], titles: Mapping[str, s
         cell.alignment = Alignment(wrap_text=True, vertical="center")
         sheet.column_dimensions[cell.column_letter].width = width
     sheet.row_dimensions[FIRST_ROW - 1].height = 30
-    records: dict[str, str] = {}
+    records = record_numbers(draw.chart_id for draw in draws)
     for i, draw in enumerate(draws):
-        record = records.setdefault(draw.chart_id, f"R{len(records) + 1:02d}")
-        values = (i + 1, record, dotted(draw.code), titles.get(draw.code, "no official title"))
+        values = (i + 1, records[draw.chart_id], dotted(draw.code), titles.get(draw.code, "no official title"))
         for column in range(1, len(HEADERS) + 1):
             cell = sheet.cell(FIRST_ROW + i, column)
             cell.font = Font(name=FONT, size=10)

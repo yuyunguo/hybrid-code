@@ -17,6 +17,7 @@ from study.final import by_code, by_group, natural_errors
 from study.icd import load_edition
 from study.ollama import OllamaClient
 from study.panel import PANEL, Item
+from study.record_packet import write_packet
 from study.reseed import gaps_by_seed
 from study.review import Searches
 from study.review_setup import all_searches
@@ -85,6 +86,17 @@ def search(charts: Sequence[Chart]) -> None:
         search_items(items, charts, model, OllamaClient(), EVIDENCE / "mdace_confirm.jsonl")
 
 
+def records(charts: Sequence[Chart]) -> None:
+    """Write the second reviewer's records. The file holds MIMIC-III text: restricted."""
+    draws = codes_for("independent")
+    rows = read_rows(EVIDENCE / "mdace_confirm.jsonl")
+    searches = all_searches(
+        [Item(d.chart_id, d.code) for d in draws], charts, load_mdace_charts(), rows, PANEL)
+    path = REVIEW / "second_reviewer_records.html"
+    write_packet(build_confirm_questions([], draws, charts, searches), path)
+    logger.info("Saved %d records to %s", len({d.chart_id for d in draws}), path)
+
+
 def _log_recall(draws: Sequence[Draw], charts: Sequence[Chart], searches: Searches) -> None:
     by_id = {chart.chart_id: chart for chart in charts}
     found = marked = 0
@@ -151,7 +163,8 @@ def reseed(charts: Sequence[Chart]) -> None:
 def main() -> None:
     """Run one step. Only the pilot run of the corrected verifiers works before the lock."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["search", "review", "crossed", "corrected", "reseed", "workbook"])
+    parser.add_argument("step", choices=[
+        "search", "review", "crossed", "corrected", "reseed", "workbook", "records"])
     parser.add_argument("--part", choices=["dev", "test"], default="test")
     parser.add_argument("--reviewer", choices=["author", "independent"], default="author")
     parser.add_argument("--port", type=int, default=8765)
@@ -168,7 +181,7 @@ def main() -> None:
         review(charts, args.reviewer, args.port)
     else:
         {"search": search, "crossed": crossed, "reseed": reseed,
-         "workbook": workbook}[args.step](charts)
+         "workbook": workbook, "records": records}[args.step](charts)
 
 
 if __name__ == "__main__":

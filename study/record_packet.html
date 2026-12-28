@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records for the second reviewer</title>
+<style>
+:root { --bg:#f6f7f8; --card:#fff; --ink:#1b2227; --soft:#5c6870; --line:#d9dee2; --main:#0b5c7a; --mark:#fff1c2; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+#notice { background:#7a2e0b; color:#fff; padding:8px 20px; font-size:14px; }
+main { max-width:980px; margin:0 auto; padding:18px 20px 60px; }
+#bar { position:sticky; top:0; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line); }
+select, button, input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+#pick { flex:1 1 320px; min-width:0; } #find { flex:1 1 180px; min-width:0; } #hits { align-self:center; color:var(--soft); font-size:14px; }
+.card, .excerpt, #text, details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:12px 0; }
+.card b { color:var(--main); display:block; } .card span { font-size:19px; font-weight:600; }
+.excerpt, #text { white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.55 ui-monospace, Menlo, Consolas, monospace; }
+ul { max-height:240px; overflow:auto; } h2 { font-size:17px; margin:20px 0 4px; } .soft { color:var(--soft); font-size:14px; }
+mark { background:var(--mark); color:inherit; } mark.hit { background:#f3b562; } mark.now { outline:2px solid var(--main); }
+</style>
+</head>
+<body>
+<div id="notice">Restricted MIMIC-III data. Only for a person with approved PhysioNet access. Do not forward, upload, or paste into an AI tool. Delete after the review.</div>
+<main>
+<div id="bar"><button id="back">Previous</button><select id="pick" aria-label="Code to review"></select><button id="next">Next</button><input id="find" type="search" placeholder="Search this record" aria-label="Search this record"><button id="jump">Next match</button><span id="hits" role="status"></span></div>
+<div class="card"><b id="code"></b><span id="title"></span></div>
+<p class="soft">Should this code be reported for this admission? Enter your answer in the spreadsheet, in the row with the same number.</p>
+<details><summary>Other codes in this category</summary><ul id="siblings"></ul></details>
+<h2>Related passages</h2>
+<p class="soft">Found by an automatic search. The list may be incomplete, and an empty list does not mean the code is unsupported. Search the full record before answering "Not documented".</p>
+<div id="passages"></div>
+<h2 id="name"></h2>
+<div id="text"></div>
+</main>
+<script id="data" type="application/json">RECORD_DATA</script>
+<script>
+const $ = id => document.getElementById(id), records = JSON.parse($("data").textContent);
+const items = records.flatMap(r => r.codes.map(c => ({ r, c })));
+const el = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+let now = 0, at = -1;
+$("pick").replaceChildren(...items.map(({ r, c }, i) => { const o = el("option", "No. " + c.no + " - " + r.record + " - " + c.code + " " + c.title); o.value = i; return o; }));
+function draw(word) {
+  const { r, c } = items[now], low = r.text.toLowerCase(), want = word.toLowerCase(), cuts = [];
+  if (want.length > 1) for (let i = low.indexOf(want); i >= 0; i = low.indexOf(want, i + want.length)) cuts.push([i, i + want.length, "hit"]);
+  else for (const [b, e] of c.spans) cuts.push([b, e, ""]);
+  let from = 0; const parts = [];
+  for (const [b, e, name] of cuts) { parts.push(r.text.slice(from, b), el("mark", r.text.slice(b, e), name)); from = e; }
+  $("text").replaceChildren(...parts, r.text.slice(from)); at = -1;
+  $("hits").textContent = want.length > 1 ? cuts.length + " matches" : "";
+}
+function show(i) {
+  now = i; const { r, c } = items[i];
+  $("pick").value = i; $("back").disabled = i === 0; $("next").disabled = i === items.length - 1;
+  $("code").textContent = "No. " + c.no + ", record " + r.record + ": " + c.code; $("title").textContent = c.title;
+  $("siblings").replaceChildren(...c.siblings.map(s => el("li", s.code + "  " + s.title)));
+  $("passages").replaceChildren(...(c.spans.length ? c.spans.map(([b, e]) => el("div", r.text.slice(b, e), "excerpt")) : [el("p", "No passage was found automatically.")]));
+  $("name").textContent = "Full record " + r.record; $("find").value = ""; draw(""); scrollTo(0, 0);
+}
+function jump() {
+  const marks = $("text").querySelectorAll("mark"); if (!marks.length) return;
+  marks[at]?.classList.remove("now"); at = (at + 1) % marks.length; marks[at].classList.add("now"); marks[at].scrollIntoView({ block:"center" });
+}
+$("pick").onchange = () => show(Number($("pick").value)); $("back").onclick = () => show(now - 1); $("next").onclick = () => show(now + 1);
+$("find").oninput = () => draw($("find").value.trim()); $("find").onkeydown = e => { if (e.key === "Enter") jump(); }; $("jump").onclick = jump;
+show(0);
+</script>
+</body>
+</html>
