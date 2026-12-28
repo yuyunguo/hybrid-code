@@ -23,7 +23,10 @@ That inserted errors can misjudge a detector is known from other tasks.
 In medical summarization, performance on inserted hallucinations did not reliably predict performance on natural ones~\cite{bn}.
 In reasoning tasks, the ability to correct errors degraded when models moved from synthetic errors to their own~\cite{wu}.
 In clinical notes, most of the language models tested on injected errors could not reliably tell a note with an error from the corrected note, even when their $F_1$ scores looked moderate~\cite{zhang}.
+When language models extracted data from pathology reports, accuracy was 93.8\% to 99.0\% on synthetic cases, but recall was only 61.8\% to 87.7\% on real reports~\cite{hart}.
 Our study extends this concern to ICD-10-CM coding, where a verifier makes an accept-or-reject decision on each code, and shows that the size of the problem differs by error class.
+The closest study in ICD-10-CM coding, by Yuan et al~\cite{yuan}, tested verification in two settings: choosing the correct code from a set of closely related codes, and correcting the output of language models.
+It reported accuracy in the first setting and overall coding accuracy in the second, so it does not show whether errors were easier to catch in one than in the other.
 To the best of our knowledge, this is the first study to compare a verifier's sensitivity to inserted and natural errors in ICD-10-CM coding within the same records.
 
 Recent coding systems use a language model to verify codes, and their evaluations report accuracy after verification~\cite{mindgap,qiu}.
@@ -50,10 +53,14 @@ The rule-based verifier rarely rejects acceptable codes, so such codes would ten
 Third, equal weighting of four error classes is a choice.
 Other mixtures would give other averages, and a test made only of historical or wrong-specificity codes would not have shown an advantage for inserted errors.
 
-Fourth, the inserted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
+Fourth, the reference codes are not always right.
+In a study that used a language model to check MIMIC-IV, 84.6\% of assigned ICD-10-CM codes were judged valid~\cite{wang}.
+Some rejections that we counted as lost correct codes in H2 may therefore have been justified, and the true loss of specificity may be smaller than we report.
+
+Fifth, the inserted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
 We therefore draw no conclusion about whether language-model verifiers show a larger difference than rules.
 
-Fifth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
+Sixth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
 Results may differ in outpatient care, at other institutions, and with other models.
 Billing codes may also rest on documents other than the discharge summary, which was all the verifiers saw on MIMIC-IV, so some correct codes may have had no support in the text they read.
 

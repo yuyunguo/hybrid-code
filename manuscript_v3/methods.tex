@@ -13,16 +13,20 @@ The plan was not deposited in a public registry.
 Section~\ref{sec:pilot} lists the decisions that pilot data informed.
 
 \subsection{Data}
-We used two datasets of deidentified records from one hospital in Boston, Massachusetts (Table~\ref{tab:data}).
+We used two datasets of deidentified records from one academic medical center in Boston, Massachusetts (Table~\ref{tab:data}).
 
 \textbf{MDACE} contains MIMIC-III inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
 We used all 302 inpatient records with ICD-10-CM codes.
+MIMIC-III covers patients admitted to critical care units from 2001 to 2012.
+Because these admissions predate ICD-10-CM, we checked MDACE codes against the 2022 edition, which fit the annotators' codes best.
 All annotated notes of an admission were joined into one record.
 We assigned patients at random to a pilot set (53 records from 50 patients) and a test set (the remaining 249 records), so no patient is in both.
 
 \textbf{MIMIC-IV} contains discharge summaries with the ICD-10-CM codes assigned for billing~\cite{mimic4}.
 We used the published split of Edin et al~\cite{edin}: 400 pilot records from the training part and 500 test records drawn at random from the test part.
+Its patients were admitted through the emergency department or to an intensive care unit.
 Admissions coded in both ICD-9 and ICD-10 were excluded.
+\pending{Add the exact MIMIC-IV and MIMIC-IV-Note versions, once the database server is on.}
 
 The two datasets may share patients, so neither is an external validation of the other.
 
@@ -41,8 +45,9 @@ MIMIC-IV & 400 & 500 & Combined verifier (H2) \\
 \end{table}
 
 \subsection{Natural Errors}
-Two open-weight language models, Gemma~3 (27B)~\cite{gemma3} and gpt-oss (20B)~\cite{gptoss}, proposed diagnosis codes for each record.
-Both ran on a local server with temperature 0, a fixed seed, and a required JSON format, so no note text left our machines.
+We chose two open-weight language models that could run locally, so that record text stayed on our machines.
+These models, Gemma~3 (27B)~\cite{gemma3} and gpt-oss (20B)~\cite{gptoss}, proposed diagnosis codes for each record.
+Both ran on a local server with temperature 0, a fixed seed, and a required JSON format, so no note text left our machines; Section~\ref{sec:settings} lists the settings.
 Records longer than 70,662 characters were cut at that length to fit the models' context.
 A \emph{natural error} was a proposed code that was not among the record's reference codes.
 It is therefore a disagreement with human coders, not proof of a mistake.

@@ -2,11 +2,11 @@
 
 \subsection{Background}
 Hospitals use diagnosis codes from the International Classification of Diseases, Tenth Revision, Clinical Modification (ICD-10-CM) for billing, quality measurement, and research.
-Assigning them requires reading long records and choosing among tens of thousands of codes.
+Professional coders assign them by reading long records and choosing among tens of thousands of codes.
 Large language models can propose codes directly from clinical text, but they often return codes that are wrong or do not exist~\cite{soroush}.
 
 One response is to add a \emph{verifier}, a program that checks each proposed code against the record or the code book and rejects those that fail.
-Recent systems use verifiers built from language models that must cite evidence~\cite{mindgap,qiu}, and similar methods audit the codes already assigned in research datasets~\cite{abudayeh,khadka}.
+Recent systems use verifiers built from language models that must cite evidence~\cite{mindgap,qiu}, and others choose among closely related codes~\cite{yuan}. Similar methods audit the codes already assigned in hospital records and research datasets~\cite{abudayeh,khadka,wang}.
 Verifiers matter for safety, because users may trust a code more once it has passed a check.
 The claim that a verifier works therefore needs direct evidence that it catches wrong codes.
 

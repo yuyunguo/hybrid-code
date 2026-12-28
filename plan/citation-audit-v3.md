@@ -1,13 +1,15 @@
 # Citation audit, manuscript v3
 
-**Date:** 2026-12-28. **File:** `manuscript_v3/references.bib`. **Cited entries:** 17. **Method:** title, first author, number of authors, year, volume, and first page compared with Crossref, OpenAlex, DataCite, arXiv, and PubMed.
+**Date:** 2026-12-28. **File:** `manuscript_v3/references.bib`. **Cited entries:** 20. **Method:** title, first author, number of authors, year, volume, and first page compared with Crossref, OpenAlex, DataCite, arXiv, and PubMed.
 
-**Result: 17 VALID, 0 WARNING, 0 ERROR.** One uncited entry (`cremls`, 10.2196/52508) is also valid and is kept for the reporting checklist.
+**Result: 20 VALID, 0 WARNING, 0 ERROR.** One uncited entry (`cremls`, 10.2196/52508) is also valid and is kept for the reporting checklist.
 
 | Key | Label | Sources that match |
 |---|---|---|
 | mimic3, mimic4, mdace, edin, plmicd, negex, soroush, qiu, abudayeh, khadka | VALID | Crossref, OpenAlex |
 | gemma3, gptoss, phi4, mindgap, bn, wu | VALID | DataCite, arXiv, OpenAlex |
+| yuan, hart | VALID | Crossref, OpenAlex |
+| wang | VALID | Crossref, PubMed (PMID 41670956), OpenAlex |
 | zhang | VALID | PubMed (PMID 43128328), OpenAlex |
 
 `gptoss`: DataCite lists 127 creators and the entry has 126, because DataCite counts the colon in "OpenAI:" as a person.
@@ -23,6 +25,9 @@
 | mindgap | The verifier is the main bottleneck | Full text, most | Supported |
 | qiu | Verification is evaluated by accuracy after verification | Abstract only | Supported by the abstract; **full text not read** (site refuses access) |
 | abudayeh, khadka | Language models audit codes already assigned in research datasets | Abstracts | Supported |
+| yuan | Two settings; accuracy in the first, overall coding accuracy in the second | Full text, in part | Supported |
+| hart | 93.8% to 99.0% accuracy on synthetic cases; recall 61.8% to 87.7% on real reports | Abstract | Supported (different measures, and the paper says so) |
+| wang | 84.6% of assigned codes judged valid | Abstract | Supported |
 | mimic3, mimic4 | Review boards approved the work and waived consent | Full-text sentences (Europe PMC) | Supported |
 
 Dropped: Iwamoto et al. (2606.27959), because its abstract does not report a gap between synthetic and real errors.
