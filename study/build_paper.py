@@ -15,6 +15,7 @@ from study.final import VERIFIERS, by_code, by_group
 from study.paper import (
     class_gaps, macros, rate_table, score_table, share, subgroup_rates, tex_number,
 )
+from study.results import tipping_point
 from study.trials import read_rows
 from study.verify import llm
 
@@ -243,6 +244,12 @@ def build_paper(
         values.update({f"{short}Read{WORDS[v]}": f"{work.loc[v, 'flagged_per_error']:.2f}"
                        for v in ("V3", "V5")})
         if name == "mdace":
+            reference = rates[(rates["kind"] == "reference") & (rates["group"] == "reference")]
+            if len(reference):
+                rejected = float(reference.iloc[0]["V3"])
+                tip = tipping_point(result["h1"]["planted"], result["h1"]["natural"], rejected)
+                values.update({"RefRejectedVThree": percent(rejected),
+                               "HOneTipRef": "none" if tip is None else f"{100 * tip:.0f}"})
             for r in rates[rates["kind"] == "planted"].to_dict("records"):
                 for v in ("V3", "V4", "V5"):
                     values[f"Rate{r['group'].rstrip('1').capitalize()}{WORDS[v]}"] = percent(r[v])

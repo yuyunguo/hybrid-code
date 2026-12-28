@@ -22,7 +22,7 @@ The language-model verifier gave no readable verdict for \MdaceUnread{} of \Mdac
 \subsection{Inserted vs Natural Errors (H1)}
 H1 was supported.
 Among valid codes, the rule-based verifier rejected \HOnePlanted\% of inserted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
-It also rejected \HOneFalseReject\% of the proposed codes that were correct.
+It also rejected \HOneFalseReject\% of the proposed codes that were correct and \RefRejectedVThree\% of the human-assigned codes.
 
 This result applies only to valid codes.
 The rule-based verifier rejects every invalid code, so with those included it rejected \PostAllNaturalRate\% of natural errors, more than of inserted errors (difference \PostAllNatural{} points, 95\% CI \PostAllNaturalLo{} to \PostAllNaturalHi).
@@ -74,6 +74,7 @@ Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoS
 \subsection{Sensitivity Analyses for H1}
 The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as often as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
 The 95\% CI would first include 0 at \PostFragile\%.
+With the rate at which the verifier rejects human-assigned codes (\RefRejectedVThree\%) in place of the rate for correct proposed codes, the difference would disappear at \HOneTipRef\%.
 We cannot say whether the true share is below these values; the review of a sample of codes below estimates it with a wide interval.
 Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
 
@@ -94,7 +95,7 @@ This review estimated how many natural errors were acceptable codes.
 The coders agreed on \CoderFourAgree\% of the \CoderN{} codes over the four answers (95\% CI \CoderFourAgreeLo\% to \CoderFourAgreeHi\%; $\kappa$=\CoderFourKappa, 95\% CI \CoderFourKappaLo\ to \CoderFourKappaHi).
 On whether a code was an error, they agreed on \CoderErrorAgree\% (95\% CI \CoderErrorAgreeLo\% to \CoderErrorAgreeHi\%; $\kappa$=\CoderErrorKappa, \CoderErrorKappaLo\ to \CoderErrorKappaHi).
 Of the \CoderDisputes{} disagreements, \CoderDiffWrongUnclear{} set wrong against unclear, \CoderDiffWrongNotDocumented{} wrong against not documented, and \CoderDiffWithCorrect{} involved the answer correct.
-Every code that either coder called not documented was called not documented by both (\CoderBothNotDocumented{} codes).
+Every code Coder~1 called not documented (\CoderOneNotDocumented{}) was also called not documented by Coder~2, who called \CoderTwoNotDocumented{} codes not documented in all.
 
 Of the \CoderNaturalN{} natural errors, the combined answers confirmed \CoderBothNatError{} as errors, judged \CoderBothNatCorrect{} correct, and left \CoderBothNatUnclear{} unclear (Table~\ref{tab:coders}).
 Weighted to all valid natural errors of both generators, \CoderBothNatErrorShare\% were confirmed as errors (95\% CI \CoderBothNatErrorShareLo\% to \CoderBothNatErrorShareHi\%), \CoderBothNatCorrectShare\% were judged correct (\CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), and \CoderBothNatUnclearShare\% were unclear (\CoderBothNatUnclearShareLo\% to \CoderBothNatUnclearShareHi\%).
@@ -112,7 +113,7 @@ All \CoderBothInsUnsupportedN{} unsupported and all \CoderBothInsNegatedN{} nega
 
 Of the \CoderHumanN{} human-assigned codes, the combined answers called \CoderBothHumanCorrect{} correct, Coder~1 \CoderOneHumanCorrect{}, and Coder~2 \CoderTwoHumanCorrect{}.
 For these codes, the passages shown to the coders included \CoderRecallFound{} of the \CoderRecallMarked{} text spans that the MDACE annotators had marked.
-That check of the plan was dropped when the sample fell to \CoderHumanN{} codes; these counts would not have met it, but with 7 codes they are too few to test the coders' accuracy either way.
+That check of the plan was dropped when the sample fell to \CoderHumanN{} codes; had it applied, it would have failed, but with 7 codes these counts are too few to test the coders' accuracy either way.
 
 Coder~1 gave the answer wrong to \CoderOneWrongN{} codes and Coder~2 to \CoderTwoWrongN{}.
 Coder~1 most often chose the reasons a different condition (\CoderOneReasonOtherCondition{}) and another coding rule (\CoderOneReasonOtherRule{}), and Coder~2 the reason wrong detail within the right condition (\CoderTwoReasonWrongDetail{}).
@@ -160,7 +161,7 @@ The language-model verifier's difference was \CorrLlmFixedGap{} points (\CorrLlm
 
 \begin{table}[ht]
 \centering
-\caption{Ten new sets of inserted errors, judged by the unchanged rule-based verifier. Rates are percentages of codes rejected, with each error class weighted equally in the total. The difference is inserted minus natural errors in percentage points; the natural rate of \SeedsNatural\% is that of the main analysis.}
+\caption{Ten new random draws of inserted errors, judged by the unchanged rule-based verifier. Rates are percentages of codes rejected, with each error class weighted equally in the total. The difference is inserted minus natural errors in percentage points; the natural rate of \SeedsNatural\% is that of the main analysis. The differences are point estimates without intervals.}
 \label{tab:seeds}
 \small
 \input{table_seeds}
@@ -196,10 +197,10 @@ Leaving out records with an unreadable language-model reply did not change the r
 Verification raised precision but not recall, so its effect on $F_1$ was small (Tables~\ref{tab:scoresmdace} and~\ref{tab:scoresmimic}).
 On MDACE, removing invalid codes alone raised $F_1$ from \FMdaceGemmaVZero{} to \FMdaceGemmaVOne{} for Gemma~3 and from \FMdaceGptVZero{} to \FMdaceGptVOne{} for gpt-oss.
 The rule-based verifier raised it to \FMdaceGemmaVThree{} for both models, and the combined verifier did no better.
-On MIMIC-IV, no verifier raised $F_1$ above \FMimicGptVThree{} for either model.
+On MIMIC-IV, the highest $F_1$ was \FMimicGptVThree{} (gpt-oss with the rule-based verifier), and no other verifier did better for either model.
 PLM-ICD, a classifier trained on MIMIC-IV, reached \FMimicPlmVZero; the rule-based verifier lowered this to \FMimicPlmVThree.
 
-Because most proposed codes disagreed with the reference, a reviewer would read few rejections in vain: \MimicReadVThree{} rejected codes per natural error found for the rule-based verifier and \MimicReadVFive{} for the combined verifier on MIMIC-IV.
+Because most proposed codes disagreed with the reference, a reviewer would read few rejections in vain, taking natural errors as errors: \MimicReadVThree{} rejected codes per natural error found for the rule-based verifier and \MimicReadVFive{} for the combined verifier on MIMIC-IV.
 Most rejections by the rule-based verifier came from two rules, code validity and the absence of any supporting mention (Tables~\ref{tab:layersmdace} and~\ref{tab:layersmimic}).
 
 \subsection{Patient Groups}
@@ -208,4 +209,4 @@ It rejected a smaller share of natural errors for women than for men on MDACE, b
 Its other results were broadly similar across age, sex, and race and ethnicity.
 On MIMIC-IV, the combined verifier rejected \MimicLostHispanic\% of correct codes for Hispanic or Latino patients (95\% CI \MimicLostHispanicLo{} to \MimicLostHispanicHi), compared with \MimicLostOthersMin\% to \MimicLostOthersMax\% for other groups, but only 24 records were in this group.
 It rejected \MimicSensOld\% of natural errors for patients aged 80 years or older and \MimicSensYoung\% for those aged 18 to 44 years.
-These comparisons were descriptive, and several groups were too small to report.
+These comparisons were descriptive, about 30 were made, and one interval that excludes the others would be expected by chance; several groups were also too small to report.

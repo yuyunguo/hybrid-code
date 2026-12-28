@@ -199,7 +199,7 @@ def test_settled_counts_by_stratum_and_reason() -> None:
     ten = {"error": 2, "correct": 8, "unclear": 0, "total": 10}
     twenty = {"error": 4, "correct": 16, "unclear": 0, "total": 20}
     counts = settled_counts(final, DRAWS)
-    assert counts["human"] == {"correct": 16, "total": 20}
+    assert counts["human"] == {"correct": 16, "total": 20, "error": 4, "unclear": 0}
     assert counts["inserted"]["by_class"] == {"specificity": ten, "negated": ten}
     assert counts["inserted"]["total"] == twenty
     assert counts["natural"]["total"] == twenty

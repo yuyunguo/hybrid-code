@@ -84,9 +84,11 @@ def resolve() -> None:
 def frame() -> dict[str, int]:
     """Return the review's sampling frame: what plan 2 planned and what it drew."""
     draws = the_sample()
+    reviewed = codes_for("independent")
     strata = 2 * (4 * PLANNED.planted + 2 * PLANNED.natural) + PLANNED.reference
     return {"planned_codes": strata, "planned_records": N_CHARTS, "drawn_codes": len(draws),
-            "drawn_records": len({d.chart_id for d in draws})}
+            "drawn_records": len({d.chart_id for d in draws}),
+            "reviewed_records": len({d.chart_id for d in reviewed})}
 
 
 def as_received() -> None:

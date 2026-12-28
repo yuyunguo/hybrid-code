@@ -149,7 +149,7 @@ def review() -> tuple[dict, dict]:
                                         "negated": {"error": 6, "correct": 0, "unclear": 0, "total": 6},
                                         "historical": {"error": 5, "correct": 0, "unclear": 1, "total": 6},
                                         "specificity": {"error": 7, "correct": 1, "unclear": 1, "total": 9}}},
-              "human": {"correct": 3, "total": 7},
+              "human": {"correct": 3, "total": 7, "error": 3, "unclear": 1},
               "wrong_reasons": {"denied": 4, "differ": 9, "other_condition": 3, "past": 2, "wrong_detail": 6}}
     agreement = {"four": {**agree, "n": 60}, "error": {**agree, "n": 60}}
     zero = {label: 0 for label in ("correct", "wrong", "not_documented", "unclear")}
@@ -157,7 +157,7 @@ def review() -> tuple[dict, dict]:
                        "wrong": {**zero, "wrong": 24, "not_documented": 3, "unclear": 5},
                        "not_documented": {**zero, "not_documented": 16}, "unclear": zero}}
     views = {name: {"counts": counts, "natural_shares": share} for name in ("combined", "JD", "NS")}
-    frame = {"planned_codes": 340, "planned_records": 120, "drawn_codes": 337, "drawn_records": 111}
+    frame = {"planned_codes": 340, "planned_records": 120, "drawn_codes": 337, "drawn_records": 111, "reviewed_records": 40}
     generous = {"correct": {"est": 0.4, "lo": 0.2, "hi": 0.6, "dropped": 0},
                 "error": {"est": 0.5, "lo": 0.3, "hi": 0.7, "dropped": 0},
                 "unclear": {"est": 0.1, "lo": 0.0, "hi": 0.2, "dropped": 0}}
@@ -178,10 +178,11 @@ def test_coder_numbers_and_table_come_from_the_saved_results() -> None:
     assert values["CoderBothReasonDiffer"] == "9"
     assert (values["CoderDiffWrongUnclear"], values["CoderDiffWrongNotDocumented"],
             values["CoderDiffWithCorrect"], values["CoderBothNotDocumented"]) == ("5", "3", "1", "16")
+    assert (values["CoderOneNotDocumented"], values["CoderTwoNotDocumented"], values["CoderRecords"]) == ("16", "19", "40")
     assert ("Confirmed as errors, \\% (95\\% CI) & 60.0 (40.0 to 80.0) & 60.0 (40.0 to 80.0) "
             "& 60.0 (40.0 to 80.0)") in table
     assert "Two different reasons & 9 & --- & ---" in table
-    assert "Historical (n=6) & 5 & 5 & 5" in table
+    assert "Historical (n=6) & 5 & 5 & 5" in table and "Unclear, n & 1 & 1 & 1 \\" in table[table.index("Human-assigned"):]
 
 
 def data_folder(tmp_path: Path) -> Path:

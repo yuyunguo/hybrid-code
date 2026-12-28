@@ -34,6 +34,8 @@ def _pairs(table: Mapping[str, Mapping[str, int]]) -> dict[str, str]:
         "CoderDiffWithCorrect": str(sum(table["correct"][b] + table[b]["correct"]
                                         for b in ("wrong", "not_documented", "unclear"))),
         "CoderBothNotDocumented": str(table["not_documented"]["not_documented"]),
+        "CoderOneNotDocumented": str(sum(table["not_documented"].values())),
+        "CoderTwoNotDocumented": str(sum(row["not_documented"] for row in table.values())),
     }
 
 
@@ -46,6 +48,7 @@ def _numbers(views: Mapping[str, Counts], agreement: Mapping[str, Any],
     values = {
         "ReviewPlannedN": str(frame["planned_codes"]), "ReviewPlannedRecords": str(frame["planned_records"]),
         "ReviewDrawnN": str(frame["drawn_codes"]), "ReviewDrawnRecords": str(frame["drawn_records"]),
+        "CoderRecords": str(frame["reviewed_records"]),
         "CoderN": str(four["n"]), "CoderDisputes": str(agreement["disputes"]),
         "CoderFourAgree": percent(four["percent"]), "CoderFourAgreeLo": percent(four["percent_lo"]),
         "CoderFourAgreeHi": percent(four["percent_hi"]),
@@ -123,7 +126,9 @@ def _table(views: Mapping[str, Counts]) -> str:
         total = at(counts["combined"], ("inserted", "by_class", group, "total"))
         line(f"\\quad {label} (n={total})", "inserted", "by_class", group, "error")
     heading(f"Human-assigned codes (n={at(counts['combined'], HUMAN)})")
-    line("Judged correct, n", "human", "correct")
+    for what, label in (("error", "Confirmed as errors"), ("correct", "Judged correct"),
+                        ("unclear", "Unclear")):
+        line(f"{label}, n", "human", what)
     heading("Reasons given for Wrong")
     for reason, _, label in REASONS:
         rows.append([f"\\quad {label}", *(

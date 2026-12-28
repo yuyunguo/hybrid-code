@@ -122,3 +122,42 @@ Reviewer: `clarity-reviewer` subagent, read-only. Verdict as compiled: FAIL on o
 | CREMLS checklist not updated for the follow-up study | Updated (round 2 section); one open item: coders' data-access agreement |
 
 Mechanical audit after this round: 10 unmatched decimals (unchanged benign set), 0 undefined acronyms, 0 banned words; 0 LaTeX errors.
+
+### L7 Blind review, second run (2026-12-28 night), on the macro-expanded text
+
+Reviewer: a general subagent with no prior involvement, instructed to write the harshest competent methodological review. Recommendation: **major revision.** 14 major and 13 minor findings. Triage:
+
+**Fixed in this round (claim-neutral):**
+
+| Finding | Action |
+|---|---|
+| Methods' strata sentence read as 190 codes, not 340 | Rewritten: 15 per class per verdict (30 a class), 45 per generator per verdict (90 a generator), plus 40 |
+| "Every code either coder called not documented was called so by both" was false | Corrected with generated counts: Coder 1 called 16 not documented, all also by Coder 2; Coder 2 called 19 |
+| "No verifier raised $F_1$ above 0.25" contradicted the supplement (0.251) | "The highest $F_1$ was 0.25 (gpt-oss with the rule-based verifier)" |
+| Abstract omitted the historical class | Added |
+| Seeds framed as "similar overstatement" | Abstract and Methods now say what the seeds vary and do not; caption says point estimates without intervals |
+| Corrected rules: selection made after the results; crossed verdicts reused or rerun unstated | Both stated; experiment labeled exploratory |
+| Plan hashes not printed | First 16 digits of the four plan hashes printed in Data Availability (all match their seals) |
+| Tipping point rests on one false-alarm rate | Reference-code rejection (10.4%) reported beside proposed-correct rejection (3.9%); tipping point under it: 40% |
+| 3 of 7 called "no check" | "Had it applied, it would have failed" |
+| Four-answer breakdown for human-assigned codes missing | Table 5 rows added |
+| Number of records behind the 60 codes | Stated (50) |
+| "Combined" conflates disagreement on type and on status | Methods: a wrong-against-not-documented disagreement cannot affect the share judged acceptable |
+| About 30 subgroup comparisons, one non-overlap expected by chance | Stated |
+| Abstract 580 words against JMIR's 250 | Rewritten to about 250 words; long version kept as `abstract_long.tex` (not compiled) |
+
+**The abstract now also carries the leave-two-classes-out estimate (−3.5 points), the reviewer's first major point.** This is a claim-emphasis change and needs the author's approval (see below).
+
+**Open, for the author (claims, new analyses, or compliance):**
+
+| # | Finding | Options |
+|---|---|---|
+| 1 | Three of four inserted classes are built by the verifier's own rejection criteria; the −3.5 without them sits in a post hoc table | Approve the abstract sentence now present; consider promoting it to the Conclusions too |
+| 2 | Natural errors were never classified, so inserted vs natural confounds origin with class mix | Have coders classify natural errors (all 2,599, or a sample) into the four classes plus other; report within-class differences. The strongest scientific fix; needs coder time |
+| 3 | Review too small; 3 of 7 human-assigned codes correct | Complete the 337-code draw with the two coders and a consensus stage, or add a third coder for the 13 disputes (workbook ready, `coder_run third`); requires amendment 3 |
+| 4 | Blinding: passages from the verifier's own vocabulary; report the 16 not-documented codes by verifier decision | A descriptive cross-tab of coder answer by source and verifier decision was excluded by amendment 1 as too few for estimation; the author may amend to show it descriptively |
+| 5 | Phi-4 labels never validated against annotator spans; doubtful-rate denominators by class | New analysis; recommended |
+| 6 | H2 "a foregone conclusion"; report on valid codes; per-judge decomposition | Valid-code H2 is computable from saved results; per-judge arrives with the crossed run |
+| 7 | PLM-ICD result buried | Author's emphasis decision |
+| 8 | Ethics: coders' data access; file transfer and deletion; IRB determination | Author; compliance |
+| 9 | Repository public; independent review of AI-written code; pinned model digests | Author |

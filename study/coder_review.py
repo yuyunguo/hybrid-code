@@ -328,7 +328,8 @@ def settled_counts(final: Judgment, draws: Sequence[Draw]) -> dict[str, Any]:
     return {
         "natural": {"total": _tally(final, in_("natural")), "by_generator": by("natural")},
         "inserted": {"total": _tally(final, in_("planted")), "by_class": by("planted")},
-        "human": {"correct": _tally(final, human)["correct"], "total": len(human)},
+        "human": {"correct": _tally(final, human)["correct"], "total": len(human),
+                  **_tally(final, human)},
         "wrong_reasons": dict(sorted(wrong.items())),
     }
 

@@ -161,7 +161,7 @@ The review by two coders from outside the study came after the test and is descr
 \label{sec:review}
 After the test results were known, we planned a second study to estimate how many natural errors were in fact acceptable codes.
 Its plan was fixed, and its hash saved, before any code was reviewed.
-With the study's fixed random seed, the plan drew codes from MDACE test records: 15 inserted errors from each of the four semantic classes, half rejected and half accepted by the rule-based verifier; 45 valid natural errors from each generator, half rejected and half accepted; and 40 human-assigned codes, that is, reference codes.
+With the study's fixed random seed, the plan drew codes from MDACE test records: 15 inserted errors from each of the four semantic classes for each verdict of the rule-based verifier, rejected or accepted, that is 30 per class; 45 valid natural errors from each generator for each verdict, that is 90 per generator; and 40 human-assigned codes, that is, reference codes.
 That made \ReviewPlannedN{} codes from \ReviewPlannedRecords{} records.
 The plan named the author, a physician, as reviewer of all of them, with an optional second reviewer for a random 60, and set two tests: whether the rule-based verifier rejects a larger share of inserted than of natural errors among the codes confirmed as errors, and a check that at least 80\% of the 40 human-assigned codes be judged correct.
 Before answering any code, the author withdrew, because judging one's own study is weak evidence.
@@ -174,7 +174,7 @@ And the coders' answers were used as they were, although the plan had asked them
 Each amendment was written before the analysis it changed was run.
 
 \textbf{Sample.} The draw gave \ReviewDrawnN{} codes from \ReviewDrawnRecords{} records; a code that both generators proposed was drawn for two strata, and every stratum had enough codes.
-The \CoderN{} reviewed codes are a random subset of them: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
+The \CoderN{} reviewed codes, from \CoderRecords{} records, are a random subset of them: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
 
 \textbf{What the coders saw.} A spreadsheet listed each code with its official title and a neutral number for its record.
 A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 (27B) and Llama 3.1 (8B)).
@@ -203,6 +203,7 @@ For the natural errors we report the share confirmed as errors, judged correct, 
 We report the inserted errors confirmed as errors, overall and by class; the human-assigned codes judged correct; and the reasons given for ``wrong.''
 Each analysis is given for each coder alone and for the two answers combined.
 Combined means that an answer both coders gave stands, and that a code they answered differently is unclear.
+A disagreement between wrong and not documented does not affect the share judged acceptable, because neither answer is correct.
 No verifier's performance on confirmed errors was computed from these 60 codes.
 
 \subsection{Supporting Experiments}
@@ -211,17 +212,19 @@ The second plan also fixed three exploratory experiments on the MDACE test recor
 
 \textbf{Both models as judges.} In the main study, each generator's codes were judged by only one model.
 Gemma~3 and gpt-oss therefore judged every code list with the original instructions: the inserted semantic errors, the human-assigned codes, and the codes of both generators.
+Verdicts already given in the main study were reused; only the lists a model had not judged were run again.
 For each judge we report the share rejected of inserted errors, of the other generator's natural errors, of its own natural errors, and of human-assigned codes, and the inserted-minus-natural difference for the other generator's codes and for its own.
 
 \textbf{Ten new sets of inserted errors.} We inserted errors again with ten other random seeds in place of the study's seed, judged them with the unchanged rule-based verifier, and report the H1 difference for each seed, its mean, and its range.
-The classes and the labeled mentions stayed the same; only the random choice of codes and mentions changed.
+The classes and the labeled mentions stayed the same; only the random choice of codes and mentions changed, so the experiment shows how much that choice matters, not how robust the result is to other ways of inserting errors.
 
 \textbf{Corrected rules and instructions.} From the official guidelines we chose three corrections~\cite{guidelines2022}.
 The rule-based verifier no longer treats ``resolved'' alone as marking a condition as past.
 It no longer rejects two codes linked by an Excludes1 note, because the guidelines allow both codes when the two conditions are unrelated (Section I.A.12.a).
 The language-model verifier's instructions state the rules on history, uncertain diagnoses, conditions treated during the stay, and test results that the coders also saw.
 Personal-history and past-procedure codes were left out of the inserted errors.
-The changes were chosen from the guidelines and tested only on fictional examples and pilot records, then fixed and run once on the test records.
+The changes were chosen from the guidelines after the first results were known, and tested only on fictional examples and pilot records, then fixed and run once on the test records.
+The experiment is therefore exploratory.
 The original verifiers were compared on the same code lists.
 
 \textbf{Label assumptions.} Figure~\ref{fig:labels} shows the H1 difference for every mix of two assumptions: the share of natural errors that are acceptable codes, and how often the verifier rejects them.
