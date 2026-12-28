@@ -13,7 +13,7 @@
 | L4.3 Checklist | Pending S2 | CREMLS not yet completed |
 | L5 Readability | Fix S3 | ICD-10-CM spelled out; "LLM" removed from the figure; "record" used throughout |
 | L6.1 Citations | Pass | 17 of 17 valid, see `citation-audit-v3.md` |
-| L6.3 Statements | Flag S1 | Data use agreements confirmed by the author 2026-12-28. Institutional determination, funding, conflicts, and code link need the author |
+| L6.3 Statements | Flag S1 | Data use agreements confirmed by the author 2026-12-28. Funding, conflicts, contributions, and responsibility statement confirmed 2026-12-28. Institutional determination and code link need the author |
 | L6.3 Withdrawn results | Flag S1 | Kept out of the manuscript by author decision; disclosed in the arXiv comments field and the cover letter (`submission-notes.md`), which the author must approve |
 | L7 Blind review | Pending | Run after the author's edits |
 | L8 Production | Pass | 0 errors, 0 undefined references |
