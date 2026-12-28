@@ -27,8 +27,8 @@ MIN_CHARTS = 20
 CATEGORY = 3
 IDS = {"chart_id": str, "patient_id": str}
 LABELS = {
-    "specificity": "Wrong detail", "negated": "Negated", "historical": "Historical",
-    "unsupported": "Unsupported", "gemma3:27b": "Gemma", "gpt-oss:20b": "GPT-OSS",
+    "specificity": "Wrong specificity", "negated": "Negated", "historical": "Historical",
+    "unsupported": "Unsupported", "gemma3:27b": "Gemma 3", "gpt-oss:20b": "gpt-oss",
 }
 # Okabe-Ito colors, readable with color vision deficiency.
 COLORS = {"V3": "#0072B2", "V4": "#E69F00", "V5": "#009E73"}
@@ -134,7 +134,7 @@ def draw_figure(rates: pd.DataFrame, path: Path) -> None:
     shown = rates[rates["kind"].isin(kinds) & rates["group"].isin(list(LABELS))]
     order = [g for g in LABELS if g in set(shown["group"])]
     shown = shown.set_index("group").loc[order]
-    fig, axis = plt.subplots(figsize=(7.2, 3.8))
+    fig, axis = plt.subplots(figsize=(7.6, 3.8))
     width = 0.2
     present = [name for name in COLORS if name in shown]
     for i, name in enumerate(present):
@@ -143,11 +143,12 @@ def draw_figure(rates: pd.DataFrame, path: Path) -> None:
     split = int((shown["kind"] == kinds[0]).sum()) - 0.5
     axis.axvline(split, color="0.6", linewidth=0.8, linestyle="--")
     axis.set_xticks(range(len(order)), [f"{LABELS[g]}\n(n={shown.loc[g, 'n']})" for g in order])
-    axis.set_ylim(0, 100)
+    axis.set_ylim(0, 108)
+    axis.set_yticks(range(0, 101, 20))
     axis.set_ylabel("Codes rejected (%)")
     for x, text in ((split / 2 - 0.25, "Planted errors"),
                     ((split + len(order) - 0.5) / 2, "Natural errors")):
-        axis.text(x, 95, text, ha="center", fontweight="bold")
+        axis.text(x, 102, text, ha="center", fontweight="bold")
     axis.spines[["top", "right"]].set_visible(False)
     axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=4, frameon=False)
     for kind in ("pdf", "png"):

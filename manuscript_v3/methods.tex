@@ -100,10 +100,11 @@ Natural errors that are not valid codes were left out of this comparison, becaus
 The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally.
 
 \textbf{H2.} On MIMIC-IV, V5 rejects more natural errors than V3 and loses less than 5 percentage points of specificity.
+This comparison included all natural errors, whether or not the code was valid.
 Pilot data suggested that H2 would fail, with an expected specificity loss of 9.0 points.
 We kept the hypothesis and its margin unchanged.
 
-Descriptive outcomes were rejection rates by error class and generator, H1 repeated for V4 and V5, precision, recall, and $F_1$ before and after each verifier, the V3 rule behind each rejection, and the number of codes a reviewer would read per error found.
+Descriptive outcomes were rejection rates by error class and generator, H1 repeated for V4 and V5, precision, recall, and $F_1$ before and after each verifier, the V3 rule behind each rejection, PLM-ICD results before and after V1 and V3, and the number of codes a reviewer would read per error found.
 We also report results by age, sex, race and ethnicity, and note length, showing only counts for groups with fewer than 20 records.
 
 \subsection{Statistical Analysis}
@@ -119,7 +120,8 @@ Because natural errors are disagreements and not proven mistakes, some may be ac
 A verifier should accept such codes, which would lower its apparent sensitivity to natural errors.
 We therefore computed a \emph{tipping point}: the share of natural errors that would have to be acceptable codes to erase the difference in H1, if V3 rejected them as often as it rejects correct codes.
 In a second sensitivity analysis, we left out natural errors that share a three-character category with a reference code.
-In a third, we left out records with an unreadable verifier reply.
+For H2, we repeated the analysis without records that had an unreadable verifier reply.
+After seeing the test results, we also compared each class of planted error with natural errors; this analysis is post hoc and was not adjusted for multiple comparisons.
 
 \subsection{Decisions Made After Pilot Results}
 \label{sec:pilot}

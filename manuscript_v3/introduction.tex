@@ -1,0 +1,29 @@
+\section{Introduction}
+
+\subsection{Background}
+Hospitals use ICD-10-CM diagnosis codes for billing, quality measurement, and research.
+Assigning them requires reading long records and choosing among tens of thousands of codes.
+Large language models can propose codes directly from clinical text, but they often return codes that are wrong or do not exist~\cite{soroush}.
+
+One response is to add a \emph{verifier}, a program that checks each proposed code against the record or the code book and rejects those that fail.
+Recent systems use verifiers built from language models that must cite evidence~\cite{mindgap,qiu}, and similar methods audit the codes already assigned in research datasets~\cite{abudayeh,khadka}.
+Verifiers matter for safety, because users may trust a code more once it has passed a check.
+The claim that a verifier works therefore needs direct evidence that it catches wrong codes.
+
+\subsection{The Problem With Planted Errors}
+Direct evidence is hard to obtain, because it requires codes known to be wrong.
+A common shortcut is to plant errors: take correct material, corrupt it in a known way, and count how many corruptions are caught.
+Benchmarks for detecting errors in clinical notes are typically built this way~\cite{zhang}.
+Planted errors are cheap, and their labels are known.
+They may not, however, resemble the errors that a model makes.
+In medical summarization, results on planted hallucinations did not reliably predict results on natural ones~\cite{bn}.
+In reasoning tasks, models trained to correct synthetic errors did worse on the errors they made themselves~\cite{wu}.
+
+We found no study that tested this in ICD-10-CM coding.
+The question is practical.
+If a verifier catches planted errors more easily than natural ones, a test with planted errors gives false reassurance.
+
+\subsection{Objective}
+We compared how often verifiers reject planted errors and natural errors in the same hospital records.
+Our primary hypothesis was that a rule-based verifier rejects planted semantic errors more often than the natural errors of two language models.
+We also tested whether adding a language model to the rules catches more natural errors without rejecting many more correct codes.

@@ -1,0 +1,91 @@
+% Results. Every number comes from macros.tex, which study/build_paper.py generates.
+\section{Results}
+
+\subsection{Records and Proposed Codes}
+The test sets held \MdaceCharts{} MDACE records with \MdaceCodes{} reference codes and \MimicCharts{} MIMIC-IV records with \MimicCodes{} reference codes (Table~\ref{tab:cohort}).
+Gemma~3 gave a readable reply for every record.
+gpt-oss gave unreadable replies for \MdaceBadGpt{} MDACE records and \MimicBadGpt{} MIMIC-IV records, and these records contributed no gpt-oss codes.
+
+The two models proposed \MdaceProposed{} codes on MDACE, of which \MdaceWrongPct\% were not among the reference codes and \MdaceInvalidPct\% were not valid codes.
+On MIMIC-IV they proposed \MimicProposed{} codes, with corresponding shares of \MimicWrongPct\% and \MimicInvalidPct\%.
+V4 gave no readable verdict for \MdaceUnread{} of \MdaceJudged{} codes on MDACE and \MimicUnread{} of \MimicJudged{} on MIMIC-IV; these codes counted as not rejected.
+
+\begin{table}[ht]
+\centering
+\caption{Test records. Age, sex, and race and ethnicity are as recorded by the hospital.}
+\label{tab:cohort}
+\small
+\input{table_cohort}
+\end{table}
+
+\subsection{Planted vs Natural Errors (H1)}
+H1 was supported.
+V3 rejected \HOnePlanted\% of planted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
+It also rejected \HOneFalseReject\% of the proposed codes that were correct.
+
+The difference was not uniform across error classes (Figure~\ref{fig:rates}).
+V3 rejected \RateUnsupportedVThree\% of unsupported codes and \RateNegatedVThree\% of negated codes.
+It rejected only \RateHistoricalVThree\% of historical codes and \RateSpecificityVThree\% of codes with the wrong specificity.
+In a post hoc comparison with natural errors, V3's rejection rate was \GapUnsupported{} points higher for unsupported codes (95\% CI \GapUnsupportedLo{} to \GapUnsupportedHi) and \GapNegated{} points higher for negated codes (\GapNegatedLo{} to \GapNegatedHi).
+It was similar for historical codes (\GapHistorical; \GapHistoricalLo{} to \GapHistoricalHi) and lower for codes with the wrong specificity (\GapSpecificity; \GapSpecificityLo{} to \GapSpecificityHi).
+
+As expected for positive controls, V3 rejected every nonexistent code.
+It rejected \RateExcludesVThree\% of planted codes that broke an Excludes1 note.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figure1}
+\caption{Share of planted and natural errors rejected by the rule-based verifier (V3), the language-model verifier (V4), and their combination (V5) in \MdaceCharts{} MDACE test records. Planted errors are grouped by class, and natural errors by the model that proposed the code. Only valid codes are shown. Gemma~3 judged all planted codes and the natural errors of gpt-oss for V4; gpt-oss judged the natural errors of Gemma~3. Confidence intervals are in Table~\ref{tab:ratesmdace}.}
+\label{fig:rates}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Main results. Rates are percentages, and differences are percentage points with 95\% CIs. MDACE rows give each error class and each generator equal weight.}
+\label{tab:main}
+\small
+\begin{tabular}{lrrr}
+\hline
+MDACE: share of errors rejected & Planted & Natural & Difference (95\% CI) \\
+\hline
+V3, rules (H1) & \HOnePlanted & \HOneNatural & \HOneGap{} (\HOneGapLo{} to \HOneGapHi) \\
+\quad Without natural errors in a reference category & \HOnePlanted & \HOneCategoryNatural & \HOneCategory{} (\HOneCategoryLo{} to \HOneCategoryHi) \\
+V4, language model & \VFourPlanted & \VFourNatural & \VFourGap{} (\VFourGapLo{} to \VFourGapHi) \\
+V5, V3 or V4 & \VFivePlanted & \VFiveNatural & \VFiveGap{} (\VFiveGapLo{} to \VFiveGapHi) \\
+\hline
+MIMIC-IV: V5 compared with V3 (H2) & V3 & V5 & Change (95\% CI) \\
+\hline
+Sensitivity to natural errors & \MimicSensVThree & \MimicSensVFive & \HTwoGain{} (\HTwoGainLo{} to \HTwoGainHi) \\
+Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoSpecLossHi{} to $-$\HTwoSpecLossLo) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity Analyses for H1}
+The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that V3 rejected as rarely as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
+Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
+V4 and V5 also rejected planted errors more often than natural errors, but the model that judged the codes differed between the two groups.
+
+\subsection{Combining Rules and a Language Model (H2)}
+H2 was not supported.
+On MIMIC-IV, adding the language model raised sensitivity to natural errors by \HTwoGain{} points (95\% CI \HTwoGainLo{} to \HTwoGainHi) but lowered specificity by \HTwoSpecLoss{} points (\HTwoSpecLossLo{} to \HTwoSpecLossHi), about twice the 5-point margin.
+Unlike H1, this analysis included natural errors that were not valid codes; both verifiers reject all of these.
+In total, V5 removed \MimicExtraWrong{} more wrong codes than V3 and \MimicExtraCorrect{} more correct codes.
+Leaving out records with an unreadable V4 reply did not change the result (gain \HTwoCleanGain; loss \HTwoCleanSpecLoss).
+
+\subsection{Accuracy of the Remaining Codes}
+Verification raised precision but not recall, so its effect on $F_1$ was small (Tables~\ref{tab:scoresmdace} and~\ref{tab:scoresmimic}).
+On MDACE, removing invalid codes alone (V1) raised $F_1$ from \FMdaceGemmaVZero{} to \FMdaceGemmaVOne{} for Gemma~3 and from \FMdaceGptVZero{} to \FMdaceGptVOne{} for gpt-oss.
+V3 raised it to \FMdaceGemmaVThree{} and \FMdaceGptVThree, and V5 gave the same values after rounding.
+On MIMIC-IV, no verifier raised $F_1$ above \FMimicGptVThree{} for either model.
+PLM-ICD, a classifier trained on MIMIC-IV, reached \FMimicPlmVZero; V3 lowered this to \FMimicPlmVThree.
+
+Because most proposed codes disagreed with the reference, a reviewer would read few rejections in vain: \MimicReadVThree{} rejected codes per natural error found for V3 and \MimicReadVFive{} for V5 on MIMIC-IV.
+Most V3 rejections came from two rules, code validity and the absence of any supporting mention (Tables~\ref{tab:layersmdace} and~\ref{tab:layersmimic}).
+
+\subsection{Patient Groups}
+On MIMIC-IV, V3 rejected a smaller share of natural errors in longer records than in shorter ones, and the same pattern appeared on MDACE (Tables~\ref{tab:subgroupsmdace} and~\ref{tab:subgroupsmimic}).
+V3 rejected a smaller share of natural errors for women than for men on MDACE, but not on MIMIC-IV.
+Other V3 results were broadly similar across age, sex, and race and ethnicity.
+On MIMIC-IV, V5 rejected a larger share of correct codes for Hispanic or Latino patients than for other groups, but only 24 records were in this group.
+These comparisons were descriptive, and several groups were too small to report.

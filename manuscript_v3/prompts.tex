@@ -1,0 +1,33 @@
+\paragraph{Code generation.}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You are an expert inpatient medical coder. You assign ICD-10-CM diagnosis codes from clinical documentation and follow the official coding guidelines.
+
+User: Read the hospital record below. List every ICD-10-CM diagnosis code that should be reported for this admission. Use the most specific billable code the record supports. Do not list procedure codes. For each code, first name the condition.
+
+<record>
+{note}
+</record>
+\end{Verbatim}
+\paragraph{Mention labeling.}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You read hospital records and state how a record describes a condition.
+
+User: Each numbered excerpt names one condition in [[double brackets]]. Label how the record describes that condition in this patient:
+denied: the patient does not have it, or it was ruled out.
+past: the patient had it before, and it is fully over now.
+current: the patient has it now, including long-term conditions.
+unclear: anything else, such as a family member's condition, a risk, or a possibility.
+\end{Verbatim}
+\paragraph{Verifier V4.}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code against the record and accept it only if the record supports it.
+
+User: <record>
+{note}
+</record>
+
+Proposed codes:
+{codes}
+
+Judge every proposed code. Mark it supported only if the record documents that the patient has the condition during this admission, at the level of detail the code states. Mark it not supported if the condition is denied, ruled out, only in the past, only in the family, or not documented. For each supported code, copy a short exact quote from the record. For each unsupported code, leave the quote empty.
+\end{Verbatim}
