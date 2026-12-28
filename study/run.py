@@ -44,11 +44,13 @@ class LockedTestSet(RuntimeError):
     """Test charts were requested before the analysis plan was frozen."""
 
 
-def require_unlocked(part: str, plan_dir: Path = ROOT / "plan") -> None:
+def require_unlocked(
+    part: str, plan_dir: Path = ROOT / "plan", name: str = "analysis-plan-v1"
+) -> None:
     """Allow test charts only if the approved plan exists and is unchanged."""
     if part != "test":
         return
-    plan, seal = plan_dir / "analysis-plan-v1.md", plan_dir / "analysis-plan-v1.sha256"
+    plan, seal = plan_dir / f"{name}.md", plan_dir / f"{name}.sha256"
     if not (plan.exists() and seal.exists()):
         raise LockedTestSet("Test charts are locked until the analysis plan is approved")
     if hashlib.sha256(plan.read_bytes()).hexdigest() != seal.read_text().split()[0]:
@@ -108,6 +110,17 @@ def label_mdace(charts: Sequence[Chart], client: OllamaClient, path: Path) -> No
         append_row(path, row)
 
 
+def plant_context(part: str) -> PlantContext:
+    """Return what inserting errors into MDACE charts needs, from the saved labels."""
+    every = load_mdace_charts()
+    labels = read_rows(CONFIG.data_dir / "mentions" / f"mdace_{part}.jsonl")
+    return PlantContext(
+        pool=tuple(code for c in every for code in sorted(c.codes)),
+        phrases=phrases_by_code(every),
+        mentions={row["chart_id"]: tuple(Mention(*m) for m in row["mentions"]) for row in labels},
+    )
+
+
 def build_trials(dataset: str, part: str, charts: Sequence[Chart]) -> list[Trial]:
     """Return natural and reference trials, plus planted ones for MDACE."""
     rows = [
@@ -117,14 +130,7 @@ def build_trials(dataset: str, part: str, charts: Sequence[Chart]) -> list[Trial
     trials = natural_trials(charts, rows) + reference_trials(charts)
     if dataset != "mdace":
         return trials
-    every = load_mdace_charts()
-    labels = read_rows(CONFIG.data_dir / "mentions" / f"mdace_{part}.jsonl")
-    context = PlantContext(
-        pool=tuple(code for c in every for code in sorted(c.codes)),
-        phrases=phrases_by_code(every),
-        mentions={row["chart_id"]: tuple(Mention(*m) for m in row["mentions"]) for row in labels},
-    )
-    return trials + planted_trials(charts, context, CONFIG.seed)
+    return trials + planted_trials(charts, plant_context(part), CONFIG.seed)
 
 
 def verify(

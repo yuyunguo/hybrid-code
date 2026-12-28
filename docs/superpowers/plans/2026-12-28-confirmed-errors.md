@@ -76,7 +76,7 @@
 
 **Files:** Create `study/verify/corrected.py`; modify `study/context.py` only by adding parameters whose defaults keep today's behavior; test `tests/study/test_corrected.py`
 
-- [ ] Write failing tests on fictional notes: family history code with and without a family history section; acute condition "resolved" during the stay; personal history code; "probable pneumonia" at discharge accepted, "suspected COVID-19" not; ruled-out diagnosis still rejected; Excludes1 pair flagged and kept; wrong detail not newly accepted because of these changes.
+- [ ] Write failing tests on fictional notes: acute condition "resolved" during the stay; personal history code; "probable pneumonia" accepted by the rules; new instructions name the history, uncertainty, and confirmation rules; ruled-out diagnosis still rejected; Excludes1 pair kept; wrong detail not newly accepted because of these changes.
 - [ ] Implement; run the original verifier tests to show that its behavior did not change.
 - [ ] Compare with the original on pilot records. Fix the corrected version before any test run and note its commit.
 

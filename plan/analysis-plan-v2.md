@@ -32,7 +32,7 @@ Among codes that a blinded physician confirms as errors, does the rule-based ver
 
 - **Reviewer:** the author, a physician who is not a certified coder. A second reviewer, preferably an inpatient coder, judges a random 60 of the 340 codes if one can be found.
 - **Hidden from the reviewer:** where the code came from, its error class, the generator, every verifier decision, the human coders' list, and running totals.
-- **Shown:** the code, its official title, the other billable codes in its category, passages found by a keyword search and two language models that are not verifiers in this study, and the full record with a search box.
+- **Shown:** the code, its official title, the other billable codes in its category, passages found by a keyword search and two language models that are not verifiers in this study, and the full record with a search box. We report what share of the passages marked by the human coders the search shows for the 40 human-assigned codes.
 - **Guard against leading the reviewer:** the keyword search shares its vocabulary with the rule-based verifier, so an empty list of passages could suggest the rules' own verdict. The page therefore warns that the list may be incomplete, and "not documented" can be chosen only after the full record has been opened.
 - **Order:** records in random order; codes in random order within a record.
 - **Question:** "Should this code be reported for this admission?"
@@ -101,10 +101,9 @@ All use the MDACE test records. All are exploratory.
 **B. Ten new sets of inserted errors.** Errors are inserted again with seeds 1 to 10 and judged by the unchanged rules. We report the gap for each seed, the mean, and the range.
 
 **C. Corrected rules and instructions.** Changes are chosen from the official guidelines and tested only on fictional examples and pilot records. They are then fixed and run once on the test records.
-- Family history sections are read for family history codes (Z80 to Z84).
-- "Resolved" alone no longer marks a condition as past.
-- Two codes linked by an Excludes1 note are flagged, not rejected, because the guidelines (Section I.A.12.a) allow both when the conditions are unrelated.
-- The instructions to the language model state the four coding rules in section 4.
+- Rules: "resolved" alone no longer marks a condition as past.
+- Rules: two codes linked by an Excludes1 note are no longer rejected for that reason, because the guidelines (Section I.A.12.a) allow both when the conditions are unrelated.
+- Language model: its instructions state the coding rules on history, uncertain diagnoses, conditions treated during the stay, and test results from section 4. The rules in the rule-based verifier already accept documented history codes and uncertain diagnoses, so they need no such change.
 - Personal-history and past-procedure codes are not inserted as historical errors.
 
 **D. Assumptions about labels.** A chart shows the gap for every mix of (1) the share of natural "errors" that are acceptable and (2) how often the rules reject those acceptable codes. The review's own estimates are marked on it.

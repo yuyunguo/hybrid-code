@@ -70,8 +70,8 @@ def quote_match(quote: str, record: str) -> float:
 class LlmVerifier:
     """Asks one local model about all codes in a chart at once."""
 
-    def __init__(self, model: str, client: ChatClient) -> None:
-        self.model, self.client = model, client
+    def __init__(self, model: str, client: ChatClient, instructions: str = INSTRUCTIONS) -> None:
+        self.model, self.client, self.instructions = model, client, instructions
 
     def verify(self, chart: Chart, codes: Sequence[str]) -> list[Decision]:
         """Return the model's verdicts; a code it skips is missing, never accepted."""
@@ -82,7 +82,7 @@ class LlmVerifier:
         note, _ = fit_note(chart.text)
         try:
             reply = self.client.chat(
-                self.model, SYSTEM, INSTRUCTIONS.format(note=note, codes=listing), SCHEMA)
+                self.model, SYSTEM, self.instructions.format(note=note, codes=listing), SCHEMA)
             rows = json.loads(reply.content)["decisions"] if reply.finished else []
             answers = {normalize(row["code"]): row for row in rows}
         except (ModelTimeout, ValueError, KeyError, TypeError, AttributeError):

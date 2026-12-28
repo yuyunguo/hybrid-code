@@ -22,6 +22,8 @@ _STOP = re.compile(
 _PAST = re.compile(
     r"\b(?:history of|h/o|hx of|s/p|status post|previous(?:ly)?|prior|remote|resolved|"
     r"years ago|months ago|in childhood|as a child)\b", re.IGNORECASE)
+# The corrected rules (analysis plan 2) do not read "resolved" alone as past.
+PAST_CORRECTED = re.compile(_PAST.pattern.replace("resolved|", ""), re.IGNORECASE)
 _PAST_SECTION = re.compile(r"past (?:medical|surgical)|\bpmhx?\b|\bpsh\b|medical history", re.IGNORECASE)
 _FAMILY_SECTION = re.compile(r"family history|\bfhx?\b", re.IGNORECASE)
 
@@ -46,7 +48,7 @@ def _negated_parts(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def _sentence(text: str, section: str) -> Sentence:
+def _sentence(text: str, section: str, past_words: re.Pattern[str]) -> Sentence:
     negated: set[str] = set()
     kept, position = [], 0
     for start, end in sorted(_negated_parts(text)):
@@ -54,11 +56,11 @@ def _sentence(text: str, section: str) -> Sentence:
         kept.append(text[position:max(start, position)])
         position = max(position, end)
     kept.append(text[position:])
-    past = bool(_PAST_SECTION.search(section) or _PAST.search(text))
+    past = bool(_PAST_SECTION.search(section) or past_words.search(text))
     return Sentence(frozenset(tokens(" ".join(kept))), frozenset(negated), past)
 
 
-def read_sentences(text: str) -> list[Sentence]:
+def read_sentences(text: str, past_words: re.Pattern[str] = _PAST) -> list[Sentence]:
     """Split a chart into sentences, leaving out family history."""
     headers = [(m.start(), m.group(1)) for m in _HEADER.finditer(text)]
     starts = [(0, ""), *headers, (len(text), "")]
@@ -67,7 +69,7 @@ def read_sentences(text: str) -> list[Sentence]:
         if _FAMILY_SECTION.search(name):
             continue
         parts = _SENTENCE.split(text[start:end])
-        sentences += [_sentence(part, name) for part in parts if part.strip()]
+        sentences += [_sentence(part, name, past_words) for part in parts if part.strip()]
     return sentences
 
 
