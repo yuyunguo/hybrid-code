@@ -1,21 +1,24 @@
 \section{Discussion}
 
 \subsection{Principal Findings}
-A rule-based verifier of ICD-10-CM codes rejected inserted errors more often than the natural errors of two language models.
-A test built only from inserted errors would therefore have overstated how well this verifier works on the codes it is meant to check.
+Among valid codes, a rule-based verifier of ICD-10-CM codes rejected inserted errors more often than the natural errors of two language models.
+A test built only from inserted errors would therefore have overstated how well this verifier judges valid codes.
+The reverse was true when invalid codes were counted, because a check against the code list catches all of them.
+The hard part of verification is therefore the valid codes, and that is where inserted errors gave a flattering result.
 How large the overstatement is depends on which errors are inserted.
 Inserted codes with no support in the record, and codes for conditions the record denies, were much easier to catch than natural errors.
-Inserted codes for past conditions, and codes with the wrong specificity, were not.
+Inserted codes with the wrong specificity were not.
+For past conditions, the answer depended on whether codes that may have been correct were counted.
 
 One likely reason is how the errors arise.
-We inserted unsupported codes only when the record contained none of the wording that annotators had marked for them, and the rule-based verifier rejects codes that the record never mentions.
+We inserted unsupported codes only when the record did not contain the wording that our search looked for, and the rule-based verifier rejects codes that the record never mentions.
 The insertion method and the verifier thus rely on related signals, even though they share no word list.
 A language model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention.
 Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which the rules were weakest.
 We did not classify natural errors by type, so this explanation remains to be tested.
 
-Adding a language model did not remove the trade-off.
-It caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
+Adding a language model did not remove the trade-off, although its size depended on the pair of models.
+On average, it caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
 Whether that trade is acceptable depends on the use: a verifier that flags codes for a human coder can afford more false alarms than one that deletes codes.
 
 \subsection{Comparison With Prior Work}
@@ -43,22 +46,26 @@ Inserted errors remain useful for confirming that a rule works as intended.
 
 \subsection{Limitations}
 First, natural errors were disagreements with human coders, and coders miss acceptable codes.
-If about one-third of these codes were acceptable, the difference in H1 would disappear.
+If about one-third of these codes were acceptable, the difference in H1 would disappear, and at about one-quarter it would no longer be statistically clear.
 We had planned a second source to settle this, but the language models that we tested as judges failed preset accuracy checks, and no person reviewed the codes for this study.
+In a small pilot sample that both of these models called wrong, the difference was reversed ($-$4.9 points) but too imprecise to interpret.
 An independent review by certified coders of a sample of natural errors would resolve this uncertainty.
 
-Second, some inserted codes may have been acceptable.
-The rule-based verifier rarely rejects acceptable codes, so such codes would tend to lower its apparent sensitivity to inserted errors and make the difference look smaller, not larger.
+Second, some inserted codes were probably acceptable, especially historical codes for personal history or past procedures and codes for conditions that the record describes as current elsewhere.
+Leaving out the codes we could identify made the difference larger, so this problem probably led us to understate it.
+However, the second search relied on a language model, and we did not search natural errors in the same way.
 
-Third, equal weighting of four error classes is a choice.
-Other mixtures would give other averages, and a test made only of historical or wrong-specificity codes would not have shown an advantage for inserted errors.
+Third, the result depends on which errors are inserted.
+The unsupported class contributed most, and it is easy for this verifier almost by design, because both the insertion method and the verifier look for wording in the record.
+Equal weighting of the four classes is also a choice, and a test made only of wrong-specificity codes would not have shown an advantage for inserted errors.
 
 Fourth, the reference codes are not always right.
 In a study that used a language model to check MIMIC-IV, 84.6\% of assigned ICD-10-CM codes were judged valid~\cite{wang}.
 Some rejections that we counted as lost correct codes in H2 may therefore have been justified, and the true loss of specificity may be smaller than we report.
 
-Fifth, the inserted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
-We therefore draw no conclusion about whether language-model verifiers show a larger difference than rules.
+Fifth, each generator's codes were judged by only one model.
+The inserted-versus-natural comparison for the language-model and combined verifiers therefore mixes the type of error with the model that judged it, and the difference between generators in H2 may reflect the generator, the judge, or both.
+We draw no conclusion about whether language-model verifiers show a larger difference than rules.
 
 Sixth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
 Results may differ in outpatient care, at other institutions, and with other models.
@@ -67,6 +74,6 @@ Billing codes may also rest on documents other than the discharge summary, which
 Finally, the analysis plan was fixed before the test but was not publicly registered, and pilot data informed several choices (Section~\ref{sec:pilot}).
 
 \subsection{Conclusions}
-A rule-based verifier caught inserted ICD-10-CM coding errors more often than errors made by language models in the same records.
-The advantage came from the inserted classes that were easiest to detect.
+Among valid codes, this rule-based verifier caught inserted ICD-10-CM coding errors more often than codes on which language models disagreed with human coders.
+In post hoc analyses, the advantage came mainly from unsupported and negated codes.
 Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.

@@ -5,6 +5,7 @@
 We tested whether programs that check automated ICD-10-CM codes (\emph{verifiers}) catch deliberately inserted errors more often than the errors that code-generating models make on their own.
 Each verifier read a hospital record and a list of proposed codes, and it accepted or rejected each code.
 We called a rejection of a wrong code a detection.
+A code was \emph{valid} if it was billable in an edition of ICD-10-CM that applied to the record, as described below.
 Sensitivity was the share of wrong codes rejected, and specificity was the share of correct codes accepted.
 
 The hypotheses, outcome definitions, and statistical tests were fixed in a written plan before any test record was opened.
@@ -15,7 +16,7 @@ Section~\ref{sec:pilot} lists the decisions that pilot data informed.
 \subsection{Data}
 We used two datasets of deidentified records from one academic medical center in Boston, Massachusetts (Table~\ref{tab:data}).
 
-\textbf{MDACE} contains MIMIC-III inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
+\textbf{MDACE} contains MIMIC-III (version 1.4) inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
 We used all 302 inpatient records with ICD-10-CM codes.
 MIMIC-III covers patients admitted to critical care units from 2001 to 2012.
 Because these admissions predate ICD-10-CM, we checked MDACE codes against the 2022 edition, which fit the annotators' codes best.
@@ -23,10 +24,11 @@ All annotated notes of an admission were joined into one record.
 We assigned patients at random to a pilot set (53 records from 50 patients) and a test set (the remaining 249 records), so no patient is in both.
 
 \textbf{MIMIC-IV} contains discharge summaries with the ICD-10-CM codes assigned for billing~\cite{mimic4}.
+We used MIMIC-IV version 3.1 and MIMIC-IV-Note version 2.2.
 We used the published split of Edin et al~\cite{edin}: 400 pilot records from the training part and 500 test records drawn at random from the test part.
 Its patients were admitted through the emergency department or to an intensive care unit.
 Admissions coded in both ICD-9 and ICD-10 were excluded.
-\pending{Add the exact MIMIC-IV and MIMIC-IV-Note versions, once the database server is on.}
+Because the dates in MIMIC-IV are shifted, we knew only a range of years for each admission, and we counted a code as valid if any edition in that range contained it.
 
 The two datasets may share patients, so neither is an external validation of the other.
 
@@ -45,14 +47,14 @@ MIMIC-IV & 400 & 500 & Combined verifier (H2) \\
 \end{table}
 
 \subsection{Natural Errors}
-We chose two open-weight language models that could run locally, so that record text stayed on our machines.
+We chose two open-weight language models that could run locally, so that no record text left our machines.
 These models, Gemma~3 (27B)~\cite{gemma3} and gpt-oss (20B)~\cite{gptoss}, proposed diagnosis codes for each record.
-Both ran on a local server with temperature 0, a fixed seed, and a required JSON format, so no note text left our machines; Section~\ref{sec:settings} lists the settings.
-Records longer than 70,662 characters were cut at that length to fit the models' context.
+Both ran on a local server with temperature 0, a fixed seed, and a required JSON format; Section~\ref{sec:settings} lists the settings.
+For the language models, records longer than 70,670 characters were cut at that length to fit the models' context. This affected one MDACE test record and no MIMIC-IV test record. The rules always read the full record.
 A \emph{natural error} was a proposed code that was not among the record's reference codes.
 It is therefore a disagreement with human coders, not proof of a mistake.
 
-On MIMIC-IV, we also ran the published PLM-ICD classifier~\cite{plmicd,edin} as a descriptive comparison.
+On MIMIC-IV, we also ran the published PLM-ICD classifier~\cite{plmicd,edin} as a descriptive comparison. It reads at most the first 4,000 words of a record, which shortened 7 of the 500 test records.
 
 \subsection{Inserted Errors}
 We inserted errors in MDACE records only, because its annotations show which text supports each code.
@@ -71,28 +73,30 @@ Structural errors served as positive controls, because the rule-based verifier h
 Class & How the wrong code was made \\
 \hline
 \multicolumn{2}{l}{\emph{Semantic}} \\
-Wrong specificity & A reference code was replaced by a valid code that differs only in its last character. \\
-Negated & A code was added for a condition that the record says the patient does not have. \\
-Historical & A code was added for a condition that the record says is over. \\
-Unsupported & A valid code, drawn in proportion to its frequency in MDACE, was added when none of the wording annotators had marked for it appeared in the record. \\
+Wrong specificity & A reference code was replaced by a valid code that differs only in its last character. The two codes may differ in detail, such as the side of the body, or name related but different conditions. \\
+Negated & A code was added for a condition that the record denies at a randomly chosen mention. \\
+Historical & A code was added for a condition that the record describes as over at a randomly chosen mention. \\
+Unsupported & A valid code, drawn in proportion to its frequency in MDACE, was added when the record did not contain the wording that annotators had marked for it. This search covered wording of 5 to 60 characters. \\
 \multicolumn{2}{l}{\emph{Structural}} \\
-Nonexistent & The last character of a reference code was changed so that no edition from 2016 to 2023 contains the code. \\
-Excludes1 conflict & A code was added that an Excludes1 note bars alongside a reference code. \\
+Nonexistent & The last character of a reference code was changed so that it is not billable in any edition from 2016 to 2023. In 7 of 249 cases the result was a category heading, not a code that does not exist. \\
+Excludes1 conflict & A code was added that must not be reported together with a reference code, according to an Excludes1 note in the code book. \\
 \hline
 \end{tabular}
 \end{table}
 
 For the negated and historical classes, we searched each record for wording that annotators had marked in other patients' records.
-A separate language model, Phi-4~\cite{phi4}, labeled each match as denied, past, current, or unclear.
+If a condition was mentioned more than once, we chose one mention at random.
+A separate language model, Phi-4~\cite{phi4}, labeled that mention as denied, past, current, or unclear.
+We inserted no code if a mention of the same three-character category was labeled current.
 We used a model instead of a list of cue words so that the insertion method would share no rules with the verifier under test.
 
 \subsection{Verifiers}
 We compared five verifiers with accepting every proposed code (\emph{no verification}).
 \begin{description}
 \item[Code-list check.] Rejects codes that are not billable in any edition the admission could have used.
-\item[Basic rules.] A simpler verifier that we developed before this study and included for comparison. It takes keywords from each code's description. It rejects a code if the code is not in its code list, if a main keyword is negated in the record, if an exclusion rule bars it alongside another proposed code, or, for codes outside its main vocabulary, if none of the keywords appears in the record. It is lenient: most valid codes pass even when no keyword is found.
-\item[Rule-based verifier.] The main verifier under test. It rejects a code if the code is not billable, if the record never mentions the condition, if every mention is negated, if an acute condition is mentioned only as history, or if an Excludes1 note bars it alongside a code with more supporting mentions (both are rejected if tied). Its negation rules follow the approach of NegEx~\cite{negex}. Its vocabulary comes from official code titles, inclusion terms, and the Alphabetic Index, plus a short list of abbreviations. Codes for status, external causes, and places are exempt from the mention rule, because hospital records rarely name them. We tuned it on 300 MIMIC-IV pilot records and never on MDACE.
-\item[Language-model verifier.] A language model that must quote the record to accept a code. A code is rejected if the model calls it unsupported or if less than 70\% of the quote's words appear in the record in runs of at least three words. The generator that proposed a code never judged it: Gemma~3 judged the codes of gpt-oss, and the reverse. Gemma~3 also judged all inserted and reference codes.
+\item[Basic rules.] A simpler verifier that we developed before this study and included for comparison. It takes keywords from each code's description. It rejects a code if neither the code nor its three-character category is in its code list, if a main keyword is negated in the record, if an exclusion rule bars it alongside another proposed code, or, for codes outside its main vocabulary, if none of the keywords appears in the record. Codes in its main vocabulary pass even when no keyword is found.
+\item[Rule-based verifier.] The main verifier under test. It rejects a code if the code is not billable, if no sentence in the record mentions the condition, if every mention is negated, if an acute condition is mentioned only as history, or if an Excludes1 note bars it alongside a code with more supporting mentions (both are rejected if tied). Its negation rules follow the approach of NegEx~\cite{negex}. Its vocabulary comes from official code titles, inclusion terms, and the Alphabetic Index, plus a short list of abbreviations. A sentence counts as a mention if it contains at least half of a term's words, with rarer words given more weight. Wording for a category also supports every code below it, so the verifier often cannot tell related codes apart. Sections on family history are skipped. Codes for external causes, personal history, and other factors (codes that begin with V to Z) are exempt from the mention rule, because hospital records rarely use their official wording. We tuned it on 300 MIMIC-IV pilot records and never on MDACE.
+\item[Language-model verifier.] A language model that must quote the record to accept a code. A code is rejected if the model calls it unsupported or if the quote does not match the record. A quote matches if it appears in the record exactly, whatever its length, or if at least 70\% of its words appear in the record in runs of three or more words. A very short quote can therefore match by chance. The generator that proposed a code never judged it: Gemma~3 judged the codes of gpt-oss, and the reverse. Gemma~3 also judged all inserted and reference codes.
 \item[Combined verifier.] Rejects a code if the rule-based or the language-model verifier rejects it.
 \end{description}
 
@@ -102,10 +106,13 @@ The rule-based verifier, used for the primary hypothesis, is not affected.
 \subsection{Outcomes and Hypotheses}
 \textbf{H1 (primary).} On MDACE, the rule-based verifier rejects a larger share of inserted semantic errors than of natural errors.
 Natural errors that are not valid codes were left out of this comparison, because inserted semantic errors are always valid codes; we report them separately.
+A valid code here is one that is billable in the 2022 edition.
 The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally.
 
 \textbf{H2.} On MIMIC-IV, the combined verifier rejects more natural errors than the rule-based verifier and loses less than 5 percentage points of specificity.
 This comparison included all natural errors, whether or not the code was valid.
+The 5-point margin was our own judgment, because we know of no established limit.
+Both generators had equal weight.
 Pilot data suggested that H2 would not be supported, with an expected specificity loss of 9.0 points.
 
 Descriptive outcomes were rejection rates by error class and generator, the H1 comparison for the language-model and combined verifiers, precision, recall, and $F_1$ before and after each verifier, the rule behind each rejection by the rule-based verifier, PLM-ICD results before and after the code-list check and the rule-based verifier, and the number of codes a reviewer would read per error found.
@@ -115,7 +122,7 @@ We also report results by age, sex, race and ethnicity, and record length, showi
 We computed 95\% CIs from 10,000 bootstrap samples of patients, with the same patients resampled in both arms of a comparison.
 \textit{P} values used the bootstrap standard error and a normal approximation, and the Holm method adjusted them for the two hypotheses.
 H1 was supported if the difference was positive and its adjusted \textit{P} value was below .05.
-H2 was supported if the CI for the gain in sensitivity was above 0, the lower limit for the change in specificity was above $-5$ points, and the adjusted \textit{P} value was below .05.
+H2 was supported if the CI for the gain in sensitivity was above 0, the lower limit for the change in specificity was above $-5$ points, and the adjusted \textit{P} value was below .05; this \textit{P} value was the larger of those for no gain in sensitivity and for a loss of 5 points or more.
 A code for which a verifier gave no readable answer counted as not rejected.
 
 With 249 records, pilot variance gave an expected 95\% CI of about $\pm$3.5 points for H1 and 80\% power to detect a true difference of 5.0 points.
@@ -125,16 +132,26 @@ A verifier should accept such codes, which would lower its apparent sensitivity 
 We therefore computed a \emph{tipping point}: the share of natural errors that would have to be acceptable codes to erase the difference in H1, if the rule-based verifier rejected them as often as it rejects correct codes.
 In a second sensitivity analysis, we left out natural errors that share a three-character category with a reference code.
 For H2, we repeated the analysis without records that had an unreadable verifier reply.
-After seeing the test results, we also compared each class of inserted error with natural errors; this analysis is post hoc and was not adjusted for multiple comparisons.
+
+After seeing the test results, we added the following post hoc analyses, which were not adjusted for multiple comparisons.
+We compared each class of inserted error with natural errors, repeated H1 with one or two classes left out, repeated it with natural errors that were not valid codes, and reported H2 for each generator.
+We also found the share of acceptable codes at which the 95\% CI for the H1 difference would first include 0.
+
+A review of the study code after the test showed that some inserted codes might not be errors.
+Inserted historical codes included codes for personal history or past procedures (categories Z85 to Z87, Z90, and Z98), which are often the right codes for a past condition.
+In addition, only one mention per condition had been labeled.
+We therefore searched the records again.
+Phi-4 labeled every mention of the category of each inserted negated or historical code, and we searched for wording of any length for each unsupported code.
+We called an inserted code \emph{doubtful} if any mention was labeled current or any such wording was found, and we repeated H1 without these codes.
 
 \subsection{Decisions Informed by Pilot Data}
 \label{sec:pilot}
 Pilot data informed five decisions, all made before the test records were opened.
 \begin{enumerate}
 \item H1 compares valid codes only.
-\item For the negated and historical classes, we labeled every candidate mention, because a limit of 25 per record yielded too few historical errors.
+\item For the negated and historical classes, we labeled a mention of every candidate condition, because a limit of 25 conditions per record yielded too few historical errors.
 \item The language-model verifier may quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. With this cutoff, the combined verifier lost 6.5 percentage points of specificity on those records and 11.7 points on 100 other pilot records, relative to the rule-based verifier.
-\item We planned to confirm the inserted and natural errors with a second source. Two language models judged codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned. We therefore report these judgments as a failed check and base no claim on them. The judges agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both judges called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
+\item We planned to confirm the inserted and natural errors with a second source. Two other language models (Qwen 3.8 and Llama 3.1, 8B) reviewed codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned, compared with the preset minimum of 90\%. We therefore report these reviews as a failed check and base no claim on them. The two reviewer models agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both reviewer models called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
 \item Because no second source was available, H1 compares inserted errors with disagreements with human coders, not with confirmed mistakes.
 \end{enumerate}
 No person reviewed codes for this study beyond the MDACE annotators.

@@ -38,7 +38,7 @@ def _mean_rate(weights: np.ndarray, table: tuple[np.ndarray, np.ndarray]) -> np.
 
 
 def _bootstrap(
-    frames: Sequence[pd.DataFrame], signs: Sequence[int], n_boot: int, seed: int
+    frames: Sequence[pd.DataFrame], signs: Sequence[float], n_boot: int, seed: int
 ) -> Estimate:
     """Estimate a signed sum of rates, resampling the same patients in every frame."""
     patients = pd.Index(sorted(set().union(*(f["patient_id"] for f in frames))), name="patient_id")

@@ -36,7 +36,7 @@ KINDS = {
     "natural error, invalid code": "Natural error, invalid code",
     "natural correct": "Correct proposed code", "reference": "Reference code",
 }
-LAYER_KINDS = {"planted": "Inserted"}
+LAYER_KINDS = {"planted": "Inserted", "natural": "Proposed by models"}
 RULES = {"catalog": "Not billable", "evidence": "No supporting mention", "negation": "Negated",
          "history": "Only historical", "excludes1": "Excludes1 conflict"}
 FACTORS = {"age": "Age (y)", "sex": "Sex", "race": "Race and ethnicity", "length": "Record length"}
@@ -124,7 +124,8 @@ def _cohort(cohort: Mapping[str, Any]) -> str:
     return latex_table(["Characteristic", "MDACE", "MIMIC-IV"], rows)
 
 
-def _interval(name: str, found: Mapping[str, float], sign: int = 1) -> dict[str, str]:
+def interval(name: str, found: Mapping[str, float], sign: int = 1) -> dict[str, str]:
+    """Return an estimate and its limits as three named numbers."""
     lo, hi = sorted((sign * found["lo"], sign * found["hi"]))
     est = sign * found["est"] if "est" in found else sign * found["gap"]
     return {name: percent(est), f"{name}Lo": percent(lo), f"{name}Hi": percent(hi)}
@@ -134,9 +135,9 @@ def _hypotheses(result: Mapping[str, Any]) -> dict[str, str]:
     h1, h2, clean = result["h1"], result["h2"], result["h2_without_unread_charts"]
     near = result["h1_sensitivity"]["category"]
     found = {"HOnePlanted": percent(h1["planted"]), "HOneNatural": percent(h1["natural"]),
-             "HOneFalseReject": percent(h1["false_reject"]), **_interval("HOneGap", h1),
+             "HOneFalseReject": percent(h1["false_reject"]), **interval("HOneGap", h1),
              "HOnePlantedN": tex_number(h1["planted_n"]), "HOneNaturalN": tex_number(h1["natural_n"]),
-             **_interval("HOneCategory", near),
+             **interval("HOneCategory", near),
              "HOneCategoryNatural": percent(h1["planted"] - near["est"])}
     points = {"HOneTip": h1["tipping_point"], **{
         f"HOneTip{SHORT.get(k, 'Other')}": v
@@ -145,10 +146,10 @@ def _hypotheses(result: Mapping[str, Any]) -> dict[str, str]:
     for block in result["h1_other_verifiers"]:
         word = WORDS[block["verifier"]]
         found.update({f"{word}Planted": percent(block["planted"]),
-                      f"{word}Natural": percent(block["natural"]), **_interval(f"{word}Gap", block)})
+                      f"{word}Natural": percent(block["natural"]), **interval(f"{word}Gap", block)})
     for name, part in (("HTwo", h2), ("HTwoClean", clean)):
-        found.update({**_interval(f"{name}Gain", part["gain"]),
-                      **_interval(f"{name}SpecLoss", part["specificity"], -1)})
+        found.update({**interval(f"{name}Gain", part["gain"]),
+                      **interval(f"{name}SpecLoss", part["specificity"], -1)})
     return found
 
 
@@ -171,6 +172,24 @@ def _counts(name: str, codes: pd.DataFrame, side: Mapping[str, Any]) -> dict[str
         if len(right) and len(wrong):
             found[f"{name}Sens{verifier}"] = percent(by_group(wrong, column))
             found[f"{name}Spec{verifier}"] = percent(1 - by_group(right, column))
+    return found
+
+
+def _group_facts(name: str, groups: pd.DataFrame) -> dict[str, str]:
+    """Return the combined verifier's rates for the patient groups named in the text."""
+    table = groups.set_index("level")
+    lost = table.loc[table["factor"] == "race", "V5_lost"].dropna()
+    found: dict[str, str] = {}
+    if "Hispanic or Latino" in lost:
+        others = [value[0] for level, value in lost.items() if level != "Hispanic or Latino"]
+        est, lo, hi = lost["Hispanic or Latino"]
+        found = {**interval(f"{name}LostHispanic", {"est": est, "lo": lo, "hi": hi}),
+                 f"{name}LostOthersMin": percent(min(others)),
+                 f"{name}LostOthersMax": percent(max(others))}
+    for level, word in (("18-44", "Young"), ("80+", "Old")):
+        value = table["V5_sens"].get(level)
+        if isinstance(value, tuple):
+            found[f"{name}Sens{word}"] = percent(value[0])
     return found
 
 
@@ -215,6 +234,8 @@ def build_paper(
         for kind, table in (("rates", rates), ("scores", score), ("subgroups", _split(groups))):
             table.to_csv(results / f"paper_{kind}_{name}.csv", index=False)
         values.update(_counts(short, codes, result["cohort"][name]))
+        if "V5_lost" in groups:
+            values.update(_group_facts(short, groups))
         values.update({
             f"F{short}{SHORT.get(r['group'], 'Other')}{WORDS[r['verifier']]}": f"{r['f1']:.2f}"
             for r in score.to_dict("records")})
@@ -226,12 +247,17 @@ def build_paper(
                 for v in ("V3", "V4", "V5"):
                     values[f"Rate{r['group'].rstrip('1').capitalize()}{WORDS[v]}"] = percent(r[v])
             for r in class_gaps(codes, "V3", n_boot, seed).to_dict("records"):
-                values.update(_interval(f"Gap{r['group'].capitalize()}", r))
+                values.update(interval(f"Gap{r['group'].capitalize()}", r))
         if generations is not None:
             for path in sorted(generations.glob(f"{name}_{part}_*.jsonl")):
                 rows = read_rows(path)
                 bad = sum(row["status"] != "ok" for row in rows)
                 values[f"{short}Bad{SHORT[rows[0]['model']]}"] = str(bad)
+    added = results / "post_hoc.json"
+    if added.exists():
+        from study.paper_post_hoc import post_hoc_parts  # avoids a circular import
+        numbers, texts["post_hoc"] = post_hoc_parts(json.loads(added.read_text()))
+        values.update(numbers)
     pd.Series(values, name="value").str.replace("$-$", "-").to_csv(
         results / "paper_numbers.csv", index_label="name")
     (out / "macros.tex").write_text("% Generated by study/build_paper.py. Do not edit.\n" + macros(values))

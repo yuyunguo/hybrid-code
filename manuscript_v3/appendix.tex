@@ -11,12 +11,18 @@
 \supptable{Codes rejected by each rule of the rule-based verifier on MIMIC-IV. Each rejected code is counted once, under the first rule that rejects it.}{layersmimic}{table_layers_mimiciv}
 \supptable{Codes rejected by patient group on MDACE, \% (95\% CI). ``Errors rejected'' is the share of natural errors that are valid codes and were rejected, and ``correct rejected'' is the share of correct codes rejected. Rule = rule-based verifier; Comb = combined verifier. Codes of both generators are pooled. Dashes mark groups with fewer than 20 records.}{subgroupsmdace}{table_subgroups_mdace}
 \supptable{Codes rejected by patient group on MIMIC-IV, \% (95\% CI). Columns are as in Table~\ref{tab:subgroupsmdace}.}{subgroupsmimic}{table_subgroups_mimiciv}
+\supptable{Post hoc analyses of the difference between inserted and natural errors on MDACE, percentage points (95\% CI). Unless stated, each row repeats the main comparison for the rule-based verifier (\HOneGap{} points).}{posthoc}{table_post_hoc}
 \clearpage
 \section{Model Settings}
 \label{sec:settings}
 All language models ran in Ollama on a local server with temperature 0, seed 42, a context window of 32,768 tokens, a limit of 3,000 output tokens, and a required JSON format.
 Gemma~3 was \texttt{gemma3:27b} (digest \texttt{a418f5838eaf7fe2}), and gpt-oss was \texttt{gpt-oss:20b} (digest \texttt{17052f91a42e9793}) with reasoning effort set to low.
-Phi-4 was \texttt{phi4:latest}.
+Phi-4 was \texttt{phi4:latest} (digest \texttt{ac896e5b8b34a1f4}, read after the study).
+The two reviewer models of Section~\ref{sec:pilot} were:
+\begin{itemize}
+\item \texttt{qwen3.8:latest}
+\item \texttt{llama3.1:8b-instruct-q8\_0}
+\end{itemize}
 None of the models was trained or fine-tuned for this study.
 \section{Prompts}
 \label{sec:prompts}

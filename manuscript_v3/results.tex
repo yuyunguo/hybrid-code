@@ -8,6 +8,7 @@ gpt-oss gave unreadable replies for \MdaceBadGpt{} MDACE records and \MimicBadGp
 
 The two models proposed \MdaceProposed{} codes on MDACE, of which \MdaceWrongPct\% were not among the reference codes and \MdaceInvalidPct\% were not valid codes.
 On MIMIC-IV they proposed \MimicProposed{} codes, with corresponding shares of \MimicWrongPct\% and \MimicInvalidPct\%.
+Many of these invalid codes were category headings, which exist in the code book but are too general to bill (\MdaceHeadings{} of \MdaceInvalid{} on MDACE and \MimicHeadings{} of \MimicInvalid{} on MIMIC-IV).
 The language-model verifier gave no readable verdict for \MdaceUnread{} of \MdaceJudged{} codes on MDACE and \MimicUnread{} of \MimicJudged{} on MIMIC-IV; these codes counted as not rejected.
 
 \begin{table}[ht]
@@ -20,17 +21,25 @@ The language-model verifier gave no readable verdict for \MdaceUnread{} of \Mdac
 
 \subsection{Inserted vs Natural Errors (H1)}
 H1 was supported.
-The rule-based verifier rejected \HOnePlanted\% of inserted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
+Among valid codes, the rule-based verifier rejected \HOnePlanted\% of inserted semantic errors and \HOneNatural\% of natural errors, a difference of \HOneGap{} percentage points (95\% CI \HOneGapLo{} to \HOneGapHi; adjusted \textit{P}<.001; Table~\ref{tab:main}).
 It also rejected \HOneFalseReject\% of the proposed codes that were correct.
+
+This result applies only to valid codes.
+The rule-based verifier rejects every invalid code, so with those included it rejected \PostAllNaturalRate\% of natural errors, more than of inserted errors (difference \PostAllNatural{} points, 95\% CI \PostAllNaturalLo{} to \PostAllNaturalHi).
 
 The difference was not uniform across error classes (Figure~\ref{fig:rates}).
 The rule-based verifier rejected \RateUnsupportedVThree\% of unsupported codes and \RateNegatedVThree\% of negated codes.
 It rejected only \RateHistoricalVThree\% of historical codes and \RateSpecificityVThree\% of codes with the wrong specificity.
 In a post hoc comparison with natural errors, its rejection rate was \GapUnsupported{} points higher for unsupported codes (95\% CI \GapUnsupportedLo{} to \GapUnsupportedHi) and \GapNegated{} points higher for negated codes (\GapNegatedLo{} to \GapNegatedHi).
-It was similar for historical codes (\GapHistorical; \GapHistoricalLo{} to \GapHistoricalHi) and lower for codes with the wrong specificity (\GapSpecificity; \GapSpecificityLo{} to \GapSpecificityHi).
+It was lower for codes with the wrong specificity (\GapSpecificity; \GapSpecificityLo{} to \GapSpecificityHi).
+
+The result for historical codes depended on which codes were counted.
+With all of them, the rejection rate was similar to that for natural errors (\GapHistorical; \GapHistoricalLo{} to \GapHistoricalHi).
+However, \PostStatusN{} of the 100 codes were for personal history or past procedures and may have been correct, and the verifier rejected \PostStatusRejected{} of these \PostStatusN.
+It rejected \PostHistoricalRate\% of the other \PostHistoricalN, which was \PostHistorical{} points more than natural errors (95\% CI \PostHistoricalLo{} to \PostHistoricalHi).
 
 As expected for positive controls, the rule-based verifier rejected every nonexistent code.
-It rejected \RateExcludesVThree\% of inserted codes that broke an Excludes1 note.
+It rejected \RateExcludesVThree\% of inserted codes that broke an Excludes1 note. It rejects the code with fewer supporting mentions, which was sometimes the reference code.
 
 \begin{figure}[ht]
 \centering
@@ -41,15 +50,16 @@ It rejected \RateExcludesVThree\% of inserted codes that broke an Excludes1 note
 
 \begin{table}[ht]
 \centering
-\caption{Main results. Rates are percentages, and differences are percentage points with 95\% CIs. MDACE rows give each error class and each generator equal weight.}
+\caption{Main results. Rates are percentages, and differences are percentage points with 95\% CIs. Each error class and each generator has equal weight. MDACE rows cover valid codes only, except where stated; MIMIC-IV rows cover all proposed codes.}
 \label{tab:main}
 \small
 \begin{tabular}{lrrr}
 \hline
 MDACE: share of errors rejected & Inserted & Natural & Difference (95\% CI) \\
 \hline
-Rule-based (H1) & \HOnePlanted & \HOneNatural & \HOneGap{} (\HOneGapLo{} to \HOneGapHi) \\
-\quad Without natural errors in a reference category & \HOnePlanted & \HOneCategoryNatural & \HOneCategory{} (\HOneCategoryLo{} to \HOneCategoryHi) \\
+Rule-based, valid codes (H1) & \HOnePlanted & \HOneNatural & \HOneGap{} (\HOneGapLo{} to \HOneGapHi) \\
+\quad Without natural errors near a reference code & \HOnePlanted & \HOneCategoryNatural & \HOneCategory{} (\HOneCategoryLo{} to \HOneCategoryHi) \\
+\quad With invalid natural errors (post hoc) & \HOnePlanted & \PostAllNaturalRate & \PostAllNatural{} (\PostAllNaturalLo{} to \PostAllNaturalHi) \\
 Language-model & \VFourPlanted & \VFourNatural & \VFourGap{} (\VFourGapLo{} to \VFourGapHi) \\
 Combined & \VFivePlanted & \VFiveNatural & \VFiveGap{} (\VFiveGapLo{} to \VFiveGapHi) \\
 \hline
@@ -63,12 +73,27 @@ Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoS
 
 \subsection{Sensitivity Analyses for H1}
 The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as rarely as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
+The 95\% CI would first include 0 at \PostFragile\%.
+We cannot say whether the true share is below these values.
 Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
+
+In post hoc analyses (Table~\ref{tab:posthoc}), the difference was \PostNoUnsupported{} points without the unsupported class (95\% CI \PostNoUnsupportedLo{} to \PostNoUnsupportedHi) and \PostNoNegated{} points without the negated class (\PostNoNegatedLo{} to \PostNoNegatedHi).
+Without both, there was no clear difference (\PostNoEasy; \PostNoEasyLo{} to \PostNoEasyHi).
+It was \PostAnyEdition{} points (\PostAnyEditionLo{} to \PostAnyEditionHi) when natural errors that were billable in any edition from 2016 to 2023 were included.
+
+The second search of the records marked \PostDoubtful{} of \PostRechecked{} inserted codes as doubtful: \PostDoubtfulNegated{} negated, \PostDoubtfulHistorical{} historical, and \PostDoubtfulUnsupported{} unsupported.
+Without them, the difference was \PostNoDoubtful{} points (\PostNoDoubtfulLo{} to \PostNoDoubtfulHi).
+Without them and the codes for personal history or past procedures, it was \PostNoEither{} points (\PostNoEitherLo{} to \PostNoEitherHi).
+The basic rules showed the same pattern as the rule-based verifier (\PostBasic{} points; \PostBasicLo{} to \PostBasicHi).
+
 The language-model and combined verifiers also rejected inserted errors more often than natural errors, but the model that judged the codes differed between the two groups.
 
 \subsection{Combining Rules and a Language Model (H2)}
 H2 was not supported.
-On MIMIC-IV, adding the language model raised sensitivity to natural errors by \HTwoGain{} points (95\% CI \HTwoGainLo{} to \HTwoGainHi) but lowered specificity by \HTwoSpecLoss{} points (\HTwoSpecLossLo{} to \HTwoSpecLossHi), about twice the 5-point margin.
+On MIMIC-IV, adding the language model raised sensitivity to natural errors by \HTwoGain{} points (95\% CI \HTwoGainLo{} to \HTwoGainHi) but lowered specificity by \HTwoSpecLoss{} points (\HTwoSpecLossLo{} to \HTwoSpecLossHi), about twice the 5-point margin (adjusted \textit{P}>.99).
+In a post hoc analysis, the loss differed between generators.
+It was \HTwoGemmaLoss{} points (\HTwoGemmaLossLo{} to \HTwoGemmaLossHi) for the codes of Gemma~3, judged by gpt-oss, with a gain of \HTwoGemmaGain{} points.
+It was \HTwoGptLoss{} points (\HTwoGptLossLo{} to \HTwoGptLossHi) for the codes of gpt-oss, judged by Gemma~3, with a gain of \HTwoGptGain{} points.
 Unlike H1, this analysis included natural errors that were not valid codes; both verifiers reject all of these.
 In total, the combined verifier removed \MimicExtraWrong{} more wrong codes than the rule-based verifier and \MimicExtraCorrect{} more correct codes.
 Leaving out records with an unreadable language-model reply did not change the result (gain \HTwoCleanGain; loss \HTwoCleanSpecLoss).
@@ -87,5 +112,6 @@ Most rejections by the rule-based verifier came from two rules, code validity an
 On MIMIC-IV, the rule-based verifier rejected a smaller share of natural errors in longer records than in shorter ones, and the same pattern appeared on MDACE (Tables~\ref{tab:subgroupsmdace} and~\ref{tab:subgroupsmimic}).
 It rejected a smaller share of natural errors for women than for men on MDACE, but not on MIMIC-IV.
 Its other results were broadly similar across age, sex, and race and ethnicity.
-On MIMIC-IV, the combined verifier rejected a larger share of correct codes for Hispanic or Latino patients than for other groups, but only 24 records were in this group.
+On MIMIC-IV, the combined verifier rejected \MimicLostHispanic\% of correct codes for Hispanic or Latino patients (95\% CI \MimicLostHispanicLo{} to \MimicLostHispanicHi), compared with \MimicLostOthersMin\% to \MimicLostOthersMax\% for other groups, but only 24 records were in this group.
+It rejected \MimicSensOld\% of natural errors for patients aged 80 years or older and \MimicSensYoung\% for those aged 18 to 44 years.
 These comparisons were descriptive, and several groups were too small to report.

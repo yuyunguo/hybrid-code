@@ -15,7 +15,7 @@ Items from El Emam et al, 2024 (10.2196/52508). Checked 2026-12-28.
 | 1.9 Existing benchmarks | Discussion, Comparison With Prior Work | Yes |
 | 1.10 Ethics | Methods, Ethical Considerations | Yes; no separate review sought |
 | 2.1 Inclusion and exclusion | Methods, Data | Yes |
-| 2.2 Data collection | Methods, Data | Yes; MIMIC-IV version pending |
+| 2.2 Data collection | Methods, Data | Yes |
 | 2.3 Bias from data collection | Limitations | Yes |
 | 2.4 Data characteristics | Table 3 | Yes |
 | 2.5 Preprocessing | Methods, Data and Natural Errors | Yes |
@@ -28,7 +28,7 @@ Items from El Emam et al, 2024 (10.2196/52508). Checked 2026-12-28.
 | 3.4 Outliers | Natural Errors (long records cut) | Yes |
 | 3.5 Data augmentation | - | Not applicable; inserted errors are test items |
 | 3.6 Pretraining | Supplement, Model Settings | Yes; no training done |
-| 3.7 Reason for choosing the models | - | Partial: open-weight models that run locally |
+| 3.7 Reason for choosing the models | Methods, Natural Errors | Yes |
 | 3.8 Performance during training | - | Not applicable |
 | 3.9 Tuning | Verifiers; Decisions Informed by Pilot Data | Yes |
 | 3.10 Output adjustment | Verifiers (70% quote cutoff) | Yes |

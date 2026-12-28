@@ -2,6 +2,7 @@
 import re
 
 from study.build_paper import build_paper, latex_table, percent
+from study.paper_post_hoc import POST_HOC_ROWS, post_hoc_parts
 from study.build_results import build
 from tests.study.test_build_results import _tables
 
@@ -41,3 +42,20 @@ def test_paper_folder_is_complete_and_has_no_identifiers(tmp_path):
     prompts = (paper / "prompts.tex").read_text()
     assert "Judge every proposed code" in prompts and "denied: the patient" in prompts
     assert not any("c1" in p.read_text() for p in paper.glob("*.tex"))
+
+
+def test_post_hoc_results_become_numbers_and_a_table():
+    one = {"est": 0.1, "lo": -0.05, "hi": 0.2, "p": 0.1}
+    pair = {"gain": one, "lost": one}
+    found = {
+        "gaps": {name: one for name in POST_HOC_ROWS}, "all_natural_rate": 0.547, "status_n": 31,
+        "status_rejected": 0, "historical_kept_n": 69, "historical_kept_rate": 0.464,
+        "rechecked": 511, "doubtful": {"negated": 3, "historical": 2, "unsupported": 1},
+        "headings": {"mdace": 7, "mimiciv": 1234}, "fragile": {"interval": 0.26, "estimate": 0.34},
+        "by_generator": {"gemma3:27b": pair, "gpt-oss:20b": pair}}
+    values, table = post_hoc_parts(found)
+    assert values["PostAllNaturalRate"] == "54.7" and values["PostFragile"] == "26"
+    assert values["PostNoEasyLo"] == "$-$5.0" and values["HTwoGemmaLoss"] == "10.0"
+    assert values["PostDoubtful"] == "6" and values["MimicHeadings"] == "1,234"
+    assert table.count("10.0 ($-$5.0 to 20.0)") == len(POST_HOC_ROWS)
+    assert "lanted" not in table
