@@ -23,7 +23,7 @@
 | wu | Error correction degraded from synthetic to the models' own errors | Abstract | Supported |
 | zhang | Benchmarks are typically built by injecting errors; most models could not tell the pair apart | Abstract | Supported (13 of 15 models) |
 | mindgap | The verifier is the main bottleneck | Full text, most | Supported |
-| qiu | Verification is evaluated by accuracy after verification | Abstract only | Supported by the abstract; **full text not read** (site refuses access) |
+| qiu | Accuracy reported after verification; 82% of reviewed removals correct (81.95%); residual errors 22% adjacent or over-specific (22.11%), 16% history vs active (16.08%) | Full text, main sections | Supported. "Must cite evidence" did not fit its verifier and was reworded |
 | abudayeh, khadka | Language models audit codes already assigned in research datasets | Abstracts | Supported |
 | yuan | Two settings; accuracy in the first, overall coding accuracy in the second | Full text, in part | Supported |
 | hart | 93.8% to 99.0% accuracy on synthetic cases; recall 61.8% to 87.7% on real reports | Abstract | Supported (different measures, and the paper says so) |

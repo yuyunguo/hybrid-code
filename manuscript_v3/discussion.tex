@@ -15,6 +15,7 @@ We inserted unsupported codes only when the record did not contain the wording t
 The insertion method and the verifier thus rely on related signals, even though they share no word list.
 A language model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention.
 Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which the rules were weakest.
+A review of errors left in another coding system fits this account: 22\% were adjacent or overly specific codes, and 16\% confused past with active conditions~\cite{qiu}.
 We did not classify natural errors by type, so this explanation remains to be tested.
 
 Adding a language model did not remove the trade-off, although its size depended on the pair of models.
@@ -34,6 +35,7 @@ To the best of our knowledge, this is the first study to compare a verifier's se
 
 Recent coding systems use a language model to verify codes, and their evaluations report accuracy after verification~\cite{mindgap,qiu}.
 One such study identified the verifier as the main bottleneck~\cite{mindgap}.
+The other also reviewed a sample of removed codes by hand and judged 82\% of the removals correct~\cite{qiu}; that shows how often a rejection is right, but not what share of errors is caught.
 Our results agree that verification has limited effect on overall accuracy: a simple check of code validity gave much of the gain in $F_1$ on MDACE, and no verifier brought the two general-purpose models near a trained classifier.
 A verifier can only remove codes; it cannot supply the many reference codes that the models never proposed.
 

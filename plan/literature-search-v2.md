@@ -26,4 +26,4 @@
 
 Seen, not cited: Guo et al, arXiv 2612.40022 (language models accept look-alike nonexistent codes); radiology and pathology report studies that use synthetic errors only.
 
-**Still unread in full:** Qiu et al, PeerJ cs-4079. The abstract describes no inserted-error test. The site refuses automated access, and Europe PMC has no copy.
+**Qiu et al, PeerJ cs-4079:** read in full on 2026-12-28 from the author's copy. It has no inserted-error test. It reports F1 with and without the verifier and a manual review of removed codes (81.95% true rejections, table S1 of that paper). The "first study" claim stands.

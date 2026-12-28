@@ -5,7 +5,7 @@
 | Layer | Verdict | Evidence or action |
 |---|---|---|
 | L0 Claims | Pass | Title and abstract match `results.json`; "natural error" is defined as disagreement in the abstract and Methods |
-| L1 Gap | Flag S2 | Literature search repeated 2026-12-28 (plan/literature-search-v2.md); "first study" claim stands. PeerJ cs-4079 still read only as an abstract |
+| L1 Gap | Pass | Literature search repeated 2026-12-28 (plan/literature-search-v2.md); "first study" claim stands. PeerJ cs-4079 read in full: no inserted-error test |
 | L2 Validity | Flag S2 | No independent review of natural errors. Answered in writing: tipping point (34%), category analysis, first limitation |
 | L2.2 | Pass | Judge-model confound for V4 and V5 disclosed in Methods, Results, Figure 1, and Limitations |
 | L3 Numbers | Pass | All results come from generated files. H1 and H2 were recomputed with separate code. Unmatched items are section numbers and percentages of counts in the same row |
