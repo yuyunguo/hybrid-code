@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
 IDS = {"chart_id": str, "patient_id": str}
 WORDS = dict(zip(VERIFIERS, ("VZero", "VOne", "VTwo", "VThree", "VFour", "VFive")))
+TITLES = dict(zip(VERIFIERS, (
+    "No verification", "Code-list check", "Basic rules", "Rule-based", "Language-model", "Combined")))
 SHORT = {"gemma3:27b": "Gemma", "gpt-oss:20b": "Gpt", "plm-icd": "Plm"}
 NAMES = {
     "gemma3:27b": "Gemma 3", "gpt-oss:20b": "gpt-oss", "plm-icd": "PLM-ICD",
@@ -66,12 +68,12 @@ def _rates(table: pd.DataFrame, names: Sequence[str]) -> str:
             row = part.loc[group]
             rows.append([label, NAMES.get(group, group), tex_number(int(row["n"])),
                          *(_triple(row, name) for name in names)])
-    return latex_table(["Codes", "Class or source", "n", *names], rows, 2)
+    return latex_table(["Codes", "Class or source", "n", *(TITLES[v] for v in names)], rows, 2)
 
 
 def _scores(table: pd.DataFrame) -> str:
     return latex_table(["Source", "Verifier", "Kept", "Precision", "Recall", "$F_1$"], [
-        [NAMES.get(r["group"], r["group"]), r["verifier"], tex_number(r["kept"]),
+        [NAMES.get(r["group"], r["group"]), TITLES[r["verifier"]], tex_number(r["kept"]),
          *(_triple(r, key) for key in ("precision", "recall", "f1"))]
         for r in table.to_dict("records")], 2)
 
@@ -92,8 +94,8 @@ def _subgroups(table: pd.DataFrame) -> str:
         rows.append([FACTORS[r["factor"]], level, str(r["charts"]), tex_number(r["errors"]),
                      tex_number(r["correct"]),
                      *(percent(*v) if isinstance(v, tuple) else "---" for v in found)])
-    return latex_table(["Factor", "Group", "Records", "Errors", "Correct", "V3 errors",
-                        "V3 correct", "V5 errors", "V5 correct"], rows, 2)
+    return latex_table(["Factor", "Group", "Records", "Errors", "Correct", "Rule: errors rejected",
+                        "Rule: correct rejected", "Comb: errors rejected", "Comb: correct rejected"], rows, 2)
 
 
 def _split(table: pd.DataFrame) -> pd.DataFrame:
@@ -173,7 +175,7 @@ def _counts(name: str, codes: pd.DataFrame, side: Mapping[str, Any]) -> dict[str
 
 def _prompts() -> str:
     """Return the exact prompts in the code, so the appendix cannot drift from it."""
-    steps = {"Code generation": generate, "Mention labeling": mentions, "Verifier V4": llm}
+    steps = {"Code generation": generate, "Mention labeling": mentions, "Language-model verifier": llm}
     return "".join(
         f"\\paragraph{{{name}.}}\n\\begin{{Verbatim}}[breaklines=true,fontsize=\\small]\n"
         f"System: {step.SYSTEM}\n\nUser: {step.INSTRUCTIONS.strip()}\n\\end{{Verbatim}}\n"

@@ -1,4 +1,6 @@
 """The manuscript folder gets every number and table from saved results."""
+import re
+
 from study.build_paper import build_paper, latex_table, percent
 from study.build_results import build
 from tests.study.test_build_results import _tables
@@ -33,6 +35,8 @@ def test_paper_folder_is_complete_and_has_no_identifiers(tmp_path):
     for name in ("rates", "scores", "subgroups"):
         assert (tmp_path / "out" / f"paper_{name}_mdace.csv").exists()
     assert (tmp_path / "out" / "paper_numbers.csv").exists()
+    printed = "".join(p.read_text() for p in paper.glob("table_*.tex")) + (paper / "prompts.tex").read_text()
+    assert not re.search(r"\bV[0-5]\b", printed) and "Rule-based" in printed
     prompts = (paper / "prompts.tex").read_text()
     assert "Judge every proposed code" in prompts and "denied: the patient" in prompts
     assert not any("c1" in p.read_text() for p in paper.glob("*.tex"))

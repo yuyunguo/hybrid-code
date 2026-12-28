@@ -1,13 +1,13 @@
 # Citation audit, manuscript v3
 
-**Date:** 2026-12-28. **File:** `manuscript_v3/references.bib`. **Cited entries:** 18. **Method:** title, first author, number of authors, year, volume, and first page compared with Crossref, OpenAlex, DataCite, arXiv, and PubMed.
+**Date:** 2026-12-28. **File:** `manuscript_v3/references.bib`. **Cited entries:** 17. **Method:** title, first author, number of authors, year, volume, and first page compared with Crossref, OpenAlex, DataCite, arXiv, and PubMed.
 
-**Result: 18 VALID, 0 WARNING, 0 ERROR.** One uncited entry (`cremls`, 10.2196/52508) is also valid and is kept for the reporting checklist.
+**Result: 17 VALID, 0 WARNING, 0 ERROR.** One uncited entry (`cremls`, 10.2196/52508) is also valid and is kept for the reporting checklist.
 
 | Key | Label | Sources that match |
 |---|---|---|
 | mimic3, mimic4, mdace, edin, plmicd, negex, soroush, qiu, abudayeh, khadka | VALID | Crossref, OpenAlex |
-| gemma3, gptoss, phi4, hybridcode, mindgap, bn, wu | VALID | DataCite, arXiv, OpenAlex |
+| gemma3, gptoss, phi4, mindgap, bn, wu | VALID | DataCite, arXiv, OpenAlex |
 | zhang | VALID | PubMed (PMID 43128328), OpenAlex |
 
 `gptoss`: DataCite lists 127 creators and the entry has 126, because DataCite counts the colon in "OpenAI:" as a person.
@@ -27,4 +27,4 @@
 
 Dropped: Iwamoto et al. (2606.27959), because its abstract does not report a gap between synthetic and real errors.
 
-**Self-citation:** 1 of 18 (6%).
+**Self-citation:** none.

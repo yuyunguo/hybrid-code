@@ -8,10 +8,10 @@ Planted codes with no support in the record, and codes for conditions the record
 Planted codes for past conditions, and codes with the wrong specificity, were not.
 
 One likely reason is how the errors arise.
-We planted unsupported codes only when the record contained none of the wording that annotators had marked for them, and V3 rejects codes that the record never mentions.
+We planted unsupported codes only when the record contained none of the wording that annotators had marked for them, and the rule-based verifier rejects codes that the record never mentions.
 The planting method and the verifier thus rely on related signals, even though they share no word list.
 A language model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention.
-Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which V3 was weakest.
+Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which the rules were weakest.
 We did not classify natural errors by type, so this explanation remains to be tested.
 
 Adding a language model did not remove the trade-off.
@@ -22,7 +22,7 @@ Whether that trade is acceptable depends on the use: a verifier that flags codes
 That planted errors can misjudge a detector is known from other tasks.
 In medical summarization, performance on planted hallucinations did not reliably predict performance on natural ones~\cite{bn}.
 In reasoning tasks, the ability to correct errors degraded when models moved from synthetic errors to their own~\cite{wu}.
-In clinical notes, most of the language models tested on injected errors could not reliably tell a note with an error from its correct version, even when their $F_1$ scores looked moderate~\cite{zhang}.
+In clinical notes, most of the language models tested on injected errors could not reliably tell a note with an error from the corrected note, even when their $F_1$ scores looked moderate~\cite{zhang}.
 Our study extends this concern to ICD-10-CM coding, where a verifier makes an accept-or-reject decision on each code, and shows that the size of the problem differs by error class.
 To the best of our knowledge, this is the first study to compare a verifier's sensitivity to planted and natural errors in ICD-10-CM coding within the same records.
 
@@ -45,19 +45,19 @@ We had planned a second source to settle this, but the language models that we t
 An independent review by certified coders of a sample of natural errors would resolve this uncertainty.
 
 Second, some planted codes may have been acceptable.
-V3 rejects acceptable codes rarely, so such codes would tend to lower its apparent sensitivity to planted errors and make the difference look smaller, not larger.
+The rule-based verifier rarely rejects acceptable codes, so such codes would tend to lower its apparent sensitivity to planted errors and make the difference look smaller, not larger.
 
 Third, equal weighting of four error classes is a choice.
 Other mixtures would give other averages, and a test made only of historical or wrong-specificity codes would not have shown an advantage for planted errors.
 
-Fourth, the planted-versus-natural comparison for V4 and V5 mixes the type of error with the model that judged it.
+Fourth, the planted-versus-natural comparison for the language-model and combined verifiers mixes the type of error with the model that judged it.
 We therefore draw no conclusion about whether language-model verifiers show a larger difference than rules.
 
 Fifth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
 Results may differ in outpatient care, at other institutions, and with other models.
 Billing codes may also rest on documents other than the discharge summary, which was all the verifiers saw on MIMIC-IV, so some correct codes may have had no support in the text they read.
 
-Finally, the analysis plan was fixed before the test but was not publicly registered, and several choices followed pilot results (Section~\ref{sec:pilot}).
+Finally, the analysis plan was fixed before the test but was not publicly registered, and pilot data informed several choices (Section~\ref{sec:pilot}).
 
 \subsection{Conclusions}
 A rule-based verifier caught planted ICD-10-CM coding errors more often than errors made by language models in the same records.
