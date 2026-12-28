@@ -14,6 +14,7 @@ from study.confirm_sample import N_CHARTS, PLANNED, Draw, draw_sample
 from study.crossed import GENERATORS, PREFIX, corrected_trials, missing_trials
 from study.evidence import excerpts, passages_found, search_items
 from study.final import by_code, by_group, natural_errors
+from study.icd import load_edition
 from study.ollama import OllamaClient
 from study.panel import PANEL, Item
 from study.reseed import gaps_by_seed
@@ -23,6 +24,7 @@ from study.run import (
     CONFIG, build_trials, judge_for, load_charts, load_mdace_charts, plant_context,
     require_unlocked,
 )
+from study.second_review import N_SECOND, choose_second, write_workbook
 from study.trials import read_rows, run_trials
 from study.verify import LlmVerifier, Symbolic
 from study.verify.corrected import INSTRUCTIONS, CorrectedSymbolic
@@ -60,6 +62,22 @@ def the_sample() -> list[Draw]:
     return draw_sample(saved_codes(), N_CHARTS, PLANNED, CONFIG.seed)
 
 
+def codes_for(reviewer: str) -> list[Draw]:
+    """Return all sampled codes for the author, or a random 60 for the second reviewer."""
+    draws = the_sample()
+    return draws if reviewer == "author" else choose_second(draws, N_SECOND, CONFIG.seed)
+
+
+def workbook(charts: Sequence[Chart]) -> None:
+    """Write the second reviewer's workbook. It holds no record text."""
+    draws, by_id = codes_for("independent"), {chart.chart_id: chart for chart in charts}
+    titles = {draw.code: load_edition(max(by_id[draw.chart_id].editions)).billable[draw.code]
+              for draw in draws}
+    path = REVIEW / "second_reviewer_codes.xlsx"
+    write_workbook(draws, titles, path)
+    logger.info("Saved %d codes to %s", len(draws), path)
+
+
 def search(charts: Sequence[Chart]) -> None:
     """Have two models that are not verifiers list passages for each sampled code."""
     items = [Item(draw.chart_id, draw.code) for draw in the_sample()]
@@ -83,7 +101,7 @@ def review(charts: Sequence[Chart], reviewer: str, port: int) -> None:
     """Open the local review page."""
     pilot = load_charts("mdace", "dev", EVERY)
     pilot_rows = read_rows(EVIDENCE / "mdace_dev.jsonl")
-    practice, draws = practice_codes(pilot_rows, N_PRACTICE, CONFIG.seed), the_sample()
+    practice, draws = practice_codes(pilot_rows, N_PRACTICE, CONFIG.seed), codes_for(reviewer)
     rows = [*pilot_rows, *read_rows(EVIDENCE / "mdace_confirm.jsonl")]
     items = [Item(*key) for key in practice] + [Item(d.chart_id, d.code) for d in draws]
     both = [*pilot, *charts]
@@ -133,7 +151,7 @@ def reseed(charts: Sequence[Chart]) -> None:
 def main() -> None:
     """Run one step. Only the pilot run of the corrected verifiers works before the lock."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["search", "review", "crossed", "corrected", "reseed"])
+    parser.add_argument("step", choices=["search", "review", "crossed", "corrected", "reseed", "workbook"])
     parser.add_argument("--part", choices=["dev", "test"], default="test")
     parser.add_argument("--reviewer", choices=["author", "independent"], default="author")
     parser.add_argument("--port", type=int, default=8765)
@@ -149,7 +167,8 @@ def main() -> None:
     elif args.step == "review":
         review(charts, args.reviewer, args.port)
     else:
-        {"search": search, "crossed": crossed, "reseed": reseed}[args.step](charts)
+        {"search": search, "crossed": crossed, "reseed": reseed,
+         "workbook": workbook}[args.step](charts)
 
 
 if __name__ == "__main__":
