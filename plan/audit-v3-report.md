@@ -105,3 +105,5 @@ Reviewer: `clarity-reviewer` subagent, read-only. Verdict as compiled: FAIL on o
 | 20 | "Qwen 3.8" may read as a version number | S3 | Author to confirm the model's name; left as the pilot section has it |
 | 21 | "every inserted code was valid" untrue of structural errors | S3 | "every inserted semantic error was a valid code" |
 | 22 | Review results opened on statistics with no role statement | S3 | Opening sentence added |
+
+**Author decisions, 2026-12-28 evening:** the two coders are Certified Inpatient Coders (CIC, American Academy of Professional Coders; the credential's name checked against AAPC's own pages) and asked not to be named. Methods, abstract, table caption, discussion, and acknowledgments now say so; the credentials `\pending{}` is closed. Open S1 statements for the author: the agreement under which the coders could read MIMIC-III records (ethics), and the public code link. Whether the coders were compensated is not stated in the paper; if they were paid, the author should say so in the Funding statement.
