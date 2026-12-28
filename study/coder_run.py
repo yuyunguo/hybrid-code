@@ -12,8 +12,15 @@ from study.coder_review import (
 )
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
 from study.config import StudyConfig
-from study.confirm_run import codes_for, require_plan_2, saved_codes, the_sample
+from study.confirm_run import (
+    EVIDENCE, EVERY, _log_recall, codes_for, require_plan_2, saved_codes, the_sample,
+)
 from study.confirm_sample import N_CHARTS, PLANNED, Draw
+from study.evidence import excerpts, passages_found
+from study.panel import PANEL, Item
+from study.review_setup import all_searches
+from study.run import load_charts, load_mdace_charts
+from study.trials import read_rows
 
 logger = logging.getLogger(__name__)
 CONFIG = StudyConfig()
@@ -101,10 +108,31 @@ def as_received() -> None:
         logger.info("%s: natural shares %s", name, json.dumps(view["natural_shares"]))
 
 
+def recall() -> None:
+    """Report how many of the annotators' marked passages the coders' evidence search showed."""
+    require_plan_2()
+    draws = codes_for("independent")
+    charts = load_charts("mdace", "test", EVERY)
+    searches = all_searches(
+        [Item(d.chart_id, d.code) for d in draws], charts, load_mdace_charts(),
+        read_rows(EVIDENCE / "mdace_confirm.jsonl"), PANEL)
+    _log_recall(draws, charts, searches)
+    by_id = {chart.chart_id: chart for chart in charts}
+    human = [d for d in draws if any(s.kind == "reference" for s in d.strata)]
+    found = marked = 0
+    for draw in human:
+        spans = by_id[draw.chart_id].evidence.get(draw.code, ())
+        found += passages_found(spans, excerpts(by_id[draw.chart_id].text, searches[(draw.chart_id, draw.code)]))
+        marked += len(spans)
+    _save("recall.json", {"codes": len(human), "found": found, "marked": marked})
+    logger.info("Evidence search showed %d of %d marked passages on %d human-assigned codes",
+                found, marked, len(human))
+
+
 def main() -> None:
     """Run one step of the coders' review."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["first", "settled", "as_received"])
+    parser.add_argument("step", choices=["first", "settled", "as_received", "recall"])
     parser.add_argument("--JD", type=Path, help="the first coder's exported file")
     parser.add_argument("--NS", type=Path, help="the second coder's exported file")
     args = parser.parse_args()
@@ -115,6 +143,8 @@ def main() -> None:
         first({"JD": args.JD, "NS": args.NS})
     elif args.step == "settled":
         resolve()
+    elif args.step == "recall":
+        recall()
     else:
         as_received()
 

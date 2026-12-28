@@ -278,6 +278,11 @@ def plan2_parts(
     h1 = json.loads((data / "results" / "test" / "results.json").read_text())["h1"]
     fragile = json.loads((data / "results" / "test" / "post_hoc.json").read_text())["fragile"]["interval"]
     agreement, coders = plan2 / "agreement.json", plan2 / "coders.json"
+    recall = plan2 / "recall.json"
+    if recall.exists():
+        found = json.loads(recall.read_text())
+        values.update({"CoderRecallCodes": str(found["codes"]), "CoderRecallFound": str(found["found"]),
+                       "CoderRecallMarked": str(found["marked"])})
     if agreement.exists() and coders.exists():
         review = json.loads(coders.read_text())
         numbers, texts["coders"] = coder_parts(json.loads(agreement.read_text()), review)

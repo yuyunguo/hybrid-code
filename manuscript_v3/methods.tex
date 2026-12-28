@@ -180,6 +180,7 @@ The \CoderN{} reviewed codes are a random subset of them: \CoderNaturalN{} valid
 A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 and Llama 3.1, 8B).
 The coders were not told where a code came from, any verifier decision, or the human coders' list.
 They were asked to search the full record before answering that a code was not documented.
+The keyword search shares its vocabulary with the rule-based verifier, so an empty list of passages could have suggested the verifier's own verdict; the records file therefore warned that the list of passages may be incomplete.
 
 \textbf{Question and answers.} For each code, the coders answered: ``Should this code be reported for this admission?''
 The answers were \emph{correct} (the record supports the code at this level of detail, and it should be reported), \emph{wrong} (the record shows that another code, or no code, is right), \emph{not documented} (the record does not support the code), and \emph{unclear} (the record or the coding rules allow more than one reading).
