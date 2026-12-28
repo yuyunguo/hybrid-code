@@ -15,7 +15,10 @@ from openpyxl.worksheet.worksheet import Worksheet
 from study.coder_review import CODERS, Answer, Judgment, Judgments, display, parse_answer
 from study.confirm_sample import Draw
 from study.review import dotted
-from study.second_review import ANSWERS, FIRST_ROW, FONT, HEADERS, REASONS, record_numbers
+from study.second_review import (
+    ANSWERS, FIRST_ROW, FONT, HEADERS, REASONS, WIDTHS as REVIEW_WIDTHS, _write_guide,
+    add_validations, record_numbers,
+)
 
 SETTLED = ("Settled answer", "Settled reason (only if Wrong)")
 WIDTHS = (6, 9, 11, 62, 18, 31, 18, 31, 18, 31)
@@ -123,4 +126,74 @@ def read_settlement(path: Path, draws: Sequence[Draw], chosen: Sequence[Draw]) -
     return found
 
 
-__all__ = ["read_settlement", "titles_from_workbook", "write_settlement"]
+def write_third(
+    draws: Sequence[Draw], chosen: Sequence[Draw], titles: Mapping[str, str], path: Path
+) -> None:
+    """Write a workbook for a third coder: only the disputed codes, in the numbers of the records file.
+
+    It shows no answer. The codes keep the numbers of the workbook the first two coders received,
+    so the same records file serves.
+    """
+    number_of = {d: i + 1 for i, d in enumerate(draws)}
+    records = record_numbers(d.chart_id for d in draws)
+    book = openpyxl.Workbook()
+    book.active.title = "Instructions"
+    _write_guide(book["Instructions"])
+    sheet = book.create_sheet("Review")
+    last = FIRST_ROW + len(chosen) - 1
+    sheet["A1"] = "Should this code be reported for this admission?"
+    sheet["A1"].font = Font(name=FONT, size=14, bold=True)
+    sheet["A2"] = "Fill in the yellow cells only. Read the Instructions sheet first."
+    sheet["A2"].font = Font(name=FONT, size=10, color="5C6870")
+    thin, yellow = Side(style="thin", color="D0D5D9"), PatternFill("solid", fgColor="FFF9DB")
+    for column, (header, width) in enumerate(zip(HEADERS, REVIEW_WIDTHS), start=1):
+        cell = sheet.cell(FIRST_ROW - 1, column, header)
+        cell.font = Font(name=FONT, size=10, bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="0B5C7A")
+        cell.alignment = Alignment(wrap_text=True, vertical="center")
+        sheet.column_dimensions[cell.column_letter].width = width
+    sheet.row_dimensions[FIRST_ROW - 1].height = 30
+    for i, draw in enumerate(chosen):
+        values = (number_of[draw], records[draw.chart_id], dotted(draw.code), titles[draw.code])
+        for column in range(1, len(HEADERS) + 1):
+            cell = sheet.cell(FIRST_ROW + i, column)
+            cell.font, cell.border = Font(name=FONT, size=10), Border(bottom=thin)
+            cell.alignment = Alignment(wrap_text=True, vertical="center")
+            if column <= len(values):
+                cell.value = values[column - 1]
+            else:
+                cell.fill = yellow
+        sheet.row_dimensions[FIRST_ROW + i].height = 30 if len(values[3]) > 60 else 20
+    add_validations(sheet, FIRST_ROW, last)
+    sheet.freeze_panes = f"E{FIRST_ROW}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    book.save(path)
+
+
+def read_third(path: Path, draws: Sequence[Draw], chosen: Sequence[Draw]) -> Judgment:
+    """Return the third coder's answer and reason for each disputed code.
+
+    Raises:
+        ValueError: If codes were moved or changed, or an answer is missing or incomplete.
+    """
+    sheet = openpyxl.load_workbook(path)["Review"]
+    number_of = {d: i + 1 for i, d in enumerate(draws)}
+    found: dict[tuple[str, str], Answer] = {}
+    bad = []
+    for i, draw in enumerate(chosen):
+        row = FIRST_ROW + i
+        number = number_of[draw]
+        if (sheet[f"A{row}"].value, sheet[f"C{row}"].value) != (number, dotted(draw.code)):
+            raise ValueError("The codes or their order changed in the workbook: expected No. "
+                             f"{number}")
+        answer, reason, complete = parse_answer(sheet[f"E{row}"].value, sheet[f"F{row}"].value)
+        if complete and answer is not None:
+            found[(draw.chart_id, draw.code)] = (answer, reason)
+        else:
+            bad.append(number)
+    if bad:
+        raise ValueError("Incomplete answers: No. " + ", ".join(map(str, bad)))
+    return found
+
+
+__all__ = ["read_settlement", "read_third", "titles_from_workbook", "write_settlement", "write_third"]

@@ -267,6 +267,31 @@ def combined(judgments: Judgments, rule: str = "unclear") -> Judgment:
         for key, (answer, reason) in one.items()}
 
 
+def resolve_three(judgments: Judgments, third: Judgment) -> Judgment:
+    """Return the answers with a third coder settling the disputes: two of three decide.
+
+    A code the first two coders agreed on keeps that answer. A code they answered differently
+    takes the third coder's answer when it matches either of theirs, and is unclear otherwise.
+
+    Raises:
+        ValueError: If there are not two coders who judged the same codes, or a dispute was not judged.
+    """
+    if set(judgments) != set(CODERS):
+        raise ValueError("Two coders are needed")
+    one, two = (judgments[coder] for coder in CODERS)
+    if one.keys() != two.keys():
+        raise ValueError("The coders judged different codes")
+    final: dict[tuple[str, str], Answer] = {}
+    for key, (answer, reason) in one.items():
+        if answer == two[key][0]:
+            final[key] = (answer, reason if reason == two[key][1] else DIFFER)
+            continue
+        if key not in third:
+            raise ValueError("A disputed code was not judged by the third coder")
+        final[key] = third[key] if third[key][0] in (answer, two[key][0]) else ("unclear", None)
+    return final
+
+
 def _tally(final: Judgment, selected: Iterable[Draw]) -> dict[str, int]:
     """Return how many of the codes got each answer, errors counted together."""
     answers = [final[(d.chart_id, d.code)][0] for d in selected]
@@ -325,6 +350,6 @@ def natural_shares(
 
 __all__ = [
     "CODERS", "DIFFER", "ERRORS", "FOUR", "RULES", "TWO", "Agreement", "agreement", "combined",
-    "cross_table", "disputes", "kappa", "natural_shares", "read_csv_answers", "save_first", "settled",
-    "settled_counts",
+    "cross_table", "disputes", "kappa", "natural_shares", "read_csv_answers", "resolve_three",
+    "save_first", "settled", "settled_counts",
 ]

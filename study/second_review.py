@@ -115,25 +115,30 @@ def _write_codes(sheet: Worksheet, draws: Sequence[Draw], titles: Mapping[str, s
             else:
                 cell.fill = yellow
         sheet.row_dimensions[FIRST_ROW + i].height = 30 if len(values[3]) > 60 else 20
-    for letter, options in (("E", ANSWERS), ("F", REASONS)):
-        rule = DataValidation(type="list", formula1='"' + ",".join(
-            o.replace(",", " -") for o in options) + '"', allow_blank=True, showErrorMessage=True)
-        rule.error = "Please choose from the list."
-        rule.add(f"{letter}{FIRST_ROW}:{letter}{last}")
-        sheet.add_data_validation(rule)
-    minutes = DataValidation(type="decimal", operator="between", formula1="0", formula2="240",
-                             allow_blank=True, showErrorMessage=True)
-    minutes.error = "Please enter minutes as a number."
-    minutes.add(f"G{FIRST_ROW}:G{last}")
-    sheet.add_data_validation(minutes)
-    sheet.conditional_formatting.add(f"F{FIRST_ROW}:F{last}", FormulaRule(
-        formula=[f'AND($E{FIRST_ROW}="Wrong",$F{FIRST_ROW}="")'],
-        fill=PatternFill("solid", bgColor="F4B6B0")))
+    add_validations(sheet, FIRST_ROW, last)
     sheet.freeze_panes = f"E{FIRST_ROW}"
     sheet.page_setup.orientation, sheet.page_setup.fitToHeight = "landscape", 0
     sheet.sheet_properties.pageSetUpPr = openpyxl.worksheet.properties.PageSetupProperties(
         fitToPage=True)
     sheet.print_title_rows = f"{FIRST_ROW - 1}:{FIRST_ROW - 1}"
+
+
+def add_validations(sheet: Worksheet, first: int, last: int) -> None:
+    """Add the answer lists, the minutes check, and the missing-reason warning to a review sheet."""
+    for letter, options in (("E", ANSWERS), ("F", REASONS)):
+        rule = DataValidation(type="list", formula1='"' + ",".join(
+            o.replace(",", " -") for o in options) + '"', allow_blank=True, showErrorMessage=True)
+        rule.error = "Please choose from the list."
+        rule.add(f"{letter}{first}:{letter}{last}")
+        sheet.add_data_validation(rule)
+    minutes = DataValidation(type="decimal", operator="between", formula1="0", formula2="240",
+                             allow_blank=True, showErrorMessage=True)
+    minutes.error = "Please enter minutes as a number."
+    minutes.add(f"G{first}:G{last}")
+    sheet.add_data_validation(minutes)
+    sheet.conditional_formatting.add(f"F{first}:F{last}", FormulaRule(
+        formula=[f'AND($E{first}="Wrong",$F{first}="")'],
+        fill=PatternFill("solid", bgColor="F4B6B0")))
 
 
 def write_workbook(draws: Sequence[Draw], titles: Mapping[str, str], path: Path) -> None:

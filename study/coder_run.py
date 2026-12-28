@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from study.coder_review import (
-    CODERS, FOUR, RULES, TWO, agreement, combined, cross_table, disputes, natural_shares,
-    read_csv_answers, save_first, settled, settled_counts,
+    CODERS, FOUR, RULES, TWO, Judgment, agreement, combined, cross_table, disputes, natural_shares,
+    read_csv_answers, resolve_three, save_first, settled, settled_counts,
 )
-from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
+from study.coder_settle import (
+    read_settlement, read_third, titles_from_workbook, write_settlement, write_third,
+)
 from study.config import StudyConfig
 from study.confirm_run import (
     EVIDENCE, EVERY, _log_recall, codes_for, require_plan_2, saved_codes, the_sample,
@@ -133,10 +135,42 @@ def recall() -> None:
                 found, marked, len(human))
 
 
+def third() -> None:
+    """Write the workbook a third coder needs: only the disputed codes, and no answer."""
+    require_plan_2()
+    draws = codes_for("independent")
+    chosen = disputes(_judgments(draws), draws)
+    titles = titles_from_workbook(REVIEW / "second_reviewer_codes.xlsx", draws)
+    write_third(draws, chosen, titles, REVIEW / "third_coder_codes.xlsx")
+    logger.info("Wrote %d codes for a third coder", len(chosen))
+
+
+def three() -> None:
+    """Compute the descriptive analyses with a third coder settling the disputes (amendment 3)."""
+    require_plan_2()
+    draws = codes_for("independent")
+    judgments = _judgments(draws)
+    chosen = disputes(judgments, draws)
+    final = resolve_three(judgments, read_third(REVIEW / "third_coder_codes.xlsx", draws, chosen))
+    shares = natural_shares(saved_codes(), draws, final, CONFIG.n_boot, CONFIG.seed)
+    _save("three.json", {
+        "disputed": len(chosen),
+        "still_unclear": sum(answer == "unclear" for answer, _ in final.values()),
+        "counts": settled_counts(final, draws),
+        "natural_shares": {k: asdict(v) for k, v in shares.items()}})
+    logger.info("Three coders: %d of %d disputes remain unclear", sum(
+        answer == "unclear" for answer, _ in final.values()), len(chosen))
+
+
+def _judgments(draws: Sequence[Draw]) -> dict[str, Judgment]:
+    """Return both coders' sealed first answers."""
+    return {coder: read_csv_answers(REVIEW / f"first_{coder}.csv", draws) for coder in CODERS}
+
+
 def main() -> None:
     """Run one step of the coders' review."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["first", "settled", "as_received", "recall"])
+    parser.add_argument("step", choices=["first", "settled", "as_received", "recall", "third", "three"])
     parser.add_argument("--JD", type=Path, help="the first coder's exported file")
     parser.add_argument("--NS", type=Path, help="the second coder's exported file")
     args = parser.parse_args()
@@ -149,6 +183,10 @@ def main() -> None:
         resolve()
     elif args.step == "recall":
         recall()
+    elif args.step == "third":
+        third()
+    elif args.step == "three":
+        three()
     else:
         as_received()
 

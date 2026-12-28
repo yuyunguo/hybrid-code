@@ -310,6 +310,18 @@ def plan2_parts(
         found = json.loads(recall.read_text())
         values.update({"CoderRecallCodes": str(found["codes"]), "CoderRecallFound": str(found["found"]),
                        "CoderRecallMarked": str(found["marked"])})
+    three = plan2 / "three.json"
+    if three.exists():
+        found = json.loads(three.read_text())
+        correct = found["natural_shares"]["correct"]
+        values.update({"CoderThreeStillUnclear": str(found["still_unclear"]),
+                       "CoderThreeDisputed": str(found["disputed"]),
+                       **{f"CoderThreeNat{label}": str(found["counts"]["natural"]["total"][key])
+                          for key, label in (("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear"))},
+                       "CoderThreeNatCorrectShare": percent(correct["est"]),
+                       "CoderThreeNatCorrectShareLo": percent(correct["lo"]),
+                       "CoderThreeNatCorrectShareHi": percent(correct["hi"]),
+                       **interval("CoderThreeGap", gap_at_review(h1, correct))})
     if agreement.exists() and coders.exists():
         review = json.loads(coders.read_text())
         numbers, texts["coders"] = coder_parts(json.loads(agreement.read_text()), review)
