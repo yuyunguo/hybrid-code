@@ -170,3 +170,4 @@ Crossed (experiment A): Gemma 3 rejected 70.2% of inserted errors, 23.6% of gpt-
 --- L6.3 author decisions:
 Approved 2026-12-29: the interpretive sentence on the crossed experiment (fifth limitation). The sentence on the corrected experiment is not yet approved and is absent.
 Approved 2026-12-29: the abstract keeps the leave-two-classes-out estimate (−3.5 points) beside the main 14.7 points. Not yet approved: promoting it to the Conclusions.
+**Author decision, 2026-12-29:** both coders deleted the records file after the review. Ethics statement completed; the only remaining red text in the PDF is the repository-link note.
