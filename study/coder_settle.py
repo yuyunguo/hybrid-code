@@ -12,7 +12,9 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
-from study.coder_review import CODERS, Answer, Judgment, Judgments, display, parse_answer
+from study.coder_review import (
+    CODERS, Answer, Judgment, Judgments, _number, _rows, display, parse_answer,
+)
 from study.confirm_sample import Draw
 from study.review import dotted
 from study.second_review import (
@@ -173,11 +175,15 @@ def write_third(
 def read_third(path: Path, draws: Sequence[Draw], chosen: Sequence[Draw]) -> Judgment:
     """Return the third coder's answer and reason for each disputed code.
 
+    Reads the workbook or a spreadsheet's CSV export of its Review sheet.
+
     Raises:
         ValueError: If codes were moved or changed, or an answer is missing or incomplete.
     """
-    sheet = openpyxl.load_workbook(path)["Review"]
     number_of = {d: i + 1 for i, d in enumerate(draws)}
+    if path.suffix.lower() == ".csv":
+        return _read_third_csv(path, chosen, number_of)
+    sheet = openpyxl.load_workbook(path)["Review"]
     found: dict[tuple[str, str], Answer] = {}
     bad = []
     for i, draw in enumerate(chosen):
@@ -187,6 +193,33 @@ def read_third(path: Path, draws: Sequence[Draw], chosen: Sequence[Draw]) -> Jud
             raise ValueError("The codes or their order changed in the workbook: expected No. "
                              f"{number}")
         answer, reason, complete = parse_answer(sheet[f"E{row}"].value, sheet[f"F{row}"].value)
+        if complete and answer is not None:
+            found[(draw.chart_id, draw.code)] = (answer, reason)
+        else:
+            bad.append(number)
+    if bad:
+        raise ValueError("Incomplete answers: No. " + ", ".join(map(str, bad)))
+    return found
+
+
+def _read_third_csv(
+    path: Path, chosen: Sequence[Draw], number_of: Mapping[Draw, int]
+) -> Judgment:
+    """Return the third coder's answers from a CSV export, scored as `read_csv_answers` scores."""
+    rows = _rows(path)
+    heads = [i for i, row in enumerate(rows) if row[4] == "Answer"]
+    if len(heads) != 1:
+        raise ValueError("No row of column headers with 'Answer' in column E")
+    start = heads[0] + 1
+    found: dict[tuple[str, str], Answer] = {}
+    bad = []
+    for i, draw in enumerate(chosen):
+        row = rows[start + i] if start + i < len(rows) else None
+        number = number_of[draw]
+        if row is None or _number(row[0]) != number or row[2] != dotted(draw.code):
+            raise ValueError("The codes or their order changed in the workbook: expected No. "
+                             f"{number}")
+        answer, reason, complete = parse_answer(row[4], row[5])
         if complete and answer is not None:
             found[(draw.chart_id, draw.code)] = (answer, reason)
         else:

@@ -1,5 +1,6 @@
 """Tests for a third coder who judges only the disputed codes. All codes and records are fictional."""
 from pathlib import Path
+import csv
 
 import openpyxl
 import pytest
@@ -46,6 +47,16 @@ def test_third_coder_answers_come_back_and_break_ties(tmp_path: Path) -> None:
     book.save(path)
     third = read_third(path, DRAWS, CHOSEN)
     assert len(third) == 9 and third[("900017", "K219")] == ("wrong", "past")
+    # A CSV export of the same sheet reads the same, with the original numbers kept.
+    csv_path = tmp_path / "third.csv"
+    book = openpyxl.load_workbook(path)
+    with open(csv_path, "w", newline="", encoding="utf-8") as out:
+        writer = csv.writer(out)
+        for row in book["Review"].iter_rows(min_row=1, max_row=FIRST_ROW + 8, max_col=7, values_only=True):
+            writer.writerow(["" if v is None else v for v in row])
+    assert read_third(csv_path, DRAWS, CHOSEN) == third
+    with pytest.raises(ValueError, match="expected No. 53"):
+        read_third(csv_path, DRAWS, CHOSEN[1:])
     final = resolve_three({"JD": JD, "NS": NS}, third)
     assert final[("900017", "K219")] == ("wrong", "past") == final[("900018", "J189")]
     assert final[("900019", "K219")] == ("not_documented", None)
