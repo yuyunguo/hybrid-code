@@ -348,7 +348,9 @@ def plan2_parts(
         old = pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS)
         judged = by_judge(old[old["verifier"] == "V4"],
                           verdict_rows(crossed, [f"{PREFIX}{j}" for j in JUDGES]))
-        numbers, texts["crossed"] = _crossed_parts(crossed_table(codes, judged, n_boot, seed))
+        table = crossed_table(codes, judged, n_boot, seed)
+        table.to_csv(plan2 / "paper_crossed.csv", index=False)
+        numbers, texts["crossed"] = _crossed_parts(table)
         values.update(numbers)
     else:
         values.update(_pending([f"Cross{JUDGES[j]}{n}" for j in JUDGES for n in (
@@ -359,8 +361,10 @@ def plan2_parts(
     keep = _keep(codes)
     if corrected.exists() and all(finished(corrected, v, _trials(keep)) for v in ("V3c", "V4c")):
         table = corrected_table(codes, verdict_rows(corrected, ["V3c", "V4c"]))
-        numbers, texts["corrected"] = _corrected_parts(
-            table, n_boot, seed, int(_status(codes).sum()))
+        dropped = int(_status(codes).sum())
+        blocks = pd.DataFrame([h1_block(table, v, n_boot, seed) for v, _, _ in RULES])
+        blocks.to_csv(plan2 / "paper_corrected.csv", index=False)
+        numbers, texts["corrected"] = _corrected_parts(table, n_boot, seed, dropped)
         values.update(numbers)
     else:
         values.update(_pending([f"Corr{w}{n}" for _, w, _ in RULES for n in (

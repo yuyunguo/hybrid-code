@@ -150,6 +150,7 @@ With both models judging every code list, Gemma~3 rejected \CrossGemmaInserted\%
 Its differences were \CrossGemmaGapOther{} points against the codes of gpt-oss (95\% CI \CrossGemmaGapOtherLo{} to \CrossGemmaGapOtherHi) and \CrossGemmaGapOwn{} points against its own codes (\CrossGemmaGapOwnLo{} to \CrossGemmaGapOwnHi).
 gpt-oss rejected \CrossGptInserted\% of inserted errors, \CrossGptOther\% of the natural errors of Gemma~3, \CrossGptOwn\% of its own, and \CrossGptReference\% of human-assigned codes.
 Its differences were \CrossGptGapOther{} points (\CrossGptGapOtherLo{} to \CrossGptGapOtherHi) and \CrossGptGapOwn{} points (\CrossGptGapOwnLo{} to \CrossGptGapOwnHi) (Table~\ref{tab:crossed}).
+Both judges rejected inserted errors more often than natural errors, whether the natural errors were the other generator's or their own, and gpt-oss rejected a larger share of every kind of code than Gemma~3 did.
 
 Ten new sets of inserted errors gave inserted-error rejection rates of \SeedsMinInserted\% to \SeedsMaxInserted\% (mean \SeedsMeanInserted\%) and differences from natural errors of \SeedsMinGap{} to \SeedsMaxGap{} points (mean \SeedsMeanGap; Table~\ref{tab:seeds}).
 The \HOneGap{} points of the main analysis fall within this range, near its low end.
@@ -158,6 +159,7 @@ The class rates were stable as well: on average the verifier rejected \SeedsMean
 With corrected rules and instructions, on the same code lists without the \CorrDroppedN{} inserted codes for personal history or past procedures, the rule-based verifier rejected \CorrRulesFixedPlanted\% of inserted errors and \CorrRulesFixedNatural\% of natural errors, a difference of \CorrRulesFixedGap{} points (95\% CI \CorrRulesFixedGapLo{} to \CorrRulesFixedGapHi).
 With the original rules on these lists the difference was \CorrRulesGap{} points (\CorrRulesGapLo{} to \CorrRulesGapHi).
 The language-model verifier's difference was \CorrLlmFixedGap{} points (\CorrLlmFixedGapLo{} to \CorrLlmFixedGapHi) with the corrected instructions and \CorrLlmGap{} points (\CorrLlmGapLo{} to \CorrLlmGapHi) with the original ones (Table~\ref{tab:corrected}).
+The corrections left both differences much as they were, and each corrected verifier rejected slightly fewer correct codes: \CorrRulesFalseReject\% became \CorrRulesFixedFalseReject\% for the rules and \CorrLlmFalseReject\% became \CorrLlmFixedFalseReject\% for the language model.
 
 \begin{table}[ht]
 \centering
