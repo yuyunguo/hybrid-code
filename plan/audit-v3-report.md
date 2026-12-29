@@ -161,3 +161,5 @@ Reviewer: a general subagent with no prior involvement, instructed to write the 
 | 7 | PLM-ICD result buried | Author's emphasis decision |
 | 8 | Ethics: coders' data access; file transfer and deletion; IRB determination | Author; compliance |
 | 9 | Repository public; independent review of AI-written code; pinned model digests | Author |
+
+**Author decision, 2026-12-28 night:** the two coders are credentialed as the author is (PhysioNet credentialing and the MIMIC-III data use agreement). The ethics statement now says so; the data-access S1 is closed. One small statement remains open there: whether the coders deleted the records file after the review.

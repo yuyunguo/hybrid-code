@@ -49,7 +49,7 @@ Checked against the same items. Table and section numbers refer to `manuscript_v
 | Item | Where | Reported |
 |---|---|---|
 | 1.4 Known predictors and confounders | Methods, Review (passages from a keyword search that shares vocabulary with the verifier; coders blind to source and verdicts); Limitations, first | Yes |
-| 1.10 Ethics | Methods, Ethical Considerations | Yes; **open**: the coders' MIMIC-III data-access agreement (`\pending{}`) |
+| 1.10 Ethics | Methods, Ethical Considerations | Yes; coders credentialed as the author was (confirmed 2026-12-28); file deletion after review still `\pending{}` |
 | 2.3 Bias from data collection | Limitations, first (labels are disagreements; what a differing code counts as decides the result: 7.3% vs 36.6% acceptable); Table 6 | Yes |
 | 2.6 Known quality issues | Results, Review (3 of 7 human-assigned codes judged correct; 10 of 10 marked spans shown); Limitations, first | Yes |
 | 2.7 Sample size | Methods, Review (60 codes; why the planned 340 became 60; why the tests were dropped) | Yes |
