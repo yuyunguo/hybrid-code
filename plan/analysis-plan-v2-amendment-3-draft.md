@@ -25,3 +25,7 @@ The conclusion of amendments 1 and 2 stands whatever the third coder answers. Th
 ## Limits known in advance
 
 The third coder sees only disputed codes and so may guess that they were disputed. Seven human-assigned codes cannot check any coder's accuracy. One more coder does not make a reference standard.
+
+## Who and how (added 2026-12-29, while looking for a third coder)
+
+The third coder is a certified inpatient coder who is already a credentialed PhysioNet user and has signed the MIMIC-III data use agreement, works without compensation, and deletes the records file after the review. The coder is told only that 13 codes are to be judged, not that the first two coders disagreed on them. The invitation and the author's checklist are in `plan/third-coder-invitation.md`.

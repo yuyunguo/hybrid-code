@@ -76,10 +76,12 @@ def record_numbers(chart_ids: Iterable[str]) -> dict[str, str]:
     return {chart_id: f"R{i:02d}" for i, chart_id in enumerate(dict.fromkeys(chart_ids), start=1)}
 
 
-def _write_guide(sheet: Worksheet) -> None:
+def _write_guide(sheet: Worksheet, codes: int = 60) -> None:
+    """Write the instructions; `codes` is the number the reviewer will judge."""
     sheet.column_dimensions["A"].width = 110
     sheet.sheet_view.showGridLines = False
     for i, (kind, text) in enumerate(GUIDE, start=1):
+        text = text.replace("60 ICD-10-CM", f"{codes} ICD-10-CM")
         cell = sheet.cell(i, 1, text)
         cell.font = Font(name=FONT, size=15 if kind == "title" else 11, bold=kind != "text")
         cell.alignment = Alignment(wrap_text=True, vertical="center")

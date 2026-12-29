@@ -27,6 +27,8 @@ def test_third_coder_workbook_shows_only_disputed_codes_in_the_original_numberin
                     for c in row if c.value)
     assert not any(word in text for word in ("natural", "planted", "secretmodel", "900017"))
     assert "Instructions" in book.sheetnames
+    guide = " ".join(str(c.value) for row in book["Instructions"].iter_rows() for c in row if c.value)
+    assert "9 ICD-10-CM" in guide and "60 ICD-10-CM" not in guide
     assert {str(v.sqref) for v in sheet.data_validations.dataValidation} >= {
         f"E{FIRST_ROW}:E{FIRST_ROW + 8}", f"G{FIRST_ROW}:G{FIRST_ROW + 8}"}
 

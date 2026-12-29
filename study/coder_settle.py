@@ -138,7 +138,7 @@ def write_third(
     records = record_numbers(d.chart_id for d in draws)
     book = openpyxl.Workbook()
     book.active.title = "Instructions"
-    _write_guide(book["Instructions"])
+    _write_guide(book["Instructions"], len(chosen))
     sheet = book.create_sheet("Review")
     last = FIRST_ROW + len(chosen) - 1
     sheet["A1"] = "Should this code be reported for this admission?"
