@@ -2,16 +2,17 @@
 import argparse
 import json
 import logging
+from typing import Any
 from dataclasses import asdict
 from pathlib import Path
 from typing import Mapping, Sequence
 
 from study.coder_review import (
-    CODERS, FOUR, RULES, TWO, Judgment, agreement, combined, cross_table, disputes, natural_shares,
-    read_csv_answers, resolve_three, save_first, settled, settled_counts,
+    CODERS, FOUR, RULES, TWO, Judgment, agreement, combined, cross_table, disputes,
+    natural_shares, read_csv_answers, resolve_three, save_first, settled, settled_counts,
 )
 from study.coder_settle import (
-    read_settlement, read_third, titles_from_workbook, write_settlement, write_third,
+    read_settlement, titles_from_workbook, write_settlement, write_third,
 )
 from study.config import StudyConfig
 from study.confirm_run import (
@@ -148,20 +149,37 @@ def third() -> None:
 
 
 def three() -> None:
-    """Compute the descriptive analyses with a third coder settling the disputes (amendment 3)."""
+    """Compute the analyses with a third coder settling the disputes (amendment 3 and its note).
+
+    The third coder judged all 60 codes. Two of three decide every code; the third coder's
+    answers on codes the first two agreed on are reported as agreement only.
+    """
     require_plan_2()
     draws = codes_for("independent")
     judgments = _judgments(draws)
-    chosen = disputes(judgments, draws)
-    final = resolve_three(judgments, read_third(REVIEW / "third_coder_codes.xlsx", draws, chosen))
-    shares = natural_shares(saved_codes(), draws, final, CONFIG.n_boot, CONFIG.seed)
+    third = read_csv_answers(REVIEW / "third_coder.csv", draws)
+    final = resolve_three(judgments, third)
+    codes, patients = saved_codes(), chart_patients(draws)
+
+    def shares(answers: Judgment) -> dict[str, dict[str, float]]:
+        return {k: asdict(v) for k, v in natural_shares(
+            codes, draws, answers, CONFIG.n_boot, CONFIG.seed).items()}
+
+    def against(coder: str) -> dict[str, Any]:
+        pair = {CODERS[0]: judgments[coder], CODERS[1]: third}
+        found = agreement(pair, draws, patients, CONFIG.n_boot, CONFIG.seed)
+        return {name: asdict(found[name]) for name in ("four", "error")} | {
+            "table": cross_table(pair, draws, FOUR)}
+
+    disputed = disputes(judgments, draws)
+    still = sum(final[(d.chart_id, d.code)][0] == "unclear" for d in disputed)
     _save("three.json", {
-        "disputed": len(chosen),
-        "still_unclear": sum(answer == "unclear" for answer, _ in final.values()),
-        "counts": settled_counts(final, draws),
-        "natural_shares": {k: asdict(v) for k, v in shares.items()}})
-    logger.info("Three coders: %d of %d disputes remain unclear", sum(
-        answer == "unclear" for answer, _ in final.values()), len(chosen))
+        "disputed": len(disputed), "three_way": still,
+        "unclear_total": sum(answer == "unclear" for answer, _ in final.values()),
+        "third": {"counts": settled_counts(third, draws), "natural_shares": shares(third)},
+        "three": {"counts": settled_counts(final, draws), "natural_shares": shares(final)},
+        "agreement": {"one": against(CODERS[0]), "two": against(CODERS[1])}})
+    logger.info("Three coders: %d of %d disputes remain unclear (three-way splits)", still, len(disputed))
 
 
 def _judgments(draws: Sequence[Draw]) -> dict[str, Judgment]:

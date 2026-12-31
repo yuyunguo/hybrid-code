@@ -226,10 +226,12 @@ def gap_at_review(h1: Mapping[str, Any], judged: Mapping[str, float]) -> dict[st
 
 RULE_WORDS = {"unclear": "Unclear", "error": "Error", "correct": "Correct"}
 RULE_LABELS = {"unclear": "Unclear (the rule used)", "error": "Not documented",
-               "correct": "Correct"}
+               "correct": "Correct", "three": "Settled by a third coder: two of three decide"}
 
 
-def rule_parts(review: Mapping[str, Any], h1: Mapping[str, Any]) -> tuple[dict[str, str], str]:
+def rule_parts(
+    review: Mapping[str, Any], h1: Mapping[str, Any], settled: Optional[Mapping[str, Any]] = None
+) -> tuple[dict[str, str], str]:
     """Return how the review's estimates depend on what a code the coders answered differently counts as."""
     shares = {"unclear": review["views"]["combined"]["natural_shares"], **review["rules"]}
     values: dict[str, str] = {}
@@ -245,6 +247,13 @@ def rule_parts(review: Mapping[str, Any], h1: Mapping[str, Any]) -> tuple[dict[s
                      percent(correct["est"], correct["lo"], correct["hi"]).replace("--", " to "),
                      f"{values[f'CoderRule{word}Gap']} ({values[f'CoderRule{word}GapLo']} to "
                      f"{values[f'CoderRule{word}GapHi']})"])
+    if settled is not None:
+        correct = settled["three"]["natural_shares"]["correct"]
+        values.update(interval("CoderRuleThreeGap", gap_at_review(h1, correct)))
+        rows.append([RULE_LABELS["three"],
+                     percent(correct["est"], correct["lo"], correct["hi"]).replace("--", " to "),
+                     f"{values['CoderRuleThreeGap']} ({values['CoderRuleThreeGapLo']} to "
+                     f"{values['CoderRuleThreeGapHi']})"])
     return values, latex_table(
         ["A differing code counts as", "Natural errors judged acceptable, \\% (95\\% CI)",
          "H1 difference at that share, points"], rows, 1)
@@ -286,6 +295,69 @@ def draw_labels_chart(h1: Mapping[str, Any], fragile: float, coders: Mapping[str
     plt.close(fig)
 
 
+def _three_parts(found: Mapping[str, Any], h1: Mapping[str, Any],
+                 review: Mapping[str, Any]) -> tuple[dict[str, str], str]:
+    """Return the numbers and the table of the review with a third coder (amendment 3 and its note)."""
+    values: dict[str, str] = {
+        "CoderThreeDisputed": str(found["disputed"]), "CoderThreeThreeWay": str(found["three_way"]),
+        "CoderThreeSettled": str(found["disputed"] - found["three_way"]),
+        "CoderThreeUnclearTotal": str(found["unclear_total"])}
+    views = {"third": found["third"], "three": found["three"]}
+    for name, word in (("third", "Third"), ("three", "Three")):
+        view = views[name]
+        natural, shares = view["counts"]["natural"]["total"], view["natural_shares"]
+        values.update({f"Coder{word}Nat{label}": str(natural[key]) for key, label in (
+            ("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear"))})
+        for key, label in (("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear")):
+            values.update({f"Coder{word}Nat{label}Share": percent(shares[key]["est"]),
+                           f"Coder{word}Nat{label}ShareLo": percent(shares[key]["lo"]),
+                           f"Coder{word}Nat{label}ShareHi": percent(shares[key]["hi"])})
+        inserted = view["counts"]["inserted"]["total"]
+        values.update({f"Coder{word}InsError": str(inserted["error"]),
+                       f"Coder{word}InsCorrect": str(inserted["correct"]),
+                       f"Coder{word}InsUnclear": str(inserted["unclear"]),
+                       **{f"Coder{word}Human{label}": str(view["counts"]["human"][key]) for key, label in (
+                           ("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear"))},
+                       **interval(f"Coder{word}Gap", gap_at_review(h1, shares["correct"]))})
+    for name, word in (("one", "One"), ("two", "Two")):
+        for kind, label in (("four", "Four"), ("error", "Error")):
+            got = found["agreement"][name][kind]
+            values.update({f"Coder{word}Three{label}Agree": percent(got["percent"]),
+                           f"Coder{word}Three{label}AgreeLo": percent(got["percent_lo"]),
+                           f"Coder{word}Three{label}AgreeHi": percent(got["percent_hi"]),
+                           f"Coder{word}Three{label}Kappa": f"{got['kappa']:.2f}",
+                           f"Coder{word}Three{label}KappaLo": f"{got['kappa_lo']:.2f}",
+                           f"Coder{word}Three{label}KappaHi": f"{got['kappa_hi']:.2f}"})
+    both, third, three = review["views"]["combined"], views["third"], views["three"]
+    columns = (both, third, three)
+
+    def cells(pick: Any) -> list[str]:
+        return [pick(view) for view in columns]
+
+    def share(key: str) -> Any:
+        return lambda view: percent(view["natural_shares"][key]["est"], view["natural_shares"][key]["lo"],
+                                    view["natural_shares"][key]["hi"]).replace("--", " to ")
+
+    rows: list[list[str]] = [["\\emph{Natural errors (n=" + str(both["counts"]["natural"]["total"]["total"]) + ")}", "", "", ""]]
+    for key, label in (("error", "Confirmed as errors"), ("correct", "Judged correct"),
+                       ("unclear", "Unclear")):
+        rows.append([f"{label}, n", *cells(lambda view, key=key: str(view["counts"]["natural"]["total"][key]))])
+        rows.append([f"{label}, \\% (95\\% CI)", *cells(share(key))])
+    rows.append(["\\emph{Inserted errors confirmed as errors, n}", *cells(
+        lambda view: str(view["counts"]["inserted"]["total"]["error"]))])
+    rows.append(["\\emph{Human-assigned codes judged correct, n}", *cells(
+        lambda view: str(view["counts"]["human"]["correct"]))])
+    for name, label in (("one", "Coder 1"), ("two", "Coder 2")):
+        got = found["agreement"][name]
+        for kind, what in (("four", "four answers"), ("error", "error or not")):
+            rows.append([f"Agreement between {label} and Coder~3, {what}", "---", percent(
+                got[kind]["percent"], got[kind]["percent_lo"], got[kind]["percent_hi"]).replace("--", " to ")
+                + f"; $\\kappa$={got[kind]['kappa']:.2f} ({got[kind]['kappa_lo']:.2f} to "
+                f"{got[kind]['kappa_hi']:.2f})", "---"])
+    return values, latex_table(["", "Two coders, combined", "Coder 3 alone", "Three coders, two of three"],
+                               rows)
+
+
 def _pending(names: Sequence[str], note: str) -> dict[str, str]:
     return {name: f"\\pending{{{note}}}" for name in names}
 
@@ -311,17 +383,7 @@ def plan2_parts(
         values.update({"CoderRecallCodes": str(found["codes"]), "CoderRecallFound": str(found["found"]),
                        "CoderRecallMarked": str(found["marked"])})
     three = plan2 / "three.json"
-    if three.exists():
-        found = json.loads(three.read_text())
-        correct = found["natural_shares"]["correct"]
-        values.update({"CoderThreeStillUnclear": str(found["still_unclear"]),
-                       "CoderThreeDisputed": str(found["disputed"]),
-                       **{f"CoderThreeNat{label}": str(found["counts"]["natural"]["total"][key])
-                          for key, label in (("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear"))},
-                       "CoderThreeNatCorrectShare": percent(correct["est"]),
-                       "CoderThreeNatCorrectShareLo": percent(correct["lo"]),
-                       "CoderThreeNatCorrectShareHi": percent(correct["hi"]),
-                       **interval("CoderThreeGap", gap_at_review(h1, correct))})
+    settled = json.loads(three.read_text()) if three.exists() else None
     if agreement.exists() and coders.exists():
         review = json.loads(coders.read_text())
         numbers, texts["coders"] = coder_parts(json.loads(agreement.read_text()), review)
@@ -329,7 +391,10 @@ def plan2_parts(
         numbers.update(interval("CoderGapAtReview", gap_at_review(h1, judged)))
         values.update(numbers)
         if "rules" in review:
-            numbers, texts["rules"] = rule_parts(review, h1)
+            numbers, texts["rules"] = rule_parts(review, h1, settled)
+            values.update(numbers)
+        if settled is not None:
+            numbers, texts["three"] = _three_parts(settled, h1, review)
             values.update(numbers)
         if out is not None:
             draw_labels_chart(h1, fragile, review, out / "figure2")

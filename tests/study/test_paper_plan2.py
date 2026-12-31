@@ -252,3 +252,24 @@ def test_finished_runs_give_numbers(tmp_path: Path) -> None:
     assert values["CorrRulesFixedGap"] == values["CorrRulesGap"]
     assert values["CorrLlmFixedGap"] == values["CorrLlmGap"]
     assert "corrected" in texts
+
+
+def test_a_third_coder_fills_the_three_coder_numbers_and_table(tmp_path: Path) -> None:
+    data = data_folder(tmp_path)
+    _, coders = review()
+    counts = coders["views"]["combined"]["counts"]
+    four = {"percent": 0.8, "percent_lo": 0.7, "percent_hi": 0.9, "kappa": 0.68, "kappa_lo": 0.5,
+            "kappa_hi": 0.8, "dropped": 0, "n": 60}
+    three = {
+        "disputed": 13, "three_way": 4, "unclear_total": 5,
+        "third": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"]},
+        "three": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"]},
+        "agreement": {"one": {"four": four, "error": four}, "two": {"four": four, "error": four}}}
+    (data / "results" / "plan2" / "three.json").write_text(json.dumps(three))
+    values, texts = plan2_parts(data, 100, 42)
+    assert (values["CoderThreeSettled"], values["CoderThreeThreeWay"], values["CoderThreeUnclearTotal"]) == (
+        "9", "4", "5")
+    assert values["CoderThreeNatCorrectShare"] == "10.0" and values["CoderThreeGap"] == "11.5"
+    assert values["CoderTwoThreeFourKappa"] == "0.68" and values["CoderOneThreeErrorAgree"] == "80.0"
+    assert "Settled by a third coder: two of three decide" in texts["rules"]
+    assert "Three coders, two of three" in texts["three"] and "Agreement between Coder 1 and Coder~3" in texts["three"]

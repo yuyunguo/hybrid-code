@@ -1,7 +1,7 @@
 # Mechanical audit report (RIGOR-9)
 
 Files: supp.txt  
-Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 13918
+Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 14321
 
 ## L3.1 Unmatched decimal numbers (6)
 
@@ -17,7 +17,7 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 ## L5.1 Synonym groups (canonical term first)
 
 - **record**: record 24, chart 0, note 2
-- **natural error**: natural error 18, real error 0, genuine error 0
+- **natural error**: natural error 19, real error 0, genuine error 0
 - **planted error**: planted error 0, injected error 0, synthetic error 0
 - **reject**: reject 2, flag 0
 - **verifier**: verifier 13, auditor 0, checker 0

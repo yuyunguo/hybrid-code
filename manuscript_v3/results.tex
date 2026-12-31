@@ -108,6 +108,13 @@ What a differing code counts as decides this (Table~\ref{tab:rules}).
 If every natural error the coders answered differently was in fact acceptable, \CoderRuleCorrectCorrectShare\% would be acceptable (\CoderRuleCorrectCorrectShareLo\% to \CoderRuleCorrectCorrectShareHi\%) and the difference at that share would be \CoderRuleCorrectGap{} points (\CoderRuleCorrectGapLo{} to \CoderRuleCorrectGapHi), that is, gone.
 If those codes were errors, the shares would be those of the rule used.
 
+A third certified inpatient coder then judged all \CoderN{} codes, blind to the first two answers (Table~\ref{tab:three}).
+The third coder agreed with Coder~1 on \CoderOneThreeFourAgree\% of the codes over the four answers ($\kappa$=\CoderOneThreeFourKappa, 95\% CI \CoderOneThreeFourKappaLo\ to \CoderOneThreeFourKappaHi) and with Coder~2 on \CoderTwoThreeFourAgree\% ($\kappa$=\CoderTwoThreeFourKappa, \CoderTwoThreeFourKappaLo\ to \CoderTwoThreeFourKappaHi); on whether a code was an error, agreement was \CoderOneThreeErrorAgree\% ($\kappa$=\CoderOneThreeErrorKappa) and \CoderTwoThreeErrorAgree\% ($\kappa$=\CoderTwoThreeErrorKappa).
+Under the two-of-three rule, the third coder's answer settled \CoderThreeSettled{} of the \CoderThreeDisputed{} disputes; \CoderThreeThreeWay{} were three-way splits.
+Of the \CoderNaturalN{} natural errors, \CoderThreeNatError{} were then confirmed as errors, \CoderThreeNatCorrect{} judged correct, and \CoderThreeNatUnclear{} left unclear; weighted, \CoderThreeNatCorrectShare\% were judged correct (95\% CI \CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), \CoderThreeNatErrorShare\% confirmed as errors (\CoderThreeNatErrorShareLo\% to \CoderThreeNatErrorShareHi\%), and \CoderThreeNatUnclearShare\% unclear (\CoderThreeNatUnclearShareLo\% to \CoderThreeNatUnclearShareHi\%).
+Alone, the third coder judged \CoderThirdNatCorrect{} natural errors correct (\CoderThirdNatCorrectShare\%, \CoderThirdNatCorrectShareLo\% to \CoderThirdNatCorrectShareHi\%), confirmed \CoderThirdInsError{} of the \CoderInsertedN{} inserted errors as errors, and called \CoderThirdHumanCorrect{} of the \CoderHumanN{} human-assigned codes correct.
+At the three-coder share, the difference would be \CoderThreeGap{} points (\CoderThreeGapLo{} to \CoderThreeGapHi) if acceptable codes are rejected as often as correct codes (Table~\ref{tab:rules}).
+
 Of the \CoderInsertedN{} inserted errors, the combined answers confirmed \CoderBothInsError{} as errors, judged \CoderBothInsCorrect{} correct, and left \CoderBothInsUnclear{} unclear; alone, the coders confirmed \CoderOneInsError{} and \CoderTwoInsError{}.
 All \CoderBothInsUnsupportedN{} unsupported and all \CoderBothInsNegatedN{} negated codes were confirmed as errors, as were \CoderBothInsHistoricalError{} of \CoderBothInsHistoricalN{} historical codes and \CoderBothInsSpecificityError{} of \CoderBothInsSpecificityN{} codes with the wrong specificity.
 
@@ -140,6 +147,14 @@ Of the codes both called wrong, \CoderBothReasonDiffer{} carried different reaso
 \label{tab:rules}
 \small
 \input{table_rules}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{The review with a third coder. ``Three coders, two of three'' gives each code the answer that two of the three coders gave; a three-way split is unclear. The third coder judged all \CoderN{} codes blind to the first two answers. Shares are weighted to all valid natural errors of both generators, with 95\% CIs from 10,000 bootstrap samples of patients.}
+\label{tab:three}
+\small
+\input{table_three}
 \end{table}
 
 \subsection{Supporting Experiments}
