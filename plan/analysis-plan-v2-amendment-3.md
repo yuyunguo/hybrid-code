@@ -1,10 +1,10 @@
-# Amendment 3 to analysis plan 2 (DRAFT, not locked)
+# Amendment 3 to analysis plan 2
 
-**Status: draft written on 2026-12-28. No third coder has judged any code. This file becomes an amendment only when the author approves it and its hash is saved before the first third answer is seen. Until then, the paper reports amendment 2 only.**
+**Status: approved by the author and locked on 2026-12-31, before any third answer was seen.** Plan 2 and amendments 1 and 2 stay unchanged; this file replaces only the parts named here. The third coder's file arrived on 2026-12-31 and was not opened until this file was sealed.
 
 ## Why
 
-Under amendment 2, every code the two coders answered differently counts as "unclear". That rule leaves \CoderBothNatUnclearShare\% of the natural errors unclear, and Table 6 of the manuscript shows that the H1 difference depends on how these codes are read: it remains if they were errors and disappears if they were acceptable codes. A third coder can settle some of them.
+Under amendment 2, every code the two coders answered differently counts as "unclear". That rule leaves 34.2% of the natural errors unclear, and Table 6 of the manuscript shows that the H1 difference depends on how these codes are read: it remains if they were errors and disappears if they were acceptable codes. A third coder can settle some of them.
 
 ## What would change
 
