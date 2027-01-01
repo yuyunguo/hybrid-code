@@ -82,7 +82,7 @@ The mention labeler also counted ``ruled out'' as denied, although the inpatient
 Third, the result depends on which errors are inserted.
 The unsupported class contributed most, and it is easy for this verifier almost by design, because both the insertion method and the verifier look for wording in the record.
 Equal weighting of the four classes is also a choice, and a test made only of wrong-specificity codes would not have shown an advantage for inserted errors.
-Ten new random sets gave differences of the same size, but they varied only which codes and mentions were chosen, not how the errors were made.
+Ten new random draws gave differences of the same size, but they varied only which codes and mentions were chosen, not how the errors were made.
 
 Fourth, the reference codes are not always right.
 The MDACE reference codes include codes mapped from ICD-9 with the General Equivalence Mappings, and all but three charts were coded by one coder.
@@ -104,6 +104,6 @@ Finally, the analysis plan was fixed before the test but was not publicly regist
 
 \subsection{Conclusions}
 Among valid codes, this rule-based verifier caught inserted ICD-10-CM coding errors more often than codes on which language models disagreed with human coders.
-In post hoc analyses, the advantage came mainly from unsupported and negated codes, and ten new sets of inserted errors gave differences of \SeedsMinGap{} to \SeedsMaxGap{} points.
+In post hoc analyses, the advantage came mainly from unsupported and negated codes, and ten new random draws of inserted errors gave differences of \SeedsMinGap{} to \SeedsMaxGap{} points.
 A review by three certified inpatient coders judged \CoderThreeNatCorrectShare\% of the sampled natural errors acceptable codes, with an interval that reaches the shares at which the difference would disappear or would no longer be statistically clear; it covered only \CoderN{} codes.
 Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.
