@@ -91,42 +91,13 @@ The basic rules showed the same pattern as the rule-based verifier (\PostBasic{}
 The language-model and combined verifiers also rejected inserted errors more often than natural errors, but the model that judged the codes differed between the two groups.
 Section~\ref{sec:supportingresults} repeats this comparison with each model judging every code list.
 
-\subsection{Review of a Sample of Codes by Two Outside Coders}
-This review estimated how many natural errors were acceptable codes.
-The coders agreed on \CoderFourAgree\% of the \CoderN{} codes over the four answers (95\% CI \CoderFourAgreeLo\% to \CoderFourAgreeHi\%; $\kappa$=\CoderFourKappa, 95\% CI \CoderFourKappaLo\ to \CoderFourKappaHi).
-On whether a code was an error, they agreed on \CoderErrorAgree\% (95\% CI \CoderErrorAgreeLo\% to \CoderErrorAgreeHi\%; $\kappa$=\CoderErrorKappa, \CoderErrorKappaLo\ to \CoderErrorKappaHi); $\kappa$ is lower here because most codes were errors, which makes agreement by chance more likely.
-Of the \CoderDisputes{} disagreements, \CoderDiffWrongUnclear{} set wrong against unclear, \CoderDiffWrongNotDocumented{} wrong against not documented, and \CoderDiffWithCorrect{} involved the answer correct.
-Every code Coder~1 called not documented (\CoderOneNotDocumented{}) was also called not documented by Coder~2, who called \CoderTwoNotDocumented{} codes not documented in all.
-
-Of the \CoderNaturalN{} natural errors, the combined answers confirmed \CoderBothNatError{} as errors, judged \CoderBothNatCorrect{} correct, and left \CoderBothNatUnclear{} unclear (Table~\ref{tab:coders}).
-Weighted to all valid natural errors of both generators, \CoderBothNatErrorShare\% were confirmed as errors (95\% CI \CoderBothNatErrorShareLo\% to \CoderBothNatErrorShareHi\%), \CoderBothNatCorrectShare\% were judged correct (\CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), and \CoderBothNatUnclearShare\% were unclear (\CoderBothNatUnclearShareLo\% to \CoderBothNatUnclearShareHi\%).
-All but one of the unclear natural errors are codes the coders disagreed on; one was called unclear by both.
-Alone, Coder~1 judged \CoderOneNatCorrect{} natural errors correct and Coder~2 \CoderTwoNatCorrect{}; weighted, these shares were \CoderOneNatCorrectShare\% (95\% CI \CoderOneNatCorrectShareLo\% to \CoderOneNatCorrectShareHi\%) and \CoderTwoNatCorrectShare\% (\CoderTwoNatCorrectShareLo\% to \CoderTwoNatCorrectShareHi\%).
-The combined share judged correct lies below the \PostFragile\% at which the 95\% CI of the H1 difference would first include 0 and the \HOneTip\% at which the difference would disappear.
-For the coders alone, the upper limits of their CIs for the share judged correct (\CoderOneNatCorrectShareHi\% and \CoderTwoNatCorrectShareHi\%) lay above the \PostFragile\% share, so the review cannot rule out a share large enough to make the H1 interval include 0.
-If acceptable codes are rejected as often as correct codes, the difference at the combined share would be \CoderGapAtReview{} points (95\% CI \CoderGapAtReviewLo{} to \CoderGapAtReviewHi), instead of \HOneGap{} (Figure~\ref{fig:labels}); the interval resamples the patients for the rates and for the share together.
-What a differing code counts as decides this (Table~\ref{tab:rules}).
-If every natural error the coders answered differently was in fact acceptable, \CoderRuleCorrectCorrectShare\% would be acceptable (\CoderRuleCorrectCorrectShareLo\% to \CoderRuleCorrectCorrectShareHi\%) and the difference at that share would be \CoderRuleCorrectGap{} points (95\% CI \CoderRuleCorrectGapLo{} to \CoderRuleCorrectGapHi), that is, gone.
-If those codes were errors, the shares would be those of the rule used.
-
-A third certified inpatient coder then judged all \CoderN{} codes, blind to the first two answers (Table~\ref{tab:three}).
-The third coder agreed with Coder~1 on \CoderOneThreeFourAgree\% of the codes over the four answers ($\kappa$=\CoderOneThreeFourKappa, 95\% CI \CoderOneThreeFourKappaLo\ to \CoderOneThreeFourKappaHi) and with Coder~2 on \CoderTwoThreeFourAgree\% ($\kappa$=\CoderTwoThreeFourKappa, \CoderTwoThreeFourKappaLo\ to \CoderTwoThreeFourKappaHi); on whether a code was an error, agreement was \CoderOneThreeErrorAgree\% ($\kappa$=\CoderOneThreeErrorKappa) and \CoderTwoThreeErrorAgree\% ($\kappa$=\CoderTwoThreeErrorKappa).
-Under the two-of-three rule, the third coder's answer settled \CoderThreeSettled{} of the \CoderThreeDisputed{} disputes; \CoderThreeThreeWay{} were three-way splits.
-Of the \CoderNaturalN{} natural errors, \CoderThreeNatError{} were then confirmed as errors, \CoderThreeNatCorrect{} judged correct, and \CoderThreeNatUnclear{} left unclear; weighted, \CoderThreeNatCorrectShare\% were judged correct (95\% CI \CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), \CoderThreeNatErrorShare\% confirmed as errors (\CoderThreeNatErrorShareLo\% to \CoderThreeNatErrorShareHi\%), and \CoderThreeNatUnclearShare\% unclear (\CoderThreeNatUnclearShareLo\% to \CoderThreeNatUnclearShareHi\%).
-Alone, the third coder judged \CoderThirdNatCorrect{} natural errors correct (\CoderThirdNatCorrectShare\%, \CoderThirdNatCorrectShareLo\% to \CoderThirdNatCorrectShareHi\%), confirmed \CoderThirdInsError{} of the \CoderInsertedN{} inserted errors as errors, and called \CoderThirdHumanCorrect{} of the \CoderHumanN{} human-assigned codes correct.
-The reasons given for wrong natural errors did not mirror the inserted classes (Table~\ref{tab:three}): among the \CoderThreeNatError{} natural errors confirmed as errors, \CoderThreeNatReasonWrongDetail{} carried wrong detail within the right condition, \CoderThreeNatReasonPast{} only in the past, \CoderThreeNatReasonOtherCondition{} a different condition, \CoderThreeNatReasonOtherRule{} another coding rule, and \CoderThreeNatReasonDenied{} denied or ruled out; for \CoderThreeNatReasonDiffer{} the first two coders gave different reasons.
-At the three-coder share, the difference would be \CoderThreeGap{} points (95\% CI \CoderThreeGapLo{} to \CoderThreeGapHi) if acceptable codes are rejected as often as correct codes (Table~\ref{tab:rules}).
-
-Of the \CoderInsertedN{} inserted errors, the combined answers confirmed \CoderBothInsError{} as errors, judged \CoderBothInsCorrect{} correct, and left \CoderBothInsUnclear{} unclear; alone, the coders confirmed \CoderOneInsError{} and \CoderTwoInsError{}.
-All \CoderBothInsUnsupportedN{} unsupported and all \CoderBothInsNegatedN{} negated codes were confirmed as errors, as were \CoderBothInsHistoricalError{} of \CoderBothInsHistoricalN{} historical codes and \CoderBothInsSpecificityError{} of \CoderBothInsSpecificityN{} codes with the wrong specificity.
-
-Of the \CoderHumanN{} human-assigned codes, the combined answers called \CoderBothHumanCorrect{} correct, Coder~1 \CoderOneHumanCorrect{}, and Coder~2 \CoderTwoHumanCorrect{}.
-For these codes, the passages shown to the coders included \CoderRecallFound{} of the \CoderRecallMarked{} text spans that the MDACE annotators had marked.
-That check of the plan was dropped when the sample fell to \CoderHumanN{} codes; had it applied, it would have failed, but with 7 codes these counts are too few to test the coders' accuracy either way.
-
-Coder~1 gave the answer wrong to \CoderOneWrongN{} codes and Coder~2 to \CoderTwoWrongN{}.
-Coder~1 most often chose the reasons a different condition (\CoderOneReasonOtherCondition{}) and another coding rule (\CoderOneReasonOtherRule{}), and Coder~2 the reason wrong detail within the right condition (\CoderTwoReasonWrongDetail{}).
-Of the codes both called wrong, \CoderBothReasonDiffer{} carried different reasons.
+\subsection{Review of a Sample of Codes by Three Outside Coders}
+This small, exploratory review estimated how many natural errors were acceptable codes; the details are in Section~\ref{sec:reviewdetails} and Tables~\ref{tab:coders}, \ref{tab:rules}, \ref{tab:three}, and~\ref{tab:strata}.
+The first two coders agreed on \CoderFourAgree\% of the \CoderN{} codes over the four answers ($\kappa$=\CoderFourKappa, 95\% CI \CoderFourKappaLo\ to \CoderFourKappaHi); the third agreed with each of them on \CoderOneThreeFourAgree\% ($\kappa$=\CoderOneThreeFourKappa) and \CoderTwoThreeFourAgree\% ($\kappa$=\CoderTwoThreeFourKappa) of the codes and settled \CoderThreeSettled{} of their \CoderThreeDisputed{} disputes.
+By two of three, \CoderThreeNatErrorShare\% of the \CoderNaturalN{} natural errors were confirmed as errors (95\% CI \CoderThreeNatErrorShareLo\% to \CoderThreeNatErrorShareHi\%), \CoderThreeNatCorrectShare\% were judged acceptable codes (\CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), and \CoderThreeNatUnclearShare\% were unclear (\CoderThreeNatUnclearShareLo\% to \CoderThreeNatUnclearShareHi\%); the first two coders combined judged \CoderBothNatCorrectShare\% acceptable (\CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%).
+If acceptable codes are rejected as often as correct codes, the difference in H1 at the three-coder share would be \CoderThreeGap{} points (95\% CI \CoderThreeGapLo{} to \CoderThreeGapHi), and it would be gone (\CoderRuleCorrectGap{} points, \CoderRuleCorrectGapLo{} to \CoderRuleCorrectGapHi) if every code the first two coders answered differently was in fact acceptable (Figure~\ref{fig:labels}; Table~\ref{tab:rules}).
+The coders confirmed \CoderThreeInsError{} of the \CoderInsertedN{} inserted errors as errors and judged \CoderThirdHumanCorrect{} of the \CoderHumanN{} human-assigned codes correct (95\% CI \CoderThreeHumanCorrectLo\% to \CoderThreeHumanCorrectHi\%).
+Among the natural errors they called wrong, wrong detail within the right condition was the most common reason (\CoderThreeNatReasonWrongDetail{} of \CoderThreeNatError{}); none was denied or ruled out.
 
 \begin{figure}[ht]
 \centering
@@ -134,22 +105,6 @@ Of the codes both called wrong, \CoderBothReasonDiffer{} carried different reaso
 \caption{The difference in H1 under assumptions about the labels. The curves are model-based differences under these assumptions, not measured sensitivities. Each curve gives the inserted-minus-natural difference if a given share of the natural errors were acceptable codes that the rule-based verifier rejected at the rate labeled on the curve. The dashed line marks the share at which the difference would disappear, and the dotted line the share at which its 95\% CI would first include 0; both rest on the assumption that acceptable codes are rejected as often as correct codes. The shaded band is the share of natural errors judged acceptable by three coders, two of three (95\% CI), with its estimate as the solid green line; the dashed green line is the estimate from two coders combined, and the marks under the axis are the shares each of the three coders judged acceptable alone; Coder 3's mark lies under the solid line.}
 \label{fig:labels}
 \end{figure}
-
-\begin{table}[ht]
-\centering
-\caption{Sensitivity of the review to what a code the coders answered differently counts as. Shares are weighted to all valid natural errors of both generators, with 95\% CIs from 10,000 bootstrap samples of patients. The difference is the H1 difference at that share if acceptable codes are rejected as often as correct codes; its 95\% CI comes from 10,000 bootstrap samples of patients that resample the rates and the share together.}
-\label{tab:rules}
-\small
-\input{table_rules}
-\end{table}
-
-\begin{table}[ht]
-\centering
-\caption{The review with a third coder. ``Three coders'' gives each code the answer that two of the three coders gave; a three-way split is unclear. The third coder judged all \CoderN{} codes blind to the first two answers. Shares are weighted to all valid natural errors of both generators (Table~\ref{tab:strata}), with 95\% CIs from 10,000 bootstrap samples of patients; the inserted errors are the \CoderInsertedN{} semantic codes, and agreement of the third coder with each of the others is given in the text.}
-\label{tab:three}
-\small
-\input{table_three}
-\end{table}
 
 \subsection{Supporting Experiments}
 \label{sec:supportingresults}

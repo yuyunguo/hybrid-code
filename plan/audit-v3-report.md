@@ -250,3 +250,7 @@ Open S1: 1 (the repository URL returns 404). Open S2: 3 needing new data or an a
 - L8.1: 0 errors, 0 undefined references, 0 overfull boxes; 30 pages.
 - L8.4: 12 of 12 prompts verbatim in the extracted PDF; 10 identifiers present.
 - Module 8.2: model names, sizes, digests, quantization context, temperature, seed, token limits, prompts, parse rates (18 unreadable of 9,212 and 18 of 10,244, verified in `results.json`), and the limits of LLM judges stated.
+
+## Round 5 (2027-01-01): review condensed, as the author decided
+
+The author chose to keep the review but report it briefly. Methods and Results now carry one paragraph each; the full former text, the two review tables, and all disclosures moved verbatim into a supplement section ("Review of the Codes: Methods and Detailed Results"); Figure 2 stays in the main text; the abstract carries one sentence with the acceptable share and its interval and calls the review small and exploratory. Nothing planned was removed (L4.1 holds; every claim of the claim map is still reported). Abstract 237 words; main text from the abstract to the end of the Conclusions 8,717 words, under the venue's 10,000-word recommendation; 0 errors, 0 overfull boxes; mechanical audit unchanged (7 and 5 unmatched decimals, all benign).
