@@ -18,7 +18,7 @@ Built by `python3 -m study.build_docx` from the LaTeX sources; rerun it after an
 
 | File | Content | JMIR item |
 |---|---|---|
-| `manuscript.docx` | Title, abstract, keywords, main text with Tables 1 to 3 and Figures 1 and 2 inline, declarations, numbered Vancouver references (23) | Manuscript file (Word, tables inline) |
+| `manuscript.docx` | Title, abstract, keywords, main text with Tables 1 to 4 and Figures 1 and 2 inline, declarations, numbered Vancouver references (23) | Manuscript file (Word, tables inline) |
 | `figure1.png`, `figure2.png` | Figures at most 1200 pixels wide | Figure uploads (type: Figure) |
 | `multimedia_appendix_1.docx` | Supplement: Tables S1 to S17, the full account of the review, model settings, all prompts | Multimedia Appendix 1 |
 | `multimedia_appendix_2.docx` | The CREMLS reporting checklist, each item located | Multimedia Appendix 2 (required since 2024-03-23) |

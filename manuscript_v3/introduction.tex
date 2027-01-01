@@ -18,6 +18,7 @@ Inserted errors are cheap, and their labels are known.
 They may not, however, resemble the errors that a model makes.
 In medical summarization, results on inserted hallucinations did not reliably predict results on natural ones~\cite{bn}.
 In reasoning tasks, models trained to correct synthetic errors did worse on the errors they made themselves~\cite{wu}.
+An inserted error can also be easy for the wrong reason: when the rule used to place it is also a rule the verifier applies, a high detection rate shows only that the verifier applies its rule.
 
 We found no study that tested this in ICD-10-CM coding.
 The question is practical.
@@ -27,5 +28,6 @@ If a verifier catches inserted errors more easily than natural ones, a test with
 We compared how often verifiers reject inserted errors and natural errors in the same hospital records.
 Our primary hypothesis was that a rule-based verifier rejects inserted semantic errors more often than the natural errors of two language models.
 We also tested whether adding a language model to the rules catches more natural errors without rejecting many more correct codes.
+After the test, we sorted the inserted classes by whether the signal that placed them is also one that the rule-based verifier's rules detect, to learn which classes test the verifier's rules and which test its judgment.
 Because natural errors are defined as disagreements with human coders, some may be acceptable codes that the coders left out.
 After the test, we therefore had three coders from outside the study review a random sample of codes, to estimate how many natural errors were acceptable.

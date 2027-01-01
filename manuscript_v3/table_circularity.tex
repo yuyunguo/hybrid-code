@@ -1,0 +1,28 @@
+\textit{Panel A: share rejected, \%}
+
+\begin{tabular}{lrrrrr}
+\hline
+Verifier & Unsupported & Negated & Historical & Wrong specificity & Natural errors \\
+\hline
+Basic rules & 51.4 & 41.4 & 29.0 & 35.9 & 28.1 \\
+Rule-based & 71.9 & 59.3 & 32.0 & 26.2 & 32.6 \\
+Rule-based, corrected & 71.9 & 59.3 & 46.4 & 26.2 & 31.5 \\
+Language model (Gemma 3) & 92.0 & 90.7 & 63.0 & 35.1 & 27.2 \\
+Language model (gpt-oss) & 94.8 & 97.5 & 80.0 & 67.7 & 58.9 \\
+Language model, corrected & 88.4 & 84.6 & 58.0 & 30.2 & 39.6 \\
+\hline
+\end{tabular}
+\textit{Panel B: differences in percentage points (95\% CI); for example, Independent $-$ natural is the independent class minus natural errors}
+
+\begin{tabular}{lrrr}
+\hline
+Verifier & Circular $-$ natural & Independent $-$ natural & Independent $-$ circular \\
+\hline
+Basic rules & 12.5 (7.9 to 17.3) & 7.8 (1.6 to 14.1) & $-$4.7 ($-$11.5 to 2.3) \\
+Rule-based & 21.7 (17.0 to 26.8) & $-$6.4 ($-$12.2 to $-$0.5) & $-$28.2 ($-$35.2 to $-$21.0) \\
+Rule-based, corrected & 27.7 (22.4 to 33.0) & $-$5.3 ($-$11.1 to 0.7) & $-$33.0 ($-$40.5 to $-$25.3) \\
+Language model (Gemma 3) & 54.7 (50.7 to 58.7) & 7.9 (1.7 to 14.2) & $-$46.8 ($-$53.9 to $-$39.5) \\
+Language model (gpt-oss) & 31.8 (28.1 to 35.7) & 8.8 (2.3 to 15.1) & $-$23.0 ($-$29.6 to $-$16.6) \\
+Language model, corrected & 37.4 (32.5 to 42.3) & $-$9.4 ($-$15.4 to $-$3.2) & $-$46.7 ($-$54.3 to $-$39.1) \\
+\hline
+\end{tabular}

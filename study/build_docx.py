@@ -135,6 +135,37 @@ def to_docx(name: str, latex: str, bibliography: bool) -> Path:
     return target
 
 
+def tidy_panels(path: Path) -> None:
+    """Put a two-panel table's caption first and drop the caption pandoc repeats.
+
+    Pandoc turns a float that holds two tabulars into [panel label, caption, table] twice.
+    The Word version should read [caption, panel label, table, panel label, table].
+    """
+    import docx
+    from docx.oxml.ns import qn
+
+    document = docx.Document(str(path))
+    body = document.element.body
+    changed = False
+    nodes = list(body.iterchildren())
+    for i in range(len(nodes) - 5):
+        label, caption, table, label2, caption2, table2 = nodes[i:i + 6]
+        if not all(node.tag == qn("w:p") for node in (label, caption, label2, caption2)):
+            continue
+        if not (table.tag == qn("w:tbl") and table2.tag == qn("w:tbl")):
+            continue
+        text = lambda node: "".join(t.text or "" for t in node.iter(qn("w:t")))  # noqa: E731
+        if not (text(label).startswith("Panel ") and text(label2).startswith("Panel ")
+                and text(caption).startswith("Table ") and text(caption) == text(caption2)):
+            continue
+        # Move the first panel label after the caption, and remove the second caption.
+        caption.addnext(label)
+        caption2.getparent().remove(caption2)
+        changed = True
+    if changed:
+        document.save(str(path))
+
+
 def small_figures(width: int = 1200) -> list[Path]:
     """Return copies of the figures in the submission folder, no wider than `width` pixels."""
     from PIL import Image
@@ -159,6 +190,7 @@ def main() -> None:
     main_numbers, supp_numbers = numbers(body), numbers(extra, appendix=True)
     # Captions are numbered while the labels are still present; the labels go last.
     main_docx = to_docx("manuscript", resolve(prefix_captions(body), supp_numbers), bibliography=True)
+    tidy_panels(main_docx)
     supplement_docx = to_docx(
         "multimedia_appendix_1", resolve(prefix_captions(extra, appendix=True), main_numbers, appendix=True),
         bibliography=False)

@@ -16,12 +16,14 @@ from matplotlib import pyplot as plt  # noqa: E402
 
 from study.analyze import _bootstrap, rate, sensitivity_difference  # noqa: E402
 from study.build_paper import interval, latex_table, percent  # noqa: E402
+from study.config import StudyConfig  # noqa: E402
 from study.paper import tex_number  # noqa: E402
 from study.crossed import PREFIX, by_judge  # noqa: E402
 from study.run import judge_for  # noqa: E402
 from study.final import by_code, h1_block, natural_errors, semantic_plants  # noqa: E402
 from study.paper_coders import CLASSES, REASONS, coder_parts  # noqa: E402
 from study.coder_review import RULES as CODER_RULES, display, label_gap  # noqa: E402
+from study.circularity import CLASSES as ALL_CLASSES  # noqa: E402
 from study.second_review import ANSWERS as ANSWER_TEXT, REASONS as REASON_TEXT  # noqa: E402
 from study.review import dotted  # noqa: E402
 from study.plant import STRUCTURAL  # noqa: E402
@@ -37,6 +39,7 @@ IDS = {"chart_id": str, "patient_id": str}
 RULES = (("V3", "Rules", "Rules, as tested"), ("V3c", "RulesFixed", "Rules, corrected"),
          ("V4", "Llm", "Language model, as tested"), ("V4c", "LlmFixed", "Language model, corrected"))
 SHADES = ("#0072B2", "#E69F00", "#D55E00")
+CONFIG_DATA = StudyConfig().data_dir
 
 
 def verdict_rows(path: Path, verifiers: Sequence[str]) -> pd.DataFrame:
@@ -431,6 +434,66 @@ def human_table(found: Mapping[str, Any]) -> str:
             cells.append(text)
         rows.append([dotted(item["code"]), item["title"], *cells])
     return latex_table(["Code", "Official title", "Coder 1", "Coder 2", "Coder 3"], rows, 2)
+
+
+CIRCULAR_WORDS = {"V2": "Basic", "V3": "Rules", "V3c": "RulesFixed", "V4:gemma3:27b": "Gemma",
+                  "V4:gpt-oss:20b": "Gpt", "V4c": "LlmFixed"}
+
+
+def circularity_parts(n_boot: int, seed: int) -> tuple[dict[str, str], str]:
+    """Return the numbers and the table that separate circular from independent inserted classes.
+
+    Post hoc. Needs the crossed and corrected runs, so it is skipped while they are unfinished.
+    The table has two panels: rejection rates by class, and three differences with 95% CIs.
+    """
+    from study.circularity import NAMES, VERDICTS, class_table, listed, load
+
+    try:
+        table = class_table(load(), n_boot, seed)
+    except FileNotFoundError:
+        return {}, ""
+    table.to_csv(CONFIG_DATA / "results" / "plan2" / "paper_circularity.csv", index=False)
+    values: dict[str, str] = {"CircVerifiersN": str(len(table))}
+    rates, gaps = [], []
+    for r in table.to_dict("records"):
+        word = CIRCULAR_WORDS[r["verifier"]]
+        label = VERDICTS.get(r["verifier"], r["verifier"])
+        values.update({f"Circ{word}Natural": percent(r["natural"]),
+                       **{f"Circ{word}{group.capitalize()}": percent(r[group]) for group in ALL_CLASSES}})
+        for kind in ("circular", "independent", "contrast"):
+            values.update(interval(f"Circ{word}{kind.capitalize()}", {
+                "est": r[f"{kind}_gap"], "lo": r[f"{kind}_lo"], "hi": r[f"{kind}_hi"]}))
+        rates.append([label, *(percent(r[group]) for group in ALL_CLASSES), percent(r["natural"])])
+        gaps.append([label, *(percent(r[f"{k}_gap"], r[f"{k}_lo"], r[f"{k}_hi"]).replace("--", " to ")
+                              for k in ("circular", "independent", "contrast"))])
+    # Ranges over the six verifiers, so the text quotes no typed number.
+    for kind in ("circular", "independent", "contrast"):
+        column = table[f"{kind}_gap"]
+        low, high = column.idxmin(), column.idxmax()
+        values.update({f"Circ{kind.capitalize()}Min": percent(column.min()),
+                       f"Circ{kind.capitalize()}Max": percent(column.max()),
+                       f"Circ{kind.capitalize()}MinName": VERDICTS[table.loc[low, "verifier"]],
+                       f"Circ{kind.capitalize()}MaxName": VERDICTS[table.loc[high, "verifier"]]})
+        for side in ("lo", "hi"):
+            values[f"Circ{kind.capitalize()}CI{side.capitalize()}AboveZero"] = (
+                "above" if (table[f"{kind}_{side}"] > 0).all() else "not above")
+        values[f"Circ{kind.capitalize()}NegativeN"] = str(int((table[f"{kind}_hi"] < 0).sum()))
+        values[f"Circ{kind.capitalize()}PositiveN"] = str(int((table[f"{kind}_lo"] > 0).sum()))
+        values[f"Circ{kind.capitalize()}IncludesZeroN"] = str(
+            int(((table[f"{kind}_lo"] <= 0) & (table[f"{kind}_hi"] >= 0)).sum()))
+        names_of = lambda mask: listed(list(table.loc[mask, "verifier"]))  # noqa: E731
+        values[f"Circ{kind.capitalize()}PositiveNames"] = names_of(table[f"{kind}_lo"] > 0)
+        values[f"Circ{kind.capitalize()}NegativeNames"] = names_of(table[f"{kind}_hi"] < 0)
+        values[f"Circ{kind.capitalize()}ZeroNames"] = names_of(
+            (table[f"{kind}_lo"] <= 0) & (table[f"{kind}_hi"] >= 0))
+    panel_a = latex_table(["Verifier", *(NAMES[g] for g in ALL_CLASSES), "Natural errors"], rates, 1)
+    panel_b = latex_table(["Verifier", "Circular $-$ natural", "Independent $-$ natural",
+                           "Independent $-$ circular"], gaps, 1)
+    text = "\\textit{Panel A: share rejected, \\%}\n\n" + panel_a
+    text += ("\\textit{Panel B: differences in percentage points (95\\% CI); "
+             "for example, Independent $-$ natural is the independent class minus natural errors}\n\n"
+             + panel_b)
+    return values, text
 
 
 def _pending(names: Sequence[str], note: str) -> dict[str, str]:

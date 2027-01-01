@@ -37,6 +37,7 @@ The result for historical codes depended on which codes were counted.
 With all of them, the difference from natural errors was \GapHistorical{} points (95\% CI \GapHistoricalLo{} to \GapHistoricalHi), an interval too wide to tell whether the rates differ.
 However, \PostStatusN{} of the 100 codes were for personal history or past procedures and may have been correct, and the verifier rejected \PostStatusRejected{} of these \PostStatusN.
 It rejected \PostHistoricalRate\% of the other \PostHistoricalN, which was \PostHistorical{} points more than natural errors (95\% CI \PostHistoricalLo{} to \PostHistoricalHi).
+Section~\ref{sec:circular} relates these class rates to the rules that placed the inserted codes.
 
 As expected for positive controls, the rule-based verifier rejected every nonexistent code.
 It rejected \RateExcludesVThree\% of inserted codes that broke an Excludes1 note. It rejects the code with fewer supporting mentions, which was sometimes the reference code.
@@ -71,6 +72,25 @@ Specificity & \MimicSpecVThree & \MimicSpecVFive & $-$\HTwoSpecLoss{} ($-$\HTwoS
 \end{tabular}
 \end{table}
 
+\subsection{Circular and Independent Inserted Classes (Post Hoc)}
+\label{sec:circular}
+Table~\ref{tab:circular} applies the grouping of Section~\ref{sec:posthoc} to every verifier tested; the rows after the rule-based verifier come from the supporting experiments (Section~\ref{sec:supportingresults}).
+Every verifier rejected the circular classes more often than natural errors, by \CircCircularMin{} to \CircCircularMax{} points, and every 95\% CI was above 0.
+For the independent class, the differences ranged from \CircIndependentMin{} to \CircIndependentMax{} points.
+They were above 0 for \CircIndependentPositiveN{} verifiers (\CircIndependentPositiveNames), below 0 for \CircIndependentNegativeN{} (\CircIndependentNegativeNames), and not clear for \CircIndependentIncludesZeroN{} (\CircIndependentZeroNames).
+The independent class was rejected less often than the circular classes by \CircContrastNegativeN{} of the \CircVerifiersN{} verifiers, with every CI below 0; for \CircContrastZeroNames{} the interval included 0.
+For the rule-based verifier, the circular classes were rejected \CircRulesCircular{} points more than natural errors (95\% CI \CircRulesCircularLo{} to \CircRulesCircularHi), and the difference for the independent class was \CircRulesIndependent{} points (95\% CI \CircRulesIndependentLo{} to \CircRulesIndependentHi), a contrast of \CircRulesContrast{} points (\CircRulesContrastLo{} to \CircRulesContrastHi).
+The difference of \HOneGap{} points in H1 is the average of the four class differences with equal weights.
+The historical class was the one circular class that the original rules rejected about as often as natural errors (\CircRulesHistorical\% against \CircRulesNatural\%; \GapHistorical{} points, 95\% CI \GapHistoricalLo{} to \GapHistoricalHi); the corrected rules rejected \CircRulesFixedHistorical\%.
+
+\begin{table}[ht]
+\centering
+\caption{Circular and independent inserted classes, by verifier (post hoc). Circular classes were inserted on a signal that a rule of the rule-based verifier also detects, and the independent class was not (Section~\ref{sec:posthoc}). Natural errors are valid codes, with the two generators weighted equally. The language-model judges come from the experiment in which each model judged every code list, and the corrected verifiers from the experiment with corrected rules and instructions, which left out the \CorrDroppedN{} inserted codes for personal history or past procedures.}
+\label{tab:circular}
+\footnotesize
+\input{table_circularity}
+\end{table}
+
 \subsection{Sensitivity Analyses for H1}
 The difference would disappear if \HOneTip\% of the natural errors were in fact acceptable codes that the rule-based verifier rejected as often as it rejects correct codes (\HOneTipGemma\% for Gemma~3 and \HOneTipGpt\% for gpt-oss).
 The 95\% CI would first include 0 at \PostFragile\%.
@@ -79,7 +99,7 @@ We cannot say whether the true share is below these values; the review of a samp
 Without natural errors that share a three-character category with a reference code, the difference was \HOneCategory{} points (95\% CI \HOneCategoryLo{} to \HOneCategoryHi).
 
 In post hoc analyses (Table~\ref{tab:posthoc}), the difference was \PostNoUnsupported{} points without the unsupported class (95\% CI \PostNoUnsupportedLo{} to \PostNoUnsupportedHi) and \PostNoNegated{} points without the negated class (\PostNoNegatedLo{} to \PostNoNegatedHi).
-Without both, there was no clear difference (\PostNoEasy; \PostNoEasyLo{} to \PostNoEasyHi).
+Without both, there was no clear difference (\PostNoEasy; \PostNoEasyLo{} to \PostNoEasyHi), which is the average of the historical and wrong-specificity differences in Table~\ref{tab:circular}.
 It was \PostAnyEdition{} points (\PostAnyEditionLo{} to \PostAnyEditionHi) when natural errors that were billable in any edition from 2016 to 2023 were included.
 
 The second search of the records marked \PostDoubtful{} of \PostRechecked{} inserted codes as doubtful: \PostDoubtfulNegated{} negated, \PostDoubtfulHistorical{} historical, and \PostDoubtfulUnsupported{} unsupported.
@@ -92,6 +112,7 @@ The language-model and combined verifiers also rejected inserted errors more oft
 Section~\ref{sec:supportingresults} repeats this comparison with each model judging every code list.
 
 \subsection{Review of a Sample of Codes by Three Outside Coders}
+\label{sec:reviewresults}
 This small, exploratory review estimated how many natural errors were acceptable codes; the details are in Section~\ref{sec:reviewdetails} and Tables~\ref{tab:coders}, \ref{tab:strata}, \ref{tab:rules}, and~\ref{tab:three}.
 The first two coders agreed on \CoderFourAgree\% of the \CoderN{} codes over the four answers ($\kappa$=\CoderFourKappa, 95\% CI \CoderFourKappaLo\ to \CoderFourKappaHi); the third agreed with each of them on \CoderOneThreeFourAgree\% ($\kappa$=\CoderOneThreeFourKappa) and \CoderTwoThreeFourAgree\% ($\kappa$=\CoderTwoThreeFourKappa) of the codes and settled \CoderThreeSettled{} of their \CoderThreeDisputed{} disputes.
 By two of three, \CoderThreeNatErrorShare\% of the \CoderNaturalN{} natural errors were confirmed as errors (95\% CI \CoderThreeNatErrorShareLo\% to \CoderThreeNatErrorShareHi\%), \CoderThreeNatCorrectShare\% were judged acceptable codes (\CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), and \CoderThreeNatUnclearShare\% were unclear (\CoderThreeNatUnclearShareLo\% to \CoderThreeNatUnclearShareHi\%); the first two coders combined judged \CoderBothNatCorrectShare\% acceptable (\CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%).
@@ -114,7 +135,7 @@ With both models judging every code list, Gemma~3 rejected \CrossGemmaInserted\%
 Its differences were \CrossGemmaGapOther{} points against the codes of gpt-oss (95\% CI \CrossGemmaGapOtherLo{} to \CrossGemmaGapOtherHi) and \CrossGemmaGapOwn{} points against its own codes (\CrossGemmaGapOwnLo{} to \CrossGemmaGapOwnHi).
 gpt-oss rejected \CrossGptInserted\% of inserted errors, \CrossGptOther\% of the natural errors of Gemma~3, \CrossGptOwn\% of its own, and \CrossGptReference\% of human-assigned codes.
 Its differences were \CrossGptGapOther{} points (\CrossGptGapOtherLo{} to \CrossGptGapOtherHi) and \CrossGptGapOwn{} points (\CrossGptGapOwnLo{} to \CrossGptGapOwnHi) (Table~\ref{tab:crossed}).
-Both judges rejected inserted errors more often than natural errors, whether the natural errors were the other generator's or their own, and gpt-oss rejected a larger share of every kind of code than Gemma~3 did.
+Both judges rejected inserted errors more often than natural errors, whether the natural errors were the other generator's or their own, and gpt-oss rejected a larger share of every kind of code than Gemma~3 did. Table~\ref{tab:circular} shows both judges by inserted class.
 
 Ten new random draws of inserted errors gave inserted-error rejection rates of \SeedsMinInserted\% to \SeedsMaxInserted\% (mean \SeedsMeanInserted\%) and differences from natural errors of \SeedsMinGap{} to \SeedsMaxGap{} points (mean \SeedsMeanGap; Table~\ref{tab:seeds}).
 The \HOneGap{} points of the main analysis fall within this range, near its low end.
@@ -137,11 +158,14 @@ In total, the combined verifier removed \MimicExtraWrong{} more wrong codes than
 Leaving out records with an unreadable language-model reply gave a gain of \HTwoCleanGain{} points (95\% CI \HTwoCleanGainLo{} to \HTwoCleanGainHi) and a loss of \HTwoCleanSpecLoss{} points (\HTwoCleanSpecLossLo{} to \HTwoCleanSpecLossHi).
 
 \subsection{Accuracy of the Remaining Codes}
-Verification raised precision but not recall, so its effect on $F_1$ was small (Tables~\ref{tab:scoresmdace} and~\ref{tab:scoresmimic}).
+Verification raised precision but not recall, so its effect on $F_1$ was small for the two general-purpose models (Tables~\ref{tab:scoresmdace} and~\ref{tab:scoresmimic}).
 On MDACE, removing invalid codes alone raised $F_1$ from \FMdaceGemmaVZero{} to \FMdaceGemmaVOne{} for Gemma~3 and from \FMdaceGptVZero{} to \FMdaceGptVOne{} for gpt-oss.
 The rule-based verifier raised it to \FMdaceGemmaVThree{} for both models, and the combined verifier changed it by less than half a point (\FMdaceGemmaVFive{} and \FMdaceGptVFive{}).
 On MIMIC-IV, the highest $F_1$ was \FMimicGptVThree{} (gpt-oss with the rule-based verifier), and no other verifier did better for either model.
-PLM-ICD, a classifier trained on MIMIC-IV, reached \FMimicPlmVZero; the rule-based verifier lowered this to \FMimicPlmVThree.
+Most of what the rule-based verifier removed from these models was wrong: of the codes it removed on MIMIC-IV, \GemmaMimicRejectedWrong{} were wrong and \GemmaMimicRejectedCorrect{} correct for Gemma~3, and \GptMimicRejectedWrong{} and \GptMimicRejectedCorrect{} for gpt-oss.
+
+PLM-ICD, a classifier trained on MIMIC-IV, reached an $F_1$ of \FMimicPlmVZero{} before verification, the highest of the three systems.
+The rule-based verifier removed \PlmRejected{} of its \PlmProposed{} codes, \PlmRejectedWrong{} of them wrong and \PlmRejectedCorrect{} correct, and lowered its $F_1$ to \FMimicPlmVThree{}, because the loss in recall outweighed the gain in precision.
 
 Because most proposed codes disagreed with the reference, a reviewer would read few rejections in vain, taking natural errors as errors: \MimicReadVThree{} rejected codes per natural error found for the rule-based verifier and \MimicReadVFive{} for the combined verifier on MIMIC-IV.
 Most rejections by the rule-based verifier came from two rules, code validity and the absence of any supporting mention (Tables~\ref{tab:layersmdace} and~\ref{tab:layersmimic}).

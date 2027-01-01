@@ -1,25 +1,22 @@
 \section{Discussion}
 
 \subsection{Principal Findings}
-Among valid codes, a rule-based verifier of ICD-10-CM codes rejected inserted errors more often than the natural errors of two language models.
-A test built only from inserted errors would therefore have overstated how well this verifier judges valid codes.
-The reverse was true when invalid codes were counted, because a check against the code list catches all of them.
-The hard part of verification is therefore the valid codes, and that is where inserted errors gave a flattering result.
-How large the overstatement is depends on which errors are inserted.
-Inserted codes with no support in the record, and codes for conditions the record denies, were much easier to catch than natural errors.
-Inserted codes with the wrong specificity were not.
-For past conditions, the answer depended on whether codes that may have been correct were counted.
+Among valid codes, a rule-based verifier of ICD-10-CM codes rejected inserted errors more often than the natural errors of two language models, as hypothesized.
+The post hoc analysis by class shows what that difference tests.
+Three of the four inserted classes were placed on a signal that a rule of the rule-based verifier also detects: wording absent from the record, a denied mention, and a past mention.
+Every verifier tested rejected these circular classes more than natural errors, by \CircCircularMin{} to \CircCircularMax{} points.
+The fourth class, wrong specificity, is one that no rule of that verifier resolves, and on it the rule-based verifier rejected fewer codes than it did natural errors (difference \CircRulesIndependent{} points, 95\% CI \CircRulesIndependentLo{} to \CircRulesIndependentHi).
+An inserted-error test of this kind therefore shows that a verifier implements its own rules, which is worth knowing, but it says little about the errors a coding model makes.
+The wrong-specificity class resembles a common kind of error in coded data: in one review of errors left in another coding system, 22\% were adjacent or overly specific codes~\cite{qiu}, and among the natural errors that the coders called wrong (Section~\ref{sec:reviewresults}), wrong detail within the right condition was the most common reason given.
+We did not classify natural errors by type, so this resemblance is an argument, not a measurement.
 
-One likely reason is how the errors arise.
-We inserted unsupported codes only when the record did not contain the wording that our search looked for, and the rule-based verifier rejects codes that the record never mentions.
-The insertion method and the verifier thus rely on related signals, even though they share no word list.
-A language model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention.
-Such errors turn on whether a condition is current, reportable, or coded at the right level of detail, and these are the questions on which the rules were weakest.
-A review of errors left in another coding system fits this account: 22\% were adjacent or overly specific codes, and 16\% confused past with active conditions~\cite{qiu}.
-We did not classify natural errors by type, so this explanation remains to be tested.
-
-Correcting the two rules and the instructions after the first results left the difference much as it was (Section~\ref{sec:supportingresults}), which suggests that the known weaknesses of the rules were not what produced it.
-This experiment was exploratory and was run once.
+The circular classes were placed on the verifier's own signals.
+We inserted unsupported codes only when the record did not contain the wording that our search looked for, and the rule-based verifier rejects codes that the record never mentions; the negated and historical classes were placed at denied and past mentions, which the verifier's negation and history rules reject.
+The insertion method shares no code or word list with the verifier, so the overlap is not a leak in the test; it is what makes these classes serve as positive controls for the rules.
+A coding model, in contrast, reads the record before it proposes a code, so its errors often concern conditions that the record does mention, and they turn on whether a condition is current, reportable, or coded at the right level of detail.
+The language-model judges are not bound to category-level wording as the rules are, and their difference for the independent class was positive (\CircGemmaIndependent{} and \CircGptIndependent{} points) but far smaller than for the circular classes (independent minus circular, \CircGemmaContrast{} and \CircGptContrast{} points).
+With corrected rules and instructions, the circular classes were still rejected more than natural errors (\CircRulesFixedCircular{} and \CircLlmFixedCircular{} points) and the independent class was rejected less (\CircRulesFixedIndependent{} points, 95\% CI \CircRulesFixedIndependentLo{} to \CircRulesFixedIndependentHi, with the corrected rules; \CircLlmFixedIndependent{} points, \CircLlmFixedIndependentLo{} to \CircLlmFixedIndependentHi, with the corrected instructions).
+These experiments were exploratory and were run once.
 
 After the test, three coders from outside the study reviewed a random sample of \CoderN{} codes to estimate how many natural errors were acceptable codes.
 By two of three, \CoderThreeNatErrorShare\% of the natural errors were confirmed as errors, \CoderThreeNatCorrectShare\% were judged acceptable, and \CoderThreeNatUnclearShare\% were left unclear.
@@ -31,6 +28,9 @@ Adding a language model did not remove the trade-off, although its size depended
 On average, it caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
 Whether that trade is acceptable depends on the use: a verifier that flags codes for a human coder can afford more false alarms than one that deletes codes.
 The number of rejections a reviewer reads per error also depends on how many proposed codes are wrong, which was high for these two general-purpose models and lower for the trained classifier.
+The same holds for the effect on $F_1$.
+The rules removed \PlmRejectedCorrect{} correct and \PlmRejectedWrong{} wrong codes from the output of PLM-ICD and lowered its $F_1$ from \FMimicPlmVZero{} to \FMimicPlmVThree{}, whereas most of what they removed from the general-purpose models was wrong.
+A verifier that helps a weak coder can hurt an accurate one.
 
 \subsection{Comparison With Prior Work}
 That inserted errors can misjudge a detector is known from other tasks.
@@ -38,7 +38,9 @@ In medical summarization, performance on inserted hallucinations did not reliabl
 In reasoning tasks, the ability to correct errors degraded when models moved from synthetic errors to their own~\cite{wu}.
 In clinical notes, most of the language models tested on injected errors could not reliably tell a note with an error from the corrected note, even when their $F_1$ scores looked moderate~\cite{zhang}.
 When language models extracted data from pathology reports, accuracy was 93.8\% to 99.0\% on synthetic cases, but recall was only 61.8\% to 87.7\% on real reports~\cite{hart}.
-Our study extends this concern to ICD-10-CM coding, where a verifier makes an accept-or-reject decision on each code, and shows that the size of the problem differs by error class.
+Our study extends this concern to ICD-10-CM coding, where a verifier makes an accept-or-reject decision on each code.
+It also gives a specific account of why inserted and natural errors differ: an inserted error is easy for a verifier when the rule that placed it is also a rule the verifier applies.
+Classes placed on such a signal were rejected more than natural errors by every verifier we tested; the one class placed without such a signal was rejected no better than natural errors by the rule-based verifier.
 The closest study in ICD-10-CM coding, by Yuan et al~\cite{yuan}, tested verification in two settings: choosing the correct code from a set of closely related codes, and correcting the output of language models.
 It reported accuracy in the first setting and overall coding accuracy in the second, so it does not show whether errors were easier to catch in one than in the other.
 To the best of our knowledge, this is the first study to compare a verifier's sensitivity to inserted and natural errors in ICD-10-CM coding within the same records.
@@ -46,14 +48,16 @@ To the best of our knowledge, this is the first study to compare a verifier's se
 Recent coding systems use a language model to verify codes, and their evaluations report accuracy after verification~\cite{mindgap,qiu}.
 One such study identified the verifier as the main bottleneck~\cite{mindgap}.
 The other also reviewed a sample of removed codes by hand and judged 82\% of the removals correct~\cite{qiu}; that shows how often a rejection is right, but not what share of errors is caught.
-Our results agree that verification has limited effect on overall accuracy: a simple check of code validity gave much of the gain in $F_1$ on MDACE, and no verifier brought the two general-purpose models near a trained classifier.
+Our results agree that verification has limited effect on overall accuracy: a simple check of code validity gave much of the gain in $F_1$ on MDACE, no verifier brought the two general-purpose models near a trained classifier, and the rules lowered the $F_1$ of the trained classifier.
 A verifier can only remove codes; it cannot supply the many reference codes that the models never proposed.
 
 \subsection{Implications}
-We suggest three practices for evaluating code verifiers.
-First, report sensitivity on errors made by the systems the verifier will check, not only on inserted errors.
-Second, report inserted errors by class, because an average hides the classes that a verifier misses.
-Third, always report the share of correct codes rejected alongside sensitivity.
+Our results suggest four practices for evaluating code verifiers.
+First, sort inserted errors by whether the rule that places them is also a rule the verifier applies, and report the two groups separately.
+A class that shares a rule with the verifier shows that the verifier implements that rule, which is worth knowing, but it is not evidence about the errors a coding model makes.
+Second, include at least one inserted class that no rule of the rule-based verifier resolves, and compare that verifier's rejection rate on it with its rate on the codes by which the model it will check disagrees with human coders.
+Third, report the share of correct codes rejected alongside sensitivity, and the effect on a coder that is already accurate, because a verifier that removes mostly wrong codes from a weak model can remove as many correct as wrong from a strong one.
+Fourth, check that the natural errors are errors, because disagreements with human coders include acceptable codes and the share affects every comparison with them.
 Inserted errors remain useful for confirming that a rule works as intended.
 
 \subsection{Limitations}
@@ -79,10 +83,10 @@ Leaving out the codes we could identify made the difference larger (\PostNoDoubt
 However, the second search relied on a language model, and we did not search natural errors in the same way.
 The mention labeler also counted ``ruled out'' as denied, although the inpatient guidelines code a diagnosis still to be ruled out as present, so some negated insertions may have been reportable codes.
 
-Third, the result depends on which errors are inserted.
-The unsupported class contributed most, and it is easy for this verifier almost by design, because both the insertion method and the verifier look for wording in the record.
-Equal weighting of the four classes is also a choice, and a test made only of wrong-specificity codes would not have shown an advantage for inserted errors.
-Ten new random draws gave differences of the same size, but they varied only which codes and mentions were chosen, not how the errors were made.
+Third, the sorting of inserted classes into circular and independent was made after the results were known.
+It follows from the written definitions of the classes and of the verifier, not from the data, but a reader may draw the line elsewhere: the historical class is circular by definition, yet the original rules rejected it about as often as natural errors, and the language-model judges, to whom we applied the same sorting, rejected the independent class more often than natural errors.
+That the independent class resembles real coding errors rests on one external audit~\cite{qiu} and on the reasons the coders gave in a small sample; we did not classify natural errors by type.
+Equal weighting of the four classes is also a choice, and ten new random draws varied only which codes and mentions were chosen, not how the errors were made.
 
 Fourth, the reference codes are not always right.
 The MDACE reference codes include codes mapped from ICD-9 with the General Equivalence Mappings, and all but three charts were coded by one coder.
@@ -93,7 +97,7 @@ Fifth, in the main study each generator's codes were judged by only one model.
 The inserted-versus-natural comparison for the language-model and combined verifiers therefore mixed the type of error with the model that judged it, and the difference between generators in H2 may reflect the generator, the judge, or both.
 A supporting experiment had both models judge every code list (Section~\ref{sec:supportingresults}).
 Both judges showed the inserted-versus-natural difference, so it does not depend on which model judged the codes; the judges differed mainly in strictness, gpt-oss rejecting far more codes of every kind (Table~\ref{tab:crossed}).
-We draw no conclusion about whether language-model verifiers show a larger difference than rules.
+Their rows in Table~\ref{tab:circular} are descriptive: the judges were not tuned, and each rejected a different share of every kind of code, so we draw no conclusion about whether language-model verifiers in general show a larger difference than rules.
 
 Sixth, both datasets come from one US hospital, and we tested two open-weight models, each with one prompt, and one rule-based verifier.
 Results may differ in outpatient care, at other institutions, and with other models.
@@ -103,7 +107,8 @@ Codes were also judged as an unordered set, so the choice of principal diagnosis
 Finally, the analysis plan was fixed before the test but was not publicly registered, and pilot data informed several choices (Section~\ref{sec:pilot}).
 
 \subsection{Conclusions}
-Among valid codes, this rule-based verifier caught inserted ICD-10-CM coding errors more often than codes on which language models disagreed with human coders.
-In post hoc analyses, the advantage came mainly from unsupported and negated codes, and ten new random draws of inserted errors gave differences of \SeedsMinGap{} to \SeedsMaxGap{} points.
-A review by three certified inpatient coders judged \CoderThreeNatCorrectShare\% of the sampled natural errors acceptable codes, with an interval that reaches the shares at which the difference would disappear or would no longer be statistically clear; it covered only \CoderN{} codes.
-Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.
+A test with inserted errors showed that a rule-based verifier implements its own rules.
+The three inserted classes placed on a signal that the rule-based verifier's rules detect were rejected more often than the codes by which two language models disagreed with human coders, by every verifier tested; the one class that no rule of the verifier resolves was rejected less often than those codes by the rule-based verifier.
+On a trained classifier, the rules removed \PlmRejectedCorrect{} correct and \PlmRejectedWrong{} wrong codes and lowered its $F_1$ from \FMimicPlmVZero{} to \FMimicPlmVThree.
+A review by three certified inpatient coders judged \CoderThreeNatCorrectShare\% of the sampled natural errors acceptable codes, with an interval that reaches the shares at which the overall difference would disappear or would no longer be statistically clear; it covered only \CoderN{} codes.
+Inserted errors should be sorted by whether they share a rule with the verifier, and verifiers should be tested on a model's own disagreements and on an accurate coder's output, with the correct codes they reject, before their safety benefits are claimed.

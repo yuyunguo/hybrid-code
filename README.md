@@ -1,6 +1,6 @@
 # Inserted errors versus a model's own disagreements: a test of rule-based verification for AI-assisted ICD-10-CM coding
 
-Code, tests, and analysis plans for a study of whether benchmarks made of inserted (deliberately wrong) ICD-10-CM codes overstate how well a *verifier*, a program that accepts or rejects codes proposed by a language model, catches the errors the models make on their own.
+Code, tests, and analysis plans for a study of whether benchmarks made of inserted (deliberately wrong) ICD-10-CM codes test how well a *verifier*, a program that accepts or rejects codes proposed by a language model, handles the model's own disagreements with human coders. Three of the four inserted classes were placed on a signal that a rule of the rule-based verifier also detects, and every verifier tested rejected those classes more often than natural errors; the one class that no rule of the verifier resolves was rejected less often than natural errors by the rule-based verifier.
 
 ## What is here
 

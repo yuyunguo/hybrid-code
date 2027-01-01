@@ -124,6 +124,7 @@ In a second sensitivity analysis, we left out natural errors that share a three-
 For H2, we repeated the analysis without records that had an unreadable verifier reply.
 
 After seeing the test results, we added the following post hoc analyses, which were not adjusted for multiple comparisons.
+\label{sec:posthoc}
 We compared each class of inserted error with natural errors, repeated H1 with one or two classes left out, repeated it with natural errors that were not valid codes, and reported H2 for each generator.
 We also found, by bisection, the largest share of acceptable codes at which the 95\% CI for the H1 difference still includes 0, recomputing the interval at each share with acceptable codes assumed to be rejected as often as correct codes.
 
@@ -133,6 +134,18 @@ In addition, only one mention per condition had been labeled.
 We therefore searched the records again.
 Phi-4 labeled every mention of the category of each inserted negated or historical code, and we searched for wording of any length for each unsupported code.
 We called an inserted code \emph{doubtful} if any mention was labeled current or any such wording was found, and we repeated H1 without these codes.
+
+\textbf{Circular and independent inserted classes.}
+After all results were known, we sorted the four semantic classes into two groups from their written definitions (Table~\ref{tab:inserted}) and the rules of the rule-based verifier, and compared every verifier tested by this grouping (Section~\ref{sec:circular}).
+No results entered the grouping, but the comparison was not planned, and we label it post hoc.
+Three classes are \emph{circular}: each was inserted on a signal that a rule of the rule-based verifier also detects.
+Unsupported codes were placed where the record lacked the annotators' wording, and the verifier rejects codes that no sentence mentions.
+Negated codes were placed at mentions labeled denied, and the verifier rejects codes whose every mention is negated.
+Historical codes were placed at mentions labeled past, and the verifier rejects acute conditions mentioned only as history.
+The insertion method shares no code or word list with the verifier, but it looks for the same thing.
+The wrong-specificity class is \emph{independent}: it changes the last character of a reference code, and the verifier's vocabulary covers a whole category, so none of its rules resolves the difference.
+We applied the same grouping to the language-model verifiers, which also ask whether the record supports the code as a present condition.
+For every verifier, we computed the rejection rate of the circular classes (weighted equally) and of the independent class, each minus the rate for natural errors, and the independent class minus the circular classes, with 95\% CIs from 10,000 bootstrap samples of patients as in the main analysis.
 
 \subsection{Decisions Informed by Pilot Data}
 \label{sec:pilot}
