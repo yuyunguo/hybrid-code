@@ -1,4 +1,4 @@
-# Inserted errors versus disagreements with human coders in testing safety checks for AI-assisted medical coding
+# Inserted errors versus a model's own disagreements: a test of rule-based verification for AI-assisted ICD-10-CM coding
 
 Code, tests, and analysis plans for a study of whether benchmarks made of inserted (deliberately wrong) ICD-10-CM codes overstate how well a *verifier*, a program that accepts or rejects codes proposed by a language model, catches the errors the models make on their own.
 

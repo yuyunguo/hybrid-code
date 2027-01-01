@@ -4,7 +4,7 @@ Claims from the title, abstract, Discussion headings and principal-findings para
 
 | # | Claim (verbatim) | Location | Evidence | Provenance | Strength | Scope qualifier present | Verdict |
 |---|---|---|---|---|---|---|---|
-| 1 | Title: "Inserted Errors Versus Disagreements With Human Coders in Testing Safety Checks for AI-Assisted Medical Coding" | Title | Whole paper | — | comparative | Task named; one verifier family, two models implied | Pass (narrowed per amendment 1) |
+| 1 | Title: "Inserted Errors Versus a Model's Own Disagreements: A Test of Rule-Based Verification for AI-Assisted ICD-10-CM Coding" | Title | Whole paper | — | comparative | Names the comparison and the verifier tested (rule-based); does not state the outcome; "own disagreements" keeps the label definition of amendment 1 | Pass (the author's choice of 2027-01-01 among alternatives) |
 | 2 | "Verifiers are safety checks that reject wrong diagnosis codes proposed by language models." | Abstract, Background | Definition | — | descriptive | — | Pass |
 | 3 | "Inserted errors, wrong codes added on purpose, may be easier to catch than a model's own errors (natural errors)." | Abstract, Background | Motivation; literature (refs bn, wu, zhang) | — | associative | "may be" | Pass (hedged; literature-supported) |
 | 4 | "Among valid codes, the rule-based verifier rejected 47.3% of inserted errors and 32.6% of natural errors (14.7 points, 95% CI 10.6 to 18.9)" | Abstract, Results; Table 4 | `results.json` h1; Table 4 | pre-specified (H1) | comparative | "Among valid codes"; one verifier; MDACE; two models | Pass |

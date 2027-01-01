@@ -2,7 +2,7 @@
 
 Dear Editor,
 
-Please consider our manuscript, "Inserted Errors Versus Disagreements With Human Coders in Testing Safety Checks for AI-Assisted Medical Coding: Comparative Evaluation Study," as an Original Paper in JMIR AI.
+Please consider our manuscript, "Inserted Errors Versus a Model's Own Disagreements: A Test of Rule-Based Verification for AI-Assisted ICD-10-CM Coding," as an Original Paper in JMIR AI.
 
 Language models that assign diagnosis codes are often paired with a verifier, a safety check that rejects codes that appear wrong. Verifiers are commonly tested with inserted errors, wrong codes that researchers add on purpose, because such errors are cheap and their labels are known. It was not known whether a test built this way predicts how a verifier handles the errors that the models make on their own. We compared the two in the same hospital records, under an analysis plan fixed before the test records were opened.
 
