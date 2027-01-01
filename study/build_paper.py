@@ -254,7 +254,8 @@ def build_paper(
         score = pd.concat(scores)
         rates = rate_table(codes, names[1:], n_boot, seed)
         groups = subgroup_rates(codes, charts, MIN_CHARTS, n_boot, seed)
-        comparisons += int(groups[["V3_sens", "V3_lost", "V5_sens", "V5_lost"]].notna().sum().sum())
+        keys = [key for key in ("V3_sens", "V3_lost", "V5_sens", "V5_lost") if key in groups]
+        comparisons += int(groups[keys].notna().sum().sum()) if keys else 0
         texts.update({
             f"rates_{name}": _rates(rates, names[1:]), f"scores_{name}": _scores(score),
             f"layers_{name}": _layers(results / f"layers_{name}.csv"),
