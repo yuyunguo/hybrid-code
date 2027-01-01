@@ -1,5 +1,5 @@
 \paragraph{Code generation.}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You are an expert inpatient medical coder. You assign ICD-10-CM diagnosis codes from clinical documentation and follow the official coding guidelines.
 
 User: Read the hospital record below. List every ICD-10-CM diagnosis code that should be reported for this admission. Use the most specific billable code the record supports. Do not list procedure codes. For each code, first name the condition.
@@ -9,7 +9,7 @@ User: Read the hospital record below. List every ICD-10-CM diagnosis code that s
 </record>
 \end{Verbatim}
 \paragraph{Mention labeling.}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You read hospital records and state how a record describes a condition.
 
 User: Each numbered excerpt names one condition in [[double brackets]]. Label how the record describes that condition in this patient:
@@ -19,7 +19,7 @@ current: the patient has it now, including long-term conditions.
 unclear: anything else, such as a family member's condition, a risk, or a possibility.
 \end{Verbatim}
 \paragraph{Language-model verifier.}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code against the record and accept it only if the record supports it.
 
 User: <record>
@@ -32,7 +32,7 @@ Proposed codes:
 Judge every proposed code. Mark it supported only if the record documents that the patient has the condition during this admission, at the level of detail the code states. Mark it not supported if the condition is denied, ruled out, only in the past, only in the family, or not documented. For each supported code, copy a short exact quote from the record. For each unsupported code, leave the quote empty.
 \end{Verbatim}
 \paragraph{Language-model verifier with the corrected instructions of Section~\ref{sec:supporting}.}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code against the record and accept it only if the record supports it.
 
 User: <record>
@@ -52,7 +52,7 @@ Judge every proposed code. Mark it supported only if the record supports reporti
 For each supported code, copy a short exact quote from the record. For each unsupported code, leave the quote empty.
 \end{Verbatim}
 \paragraph{Passage search for the review (two models that are not verifiers in this study).}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You find passages in hospital records. You do not judge whether a code is right.
 
 User: <record>
@@ -64,7 +64,7 @@ Diagnosis code: {code}, {title}
 List the numbers of all lines a reviewer should read to decide whether this code fits the patient. Include lines that name the condition or a synonym or abbreviation of it; lines that deny it, rule it out, or describe it as past; lines that state a different type, site, or severity; and its key findings, test results, and treatments. Put the most relevant lines first. Return an empty list if no line is relevant.
 \end{Verbatim}
 \paragraph{Judging by the two reviewer models of Section~\ref{sec:pilot}.}
-\begin{Verbatim}[breaklines=true,fontsize=\small]
+\begin{Verbatim}[breaklines=true,fontsize=\small,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]
 System: You are an experienced ICD-10-CM coding reviewer for a hospital.
 
 User: <record>

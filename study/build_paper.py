@@ -223,7 +223,8 @@ def _prompts() -> str:
              "Passage search for the review (two models that are not verifiers in this study)": evidence,
              "Judging by the two reviewer models of Section~\\ref{sec:pilot}": panel}
     return "".join(
-        f"\\paragraph{{{name}.}}\n\\begin{{Verbatim}}[breaklines=true,fontsize=\\small]\n"
+        f"\\paragraph{{{name}.}}\n\\begin{{Verbatim}}[breaklines=true,fontsize=\\small,"
+        "breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},breakanywheresymbolpost={}]\n"
         f"System: {step.SYSTEM}\n\nUser: {step.INSTRUCTIONS.strip()}\n\\end{{Verbatim}}\n"
         for name, step in steps.items())
 
