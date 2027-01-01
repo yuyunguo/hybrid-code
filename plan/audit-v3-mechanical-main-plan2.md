@@ -14,7 +14,7 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 | body.txt | 332 | 3.2 | Race and ethnicity: Asian, n (\%) & 8 (3.2) & 21 (4.2) \\ |
 | body.txt | 332 | 4.2 | Race and ethnicity: Asian, n (\%) & 8 (3.2) & 21 (4.2) \\ |
 | body.txt | 337 | 66.4 | Race and ethnicity: White, n (\%) & 195 (78.3) & 332 (66.4) \\ |
-| body.txt | 691 | 61.8 | When language models extracted data from pathology reports, accuracy was 93.8\% to 99.0\% on synthetic cases,  |
+| body.txt | 694 | 61.8 | When language models extracted data from pathology reports, accuracy was 93.8\% to 99.0\% on synthetic cases,  |
 
 ## L5.1 Synonym groups (canonical term first)
 

@@ -178,3 +178,4 @@ Amendment 3 (two of three decide) was approved by the author and sealed (`aa3629
 
 **Author decisions, 2026-12-31:** the first limitation now states that the review suggests the difference may come partly from the labels and cannot show that it does not; the abstract carries the three-coder result (19.5% acceptable, 95% CI 4.8 to 35.6; difference at that share 7.7 points, −1.2 to 13.3) and is 253 words with the headings; the principal findings and conclusions match; Figure 2 marks the three-coder estimate. Open statements for the author: confirm that the third coder deleted the records file; the public repository link.
 **Author decision, 2026-12-31:** the third coder confirmed deleting the records file. The ethics statement is complete for all three coders; the only red text left is the repository-link note.
+Approved 2026-12-31: the interpretive sentence on the corrected experiment (Principal Findings).
