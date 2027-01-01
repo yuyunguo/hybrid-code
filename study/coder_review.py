@@ -16,8 +16,10 @@ from typing import Any, Iterable, Mapping, Optional, Sequence
 import numpy as np
 import pandas as pd
 
-from study.confirm import Share, share_judged
+from study.analyze import _mean_rate, _tables
+from study.confirm import Share, _groups, _weights, share_judged
 from study.confirm_sample import Draw
+from study.final import by_group, natural_errors, semantic_plants
 from study.review import dotted
 from study.second_review import ANSWERS, REASONS
 
@@ -292,6 +294,57 @@ def resolve_three(judgments: Judgments, third: Judgment) -> Judgment:
     return final
 
 
+def label_gap(share: Any, rejected: Any, planted: Any, natural: Any) -> Any:
+    """Return inserted minus natural rejection on the genuine errors, as `tipping_point` models it.
+
+    A `share` of the natural errors are acceptable codes that the verifier rejects at `rejected`;
+    they dilute the observed rate `natural`, so the rate on genuine errors is higher. The
+    difference shrinks as the share grows; it is undefined when every natural error is acceptable.
+    """
+    share = np.asarray(share, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gap = np.where(share >= 1, np.nan, planted - (natural - share * rejected) / (1 - share))
+    return float(gap) if gap.ndim == 0 else gap
+
+
+def _rate_draws(
+    frame: pd.DataFrame, weights: list[np.ndarray], column: str, patients: pd.Index
+) -> np.ndarray:
+    """Return bootstrap draws of a frame's mean-over-groups rejection rate under given weights."""
+    table = _tables(frame.assign(rejected=frame[column].astype(float)), patients)
+    return np.concatenate([_mean_rate(w, table) for w in weights])
+
+
+def joint_gap(
+    codes: pd.DataFrame, draws: Sequence[Draw], final: Judgment, n_boot: int, seed: int
+) -> Share:
+    """Return the H1 difference at the share of natural errors judged acceptable, with a 95% interval.
+
+    Each bootstrap sample resamples patients twice, once for the H1 rates (inserted, natural, and
+    correct-code rejection by the rule-based verifier) and once for the review's share, and
+    evaluates the difference at the sampled share with the sampled rates. Samples with an
+    undefined value are dropped and counted.
+    """
+    answers = {key: value[0] for key, value in final.items()}
+    right = codes[(codes["kind"] == "natural") & codes["correct"]]
+    frames = (semantic_plants(codes), natural_errors(codes), right)
+    patients = sorted(codes["patient_id"].unique())
+    index = pd.Index(patients, name="patient_id")
+    weights = _weights(len(patients), n_boot, seed)
+    planted, natural, rejected = (_rate_draws(frame, weights, "V3", index) for frame in frames)
+    groups = _groups(codes, draws, answers, "natural", frozenset({"correct"}), frozenset(), patients)
+    share = np.concatenate([
+        np.mean([group.masses(w).sum(axis=1) for group in groups], axis=0) for w in weights])
+    gaps = label_gap(share, rejected, planted, natural)
+    good = gaps[np.isfinite(gaps)]
+    bounds = np.percentile(good, [2.5, 97.5]) if len(good) else (math.nan, math.nan)
+    ones = np.ones((1, len(patients)))
+    share_point = float(np.mean([group.masses(ones).sum(axis=1)[0] for group in groups]))
+    point = float(label_gap(share_point, by_group(right, "V3"), by_group(semantic_plants(codes), "V3"),
+                            by_group(natural_errors(codes), "V3")))
+    return Share(point, float(bounds[0]), float(bounds[1]), len(gaps) - len(good))
+
+
 def _tally(final: Judgment, selected: Iterable[Draw]) -> dict[str, int]:
     """Return how many of the codes got each answer, errors counted together."""
     answers = [final[(d.chart_id, d.code)][0] for d in selected]
@@ -324,9 +377,12 @@ def settled_counts(final: Judgment, draws: Sequence[Draw]) -> dict[str, Any]:
 
     wrong = Counter(final[(d.chart_id, d.code)][1] for d in draws
                     if final[(d.chart_id, d.code)][0] == "wrong")
+    natural_wrong = Counter(final[(d.chart_id, d.code)][1] for d in in_("natural")
+                            if final[(d.chart_id, d.code)][0] == "wrong")
     human = in_("reference")
     return {
-        "natural": {"total": _tally(final, in_("natural")), "by_generator": by("natural")},
+        "natural": {"total": _tally(final, in_("natural")), "by_generator": by("natural"),
+                    "wrong_reasons": dict(sorted(natural_wrong.items()))},
         "inserted": {"total": _tally(final, in_("planted")), "by_class": by("planted")},
         "human": {"correct": _tally(final, human)["correct"], "total": len(human),
                   **_tally(final, human)},
@@ -351,6 +407,6 @@ def natural_shares(
 
 __all__ = [
     "CODERS", "DIFFER", "ERRORS", "FOUR", "RULES", "TWO", "Agreement", "agreement", "combined",
-    "cross_table", "disputes", "kappa", "natural_shares", "read_csv_answers", "resolve_three",
-    "save_first", "settled", "settled_counts",
+    "cross_table", "disputes", "joint_gap", "kappa", "label_gap", "natural_shares",
+    "read_csv_answers", "resolve_three", "save_first", "settled", "settled_counts",
 ]

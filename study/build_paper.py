@@ -4,6 +4,7 @@ import json
 import logging
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Mapping, Optional, Sequence
 
 import pandas as pd
@@ -11,7 +12,9 @@ import pandas as pd
 from study import generate, mentions
 from study.build_results import MIN_CHARTS
 from study.config import StudyConfig
-from study.final import VERIFIERS, by_code, by_group
+from study.final import VERIFIERS, by_code, by_group, semantic_plants
+from study.post_hoc import doubtful, marked
+from study.results import h2_test
 from study.paper import (
     class_gaps, macros, rate_table, score_table, share, subgroup_rates, tex_number,
 )
@@ -194,9 +197,31 @@ def _group_facts(name: str, groups: pd.DataFrame) -> dict[str, str]:
     return found
 
 
+def doubtful_rates(codes: pd.DataFrame, rechecked: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """Return how often the rules rejected the inserted codes a second look made doubtful, and the rest."""
+    unsure = marked(codes, doubtful(rechecked))
+    planted = semantic_plants(codes).assign(doubtful=unsure)
+    found: dict[str, str] = {}
+    for group, part in planted.groupby("group"):
+        gone, kept = part[part["doubtful"]], part[~part["doubtful"]]
+        word = group.capitalize()
+        if len(gone) and len(kept):
+            found.update({f"Doubtful{word}N": str(len(gone)), f"Doubtful{word}Rejected": percent(gone["V3"].mean()),
+                           f"Kept{word}N": str(len(kept)), f"Kept{word}Rejected": percent(kept["V3"].mean())})
+    return found
+
+
 def _prompts() -> str:
     """Return the exact prompts in the code, so the appendix cannot drift from it."""
-    steps = {"Code generation": generate, "Mention labeling": mentions, "Language-model verifier": llm}
+    from study import evidence, panel
+    from study.verify import corrected
+
+    fixed = SimpleNamespace(SYSTEM=llm.SYSTEM, INSTRUCTIONS=corrected.INSTRUCTIONS)
+    steps: dict[str, Any] = {"Code generation": generate, "Mention labeling": mentions,
+             "Language-model verifier": llm,
+             "Language-model verifier with the corrected instructions of Section~\\ref{sec:supporting}": fixed,
+             "Passage search for the review (two models that are not verifiers in this study)": evidence,
+             "Judging by the two reviewer models of Section~\\ref{sec:pilot}": panel}
     return "".join(
         f"\\paragraph{{{name}.}}\n\\begin{{Verbatim}}[breaklines=true,fontsize=\\small]\n"
         f"System: {step.SYSTEM}\n\nUser: {step.INSTRUCTIONS.strip()}\n\\end{{Verbatim}}\n"
@@ -212,6 +237,7 @@ def build_paper(
     result = json.loads((results / "results.json").read_text())
     values = _hypotheses(result)
     texts = {"cohort": _cohort(result["cohort"])}
+    comparisons = 0
     for name, short in (("mdace", "Mdace"), ("mimiciv", "Mimic")):
         charts = pd.read_csv(tables / f"{name}_{part}_charts.csv", dtype=IDS)
         codes = by_code(pd.read_csv(tables / f"{name}_{part}_decisions.csv", dtype=IDS))
@@ -227,6 +253,7 @@ def build_paper(
         score = pd.concat(scores)
         rates = rate_table(codes, names[1:], n_boot, seed)
         groups = subgroup_rates(codes, charts, MIN_CHARTS, n_boot, seed)
+        comparisons += int(groups[["V3_sens", "V3_lost", "V5_sens", "V5_lost"]].notna().sum().sum())
         texts.update({
             f"rates_{name}": _rates(rates, names[1:]), f"scores_{name}": _scores(score),
             f"layers_{name}": _layers(results / f"layers_{name}.csv"),
@@ -255,11 +282,18 @@ def build_paper(
                     values[f"Rate{r['group'].rstrip('1').capitalize()}{WORDS[v]}"] = percent(r[v])
             for r in class_gaps(codes, "V3", n_boot, seed).to_dict("records"):
                 values.update(interval(f"Gap{r['group'].capitalize()}", r))
+            values.update(doubtful_rates(codes, read_rows(results.parent.parent / "recheck" / "mdace_test.jsonl")))
+        if name == "mimiciv":
+            valid = h2_test(natural[natural["valid"]], n_boot, seed)
+            values.update({**interval("HTwoValidGain", {"est": valid.gain.est, "lo": valid.gain.lo, "hi": valid.gain.hi}),
+                           **interval("HTwoValidSpecLoss", {"est": valid.specificity.est, "lo": valid.specificity.lo,
+                                                            "hi": valid.specificity.hi}, -1)})
         if generations is not None:
             for path in sorted(generations.glob(f"{name}_{part}_*.jsonl")):
                 rows = read_rows(path)
                 bad = sum(row["status"] != "ok" for row in rows)
                 values[f"{short}Bad{SHORT[rows[0]['model']]}"] = str(bad)
+    values["SubgroupComparisons"] = str(comparisons)
     added = results / "post_hoc.json"
     if added.exists():
         from study.paper_post_hoc import post_hoc_parts  # avoids a circular import

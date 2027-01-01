@@ -14,13 +14,16 @@ import pandas as pd
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt  # noqa: E402
 
-from study.analyze import rate, sensitivity_difference  # noqa: E402
+from study.analyze import _bootstrap, rate, sensitivity_difference  # noqa: E402
 from study.build_paper import interval, latex_table, percent  # noqa: E402
+from study.paper import tex_number  # noqa: E402
 from study.crossed import PREFIX, by_judge  # noqa: E402
 from study.run import judge_for  # noqa: E402
 from study.final import by_code, h1_block, natural_errors, semantic_plants  # noqa: E402
-from study.paper_coders import CLASSES, coder_parts  # noqa: E402
-from study.coder_review import RULES as CODER_RULES  # noqa: E402
+from study.paper_coders import CLASSES, REASONS, coder_parts  # noqa: E402
+from study.coder_review import RULES as CODER_RULES, display, label_gap  # noqa: E402
+from study.second_review import ANSWERS as ANSWER_TEXT, REASONS as REASON_TEXT  # noqa: E402
+from study.review import dotted  # noqa: E402
 from study.plant import STRUCTURAL  # noqa: E402
 from study.post_hoc import STATUS  # noqa: E402
 from study.trials import read_rows  # noqa: E402
@@ -32,7 +35,7 @@ JOIN = ["chart_id", "kind", "group", "code"]
 TRIAL = ["chart_id", "kind", "group", "target"]
 IDS = {"chart_id": str, "patient_id": str}
 RULES = (("V3", "Rules", "Rules, as tested"), ("V3c", "RulesFixed", "Rules, corrected"),
-         ("V4", "Llm", "Language model, as tested"), ("V4c", "LlmFixed", "Language model, corrected instructions"))
+         ("V4", "Llm", "Language model, as tested"), ("V4c", "LlmFixed", "Language model, corrected"))
 SHADES = ("#0072B2", "#E69F00", "#D55E00")
 
 
@@ -143,8 +146,14 @@ def _crossed_text(table: pd.DataFrame) -> str:
         for name, label in (("inserted", "Inserted errors"), ("other", "Natural errors of the other model"),
                             ("own", "Natural errors of its own"), ("reference", "Human-assigned codes")):
             rows.append([JUDGE_NAMES[row["judge"]], label, str(int(row.get(f"{name}_n", 0))),
-                         cells(row, name)])
-    return latex_table(["Judge", "Codes", "n", "Rejected, \\% (95\\% CI)"], rows, 2)
+                         cells(row, name), "---"])
+        for name, label in (("other", "Inserted minus the other model's natural errors"),
+                            ("own", "Inserted minus its own natural errors")):
+            rows.append([JUDGE_NAMES[row["judge"]], f"\\quad {label}", "", "---",
+                         percent(row[f"gap_{name}"], row[f"gap_{name}_lo"], row[f"gap_{name}_hi"]).replace(
+                             "--", " to ") if f"gap_{name}" in row and pd.notna(row[f"gap_{name}"]) else "---"])
+    return latex_table(["Judge", "Codes", "n", "Rejected, \\% (95\\% CI)", "Difference, points (95\\% CI)"],
+                       rows, 2)
 
 
 def _keep(codes: pd.DataFrame) -> pd.DataFrame:
@@ -175,14 +184,35 @@ def _corrected_parts(table: pd.DataFrame, n_boot: int, seed: int, dropped: int) 
     def cells(verifier: str) -> list[str]:
         block = blocks[verifier]
         tip = block["tipping_point"]
-        return [percent(block["planted"]), percent(block["natural"]),
-                percent(block["gap"], block["lo"], block["hi"]).replace("--", " to "),
-                percent(block["false_reject"]), "none" if tip is None else percent(tip)]
+        return [percent(block["planted"]), percent(block["natural"]), percent(block["gap"]),
+                f"{percent(block['lo'])} to {percent(block['hi'])}", percent(block["false_reject"]),
+                "none" if tip is None else percent(tip)]
 
-    text = latex_table(["Verifier", "Inserted", "Natural", "Difference (95\\% CI)",
-                        "Correct codes rejected", "Tipping point"],
+    text = latex_table(["Verifier", "Inserted", "Natural", "Difference", "95\\% CI",
+                        "Correct rejected", "Tipping point"],
                        [[label, *cells(v)] for v, _, label in RULES], 1)
     return values, text
+
+
+def corrected_changes(table: pd.DataFrame, n_boot: int, seed: int) -> dict[str, str]:
+    """Return how many verdicts each correction changed and the paired change in the difference.
+
+    The change is (corrected minus original) on inserted errors minus the same on natural errors,
+    with a 95% CI from resampling patients, so both verifiers are compared on the same lists.
+    """
+    values: dict[str, str] = {"CorrVerdicts": tex_number(len(table))}
+    for fixed, original, word in (("V3c", "V3", "Rules"), ("V4c", "V4", "Llm")):
+        changed = int((table[fixed] != table[original]).sum())
+        values[f"Corr{word}Changed"] = str(changed)
+        values[f"Corr{word}ChangedPct"] = percent(changed / len(table))
+        parts = []
+        for frame in (semantic_plants(table), natural_errors(table)):
+            parts.append(frame.assign(rejected=(frame[fixed].astype(int) - frame[original].astype(int)).astype(float)))
+        found = _bootstrap(parts, [1, -1], n_boot, seed)
+        values[f"Corr{word}Change"] = percent(found.est)
+        values[f"Corr{word}ChangeLo"] = percent(found.lo)
+        values[f"Corr{word}ChangeHi"] = percent(found.hi)
+    return values
 
 
 def seeds_parts(seeds: pd.DataFrame, natural: float) -> tuple[dict[str, str], str]:
@@ -201,19 +231,6 @@ def seeds_parts(seeds: pd.DataFrame, natural: float) -> tuple[dict[str, str], st
     return values, latex_table(["Seed", *labels, "Inserted", "Difference"], rows)
 
 
-def label_gap(share: Any, rejected: float, planted: float, natural: float) -> Any:
-    """Return inserted minus natural rejection on the genuine errors, as `tipping_point` models it.
-
-    A `share` of the natural errors are acceptable codes that the verifier rejects at `rejected`;
-    they dilute the observed rate `natural`, so the rate on genuine errors is higher. The
-    difference shrinks as the share grows; it is undefined when every natural error is acceptable.
-    """
-    share = np.asarray(share, dtype=float)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        gap = np.where(share >= 1, np.nan, planted - (natural - share * rejected) / (1 - share))
-    return float(gap) if gap.ndim == 0 else gap
-
-
 def gap_at_review(h1: Mapping[str, Any], judged: Mapping[str, float]) -> dict[str, float]:
     """Return the H1 difference at the share of natural errors the coders judged correct.
 
@@ -226,14 +243,17 @@ def gap_at_review(h1: Mapping[str, Any], judged: Mapping[str, float]) -> dict[st
 
 RULE_WORDS = {"unclear": "Unclear", "error": "Error", "correct": "Correct"}
 RULE_LABELS = {"unclear": "Unclear (the rule used)", "error": "Not documented",
-               "correct": "Correct", "three": "Settled by a third coder: two of three decide"}
+               "correct": "Correct", "three": "Settled by a third coder"}
 
 
 def rule_parts(
     review: Mapping[str, Any], h1: Mapping[str, Any], settled: Optional[Mapping[str, Any]] = None
 ) -> tuple[dict[str, str], str]:
     """Return how the review's estimates depend on what a code the coders answered differently counts as."""
-    shares = {"unclear": review["views"]["combined"]["natural_shares"], **review["rules"]}
+    shares = {"unclear": review["views"]["combined"]["natural_shares"],
+              **{rule: found["natural_shares"] for rule, found in review["rules"].items()}}
+    joints = {"unclear": review["views"]["combined"]["joint"],
+              **{rule: found["joint"] for rule, found in review["rules"].items()}}
     values: dict[str, str] = {}
     rows = []
     for rule in CODER_RULES:
@@ -242,21 +262,23 @@ def rule_parts(
         values.update({f"CoderRule{word}CorrectShare": percent(correct["est"]),
                        f"CoderRule{word}CorrectShareLo": percent(correct["lo"]),
                        f"CoderRule{word}CorrectShareHi": percent(correct["hi"])})
-        values.update(interval(f"CoderRule{word}Gap", gap_at_review(h1, correct)))
-        rows.append([RULE_LABELS[rule],
-                     percent(correct["est"], correct["lo"], correct["hi"]).replace("--", " to "),
-                     f"{values[f'CoderRule{word}Gap']} ({values[f'CoderRule{word}GapLo']} to "
-                     f"{values[f'CoderRule{word}GapHi']})"])
+        values.update(interval(f"CoderRule{word}Gap", joints[rule]))
+        values.update(interval(f"CoderRule{word}Range", gap_at_review(h1, correct)))
+        rows.append([RULE_LABELS[rule], percent(correct["est"]),
+                     f"{percent(correct['lo'])} to {percent(correct['hi'])}",
+                     values[f"CoderRule{word}Gap"],
+                     f"{values[f'CoderRule{word}GapLo']} to {values[f'CoderRule{word}GapHi']}"])
     if settled is not None:
         correct = settled["three"]["natural_shares"]["correct"]
-        values.update(interval("CoderRuleThreeGap", gap_at_review(h1, correct)))
-        rows.append([RULE_LABELS["three"],
-                     percent(correct["est"], correct["lo"], correct["hi"]).replace("--", " to "),
-                     f"{values['CoderRuleThreeGap']} ({values['CoderRuleThreeGapLo']} to "
-                     f"{values['CoderRuleThreeGapHi']})"])
+        values.update(interval("CoderRuleThreeGap", settled["three"]["joint"]))
+        values.update(interval("CoderRuleThreeRange", gap_at_review(h1, correct)))
+        rows.append([RULE_LABELS["three"], percent(correct["est"]),
+                     f"{percent(correct['lo'])} to {percent(correct['hi'])}",
+                     values["CoderRuleThreeGap"],
+                     f"{values['CoderRuleThreeGapLo']} to {values['CoderRuleThreeGapHi']}"])
     return values, latex_table(
-        ["A differing code counts as", "Natural errors judged acceptable, \\% (95\\% CI)",
-         "H1 difference at that share, points"], rows, 1)
+        ["A differing code counts as", "Acceptable, \\%", "95\\% CI", "Difference, points", "95\\% CI"],
+        rows, 1)
 
 
 def draw_labels_chart(
@@ -314,10 +336,14 @@ def draw_labels_chart(
 def _three_parts(found: Mapping[str, Any], h1: Mapping[str, Any],
                  review: Mapping[str, Any]) -> tuple[dict[str, str], str]:
     """Return the numbers and the table of the review with a third coder (amendment 3 and its note)."""
+    correct = found["three"]["natural_shares"]["correct"]
     values: dict[str, str] = {
         "CoderThreeDisputed": str(found["disputed"]), "CoderThreeThreeWay": str(found["three_way"]),
         "CoderThreeSettled": str(found["disputed"] - found["three_way"]),
-        "CoderThreeUnclearTotal": str(found["unclear_total"])}
+        "CoderThreeUnclearTotal": str(found["unclear_total"]),
+        "CoderThreeShareHalfWidth": percent((correct["hi"] - correct["lo"]) / 2)}
+    values.update(zip(("CoderThreeHumanCorrectLo", "CoderThreeHumanCorrectHi"), map(
+        percent, wilson(found["three"]["counts"]["human"]["correct"], found["three"]["counts"]["human"]["total"]))))
     views = {"third": found["third"], "three": found["three"]}
     for name, word in (("third", "Third"), ("three", "Three")):
         view = views[name]
@@ -328,13 +354,16 @@ def _three_parts(found: Mapping[str, Any], h1: Mapping[str, Any],
             values.update({f"Coder{word}Nat{label}Share": percent(shares[key]["est"]),
                            f"Coder{word}Nat{label}ShareLo": percent(shares[key]["lo"]),
                            f"Coder{word}Nat{label}ShareHi": percent(shares[key]["hi"])})
+        values.update({f"Coder{word}NatReason{rword}": str(view["counts"]["natural"]["wrong_reasons"].get(reason, 0))
+                       for reason, rword, _ in REASONS})
         inserted = view["counts"]["inserted"]["total"]
         values.update({f"Coder{word}InsError": str(inserted["error"]),
                        f"Coder{word}InsCorrect": str(inserted["correct"]),
                        f"Coder{word}InsUnclear": str(inserted["unclear"]),
                        **{f"Coder{word}Human{label}": str(view["counts"]["human"][key]) for key, label in (
                            ("error", "Error"), ("correct", "Correct"), ("unclear", "Unclear"))},
-                       **interval(f"Coder{word}Gap", gap_at_review(h1, shares["correct"]))})
+                       **interval(f"Coder{word}Gap", view["joint"]),
+                       **interval(f"Coder{word}Range", gap_at_review(h1, shares["correct"]))})
     for name, word in (("one", "One"), ("two", "Two")):
         for kind, label in (("four", "Four"), ("error", "Error")):
             got = found["agreement"][name][kind]
@@ -346,32 +375,62 @@ def _three_parts(found: Mapping[str, Any], h1: Mapping[str, Any],
                            f"Coder{word}Three{label}KappaHi": f"{got['kappa_hi']:.2f}"})
     both, third, three = review["views"]["combined"], views["third"], views["three"]
     columns = (both, third, three)
+    rows: list[list[str]] = []
 
-    def cells(pick: Any) -> list[str]:
-        return [pick(view) for view in columns]
+    def line(label: str, pick: Any) -> None:
+        rows.append([label, *(pick(view) for view in columns)])
 
-    def share(key: str) -> Any:
-        return lambda view: percent(view["natural_shares"][key]["est"], view["natural_shares"][key]["lo"],
-                                    view["natural_shares"][key]["hi"]).replace("--", " to ")
-
-    rows: list[list[str]] = [["\\emph{Natural errors (n=" + str(both["counts"]["natural"]["total"]["total"]) + ")}", "", "", ""]]
-    for key, label in (("error", "Confirmed as errors"), ("correct", "Judged correct"),
+    line("\\emph{Natural errors (n=" + str(both["counts"]["natural"]["total"]["total"]) + ")}",
+         lambda view: "")
+    for key, label in (("error", "Confirmed as errors"), ("correct", "Judged acceptable"),
                        ("unclear", "Unclear")):
-        rows.append([f"{label}, n", *cells(lambda view, key=key: str(view["counts"]["natural"]["total"][key]))])
-        rows.append([f"{label}, \\% (95\\% CI)", *cells(share(key))])
-    rows.append(["\\emph{Inserted errors confirmed as errors, n}", *cells(
-        lambda view: str(view["counts"]["inserted"]["total"]["error"]))])
-    rows.append(["\\emph{Human-assigned codes judged correct, n}", *cells(
-        lambda view: str(view["counts"]["human"]["correct"]))])
-    for name, label in (("one", "Coder 1"), ("two", "Coder 2")):
-        got = found["agreement"][name]
-        for kind, what in (("four", "four answers"), ("error", "error or not")):
-            rows.append([f"Agreement between {label} and Coder~3, {what}", "---", percent(
-                got[kind]["percent"], got[kind]["percent_lo"], got[kind]["percent_hi"]).replace("--", " to ")
-                + f"; $\\kappa$={got[kind]['kappa']:.2f} ({got[kind]['kappa_lo']:.2f} to "
-                f"{got[kind]['kappa_hi']:.2f})", "---"])
-    return values, latex_table(["", "Two coders, combined", "Coder 3 alone", "Three coders, two of three"],
-                               rows)
+        line(f"{label}, n", lambda view, key=key: str(view["counts"]["natural"]["total"][key]))
+    for key, label in (("error", "Confirmed as errors"), ("correct", "Judged acceptable"),
+                       ("unclear", "Unclear")):
+        line(f"{label}, \\%", lambda view, key=key: percent(view["natural_shares"][key]["est"]))
+        line("\\quad 95\\% CI", lambda view, key=key: f"{percent(view['natural_shares'][key]['lo'])} to "
+             f"{percent(view['natural_shares'][key]['hi'])}")
+    line("\\emph{Inserted errors confirmed as errors, n}",
+         lambda view: str(view["counts"]["inserted"]["total"]["error"]))
+    line("\\emph{Human-assigned codes judged correct, n}",
+         lambda view: str(view["counts"]["human"]["correct"]))
+    rows.append(["\\emph{Reasons given for wrong on natural errors}", "", "", ""])
+    for reason, _, label in REASONS:
+        line(f"\\quad {label}", lambda view, reason=reason: str(
+            view["counts"]["natural"]["wrong_reasons"].get(reason, 0)))
+    return values, latex_table(["", "Two coders", "Coder 3", "Three coders"], rows)
+
+
+def wilson(found: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """Return the Wilson 95% interval for a proportion."""
+    p, z2 = found / n, z * z
+    center = (p + z2 / (2 * n)) / (1 + z2 / n)
+    half = z * np.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / (1 + z2 / n)
+    return center - half, center + half
+
+
+def strata_table(found: Mapping[str, Any]) -> str:
+    """Return the natural-error strata behind the weighted shares: population, sample, and answers."""
+    names = {"gemma3:27b": "Gemma 3", "gpt-oss:20b": "gpt-oss"}
+    rows = [[names[str(r["generator"])], "Rejected" if r["rejected"] else "Accepted",
+             tex_number(int(r["population"])), str(int(r["drawn"])), str(int(r["reviewed"])),
+             str(int(r["error"])), str(int(r["correct"])), str(int(r["unclear"]))] for r in found["strata"]]
+    return latex_table(["Generator", "Verdict of the rules", "All valid natural errors",
+                        "Drawn", "Reviewed", "Confirmed as errors", "Judged acceptable", "Unclear"], rows, 2)
+
+
+def human_table(found: Mapping[str, Any]) -> str:
+    """Return the human-assigned codes with every coder's answer and reason."""
+    shown = {**display(ANSWER_TEXT), **display(REASON_TEXT)}
+    labels = {reason: label for reason, _, label in REASONS}
+    rows = []
+    for item in found["human_codes"]:
+        cells = []
+        for answer, reason in item["answers"]:
+            text = shown[answer] + (f" ({labels[reason]})" if reason in labels else "")
+            cells.append(text)
+        rows.append([dotted(item["code"]), item["title"], *cells])
+    return latex_table(["Code", "Official title", "Coder 1", "Coder 2", "Coder 3"], rows, 2)
 
 
 def _pending(names: Sequence[str], note: str) -> dict[str, str]:
@@ -404,7 +463,8 @@ def plan2_parts(
         review = json.loads(coders.read_text())
         numbers, texts["coders"] = coder_parts(json.loads(agreement.read_text()), review)
         judged = review["views"]["combined"]["natural_shares"]["correct"]
-        numbers.update(interval("CoderGapAtReview", gap_at_review(h1, judged)))
+        numbers.update(interval("CoderGapAtReview", review["views"]["combined"]["joint"]))
+        numbers.update(interval("CoderGapRange", gap_at_review(h1, judged)))
         values.update(numbers)
         if "rules" in review:
             numbers, texts["rules"] = rule_parts(review, h1, settled)
@@ -412,6 +472,8 @@ def plan2_parts(
         if settled is not None:
             numbers, texts["three"] = _three_parts(settled, h1, review)
             values.update(numbers)
+            texts["strata"] = strata_table(settled)
+            texts["human"] = human_table(settled)
         if out is not None:
             draw_labels_chart(h1, fragile, review, out / "figure2", settled)
     codes = by_code(pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS))
@@ -447,6 +509,7 @@ def plan2_parts(
         blocks.to_csv(plan2 / "paper_corrected.csv", index=False)
         numbers, texts["corrected"] = _corrected_parts(table, n_boot, seed, dropped)
         values.update(numbers)
+        values.update(corrected_changes(table, n_boot, seed))
     else:
         values.update(_pending([f"Corr{w}{n}" for _, w, _ in RULES for n in (
             "Planted", "Natural", "FalseReject", "Tip", "Gap", "GapLo", "GapHi")] + ["CorrDroppedN"],

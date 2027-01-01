@@ -31,3 +31,51 @@ Proposed codes:
 
 Judge every proposed code. Mark it supported only if the record documents that the patient has the condition during this admission, at the level of detail the code states. Mark it not supported if the condition is denied, ruled out, only in the past, only in the family, or not documented. For each supported code, copy a short exact quote from the record. For each unsupported code, leave the quote empty.
 \end{Verbatim}
+\paragraph{Language-model verifier with the corrected instructions of Section~\ref{sec:supporting}.}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You audit ICD-10-CM diagnosis codes for a hospital. You check each proposed code against the record and accept it only if the record supports it.
+
+User: <record>
+{note}
+</record>
+
+Proposed codes:
+{codes}
+
+Judge every proposed code. Mark it supported only if the record supports reporting it for this inpatient admission, at the level of detail the code states. Apply these rules:
+- A condition that was evaluated, treated, or monitored during the admission is supported, even if it resolved during the stay.
+- A code for a current condition is not supported if the condition is denied, ruled out, only in the past, or only in the family.
+- A code for a personal or family history is supported if the record documents that history.
+- A diagnosis still called probable, suspected, likely, questionable, possible, still to be ruled out, compatible with, or consistent with at discharge is supported. Exceptions that need confirmation: HIV, Zika virus, COVID-19, and influenza coded to J09 or J10.
+- An abnormal test result alone does not support a diagnosis unless the provider states its significance.
+- A condition that is not documented is not supported.
+For each supported code, copy a short exact quote from the record. For each unsupported code, leave the quote empty.
+\end{Verbatim}
+\paragraph{Passage search for the review (two models that are not verifiers in this study).}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You find passages in hospital records. You do not judge whether a code is right.
+
+User: <record>
+{record}
+</record>
+
+Diagnosis code: {code}, {title}
+
+List the numbers of all lines a reviewer should read to decide whether this code fits the patient. Include lines that name the condition or a synonym or abbreviation of it; lines that deny it, rule it out, or describe it as past; lines that state a different type, site, or severity; and its key findings, test results, and treatments. Put the most relevant lines first. Return an empty list if no line is relevant.
+\end{Verbatim}
+\paragraph{Judging by the two reviewer models of Section~\ref{sec:pilot}.}
+\begin{Verbatim}[breaklines=true,fontsize=\small]
+System: You are an experienced ICD-10-CM coding reviewer for a hospital.
+
+User: <record>
+{note}
+</record>
+
+Diagnosis code under review: {code}, {title}
+
+Decide whether this code belongs on the final code list for this admission.
+correct: the record documents that the patient has this condition or status, and nothing in the record contradicts the type, site, severity, or other detail in the code's title.
+incorrect: the condition is not documented, is denied or ruled out, is fully in the past while the title describes a current condition, belongs to someone else, or differs from the record in type, site, severity, or other detail.
+unsure: the record does not settle it.
+First give a reason in one short sentence, then the verdict.
+\end{Verbatim}

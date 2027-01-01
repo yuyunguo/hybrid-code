@@ -143,7 +143,8 @@ def review() -> tuple[dict, dict]:
              "correct": {"est": 0.1, "lo": 0.0, "hi": 0.2, "dropped": 0},
              "unclear": {"est": 0.3, "lo": 0.1, "hi": 0.5, "dropped": 0}}
     tally = {"error": 18, "correct": 2, "unclear": 9, "total": 29}
-    counts = {"natural": {"total": tally, "by_generator": {GEMMA: tally, GPT: tally}},
+    counts = {"natural": {"total": tally, "by_generator": {GEMMA: tally, GPT: tally},
+                           "wrong_reasons": {"past": 1, "wrong_detail": 2}},
               "inserted": {"total": {"error": 21, "correct": 1, "unclear": 2, "total": 24},
                            "by_class": {"unsupported": {"error": 3, "correct": 0, "unclear": 0, "total": 3},
                                         "negated": {"error": 6, "correct": 0, "unclear": 0, "total": 6},
@@ -161,7 +162,11 @@ def review() -> tuple[dict, dict]:
     generous = {"correct": {"est": 0.4, "lo": 0.2, "hi": 0.6, "dropped": 0},
                 "error": {"est": 0.5, "lo": 0.3, "hi": 0.7, "dropped": 0},
                 "unclear": {"est": 0.1, "lo": 0.0, "hi": 0.2, "dropped": 0}}
-    rules = {"error": {**share, "correct": share["correct"]}, "correct": generous}
+    joint = {"error": {"est": 0.3, "lo": 0.1, "hi": 0.5, "dropped": 0},
+             "correct": {"est": -0.1, "lo": -0.3, "hi": 0.1, "dropped": 0}}
+    rules = {"error": {"natural_shares": {**share, "correct": share["correct"]}, "joint": joint["error"]},
+             "correct": {"natural_shares": generous, "joint": joint["correct"]}}
+    views["combined"]["joint"] = {"est": 0.11, "lo": 0.03, "hi": 0.17, "dropped": 2}
     return {"agreement": agreement, "disputes": 13, "tables": tables}, {
         "views": views, "frame": frame, "rules": rules}
 
@@ -212,10 +217,13 @@ def test_unfinished_runs_stay_pending_and_the_chart_is_drawn(tmp_path: Path) -> 
     assert "\\pending{crossed run not finished}" in values["CrossGemmaGapOther"]
     assert "\\pending{corrected run not finished}" in values["CorrLlmFixedGap"]
     assert values["CoderN"] == "60" and "Crossed run not finished" in texts["crossed"]
-    assert values["CoderGapAtReviewLo"] == "7.5" and values["CoderGapAtReviewHi"] == "14.7"
-    assert values["CoderGapAtReview"] == "11.5"
-    assert values["CoderRuleCorrectCorrectShare"] == "40.0" and values["CoderRuleCorrectGap"] == "$-$4.5"
-    assert values["CoderRuleUnclearGap"] == "11.5" and "rules" in texts
+    # The interval of the difference is a joint bootstrap; the share-only range is kept beside it.
+    assert values["CoderGapAtReviewLo"] == "3.0" and values["CoderGapAtReviewHi"] == "17.0"
+    assert values["CoderGapRangeLo"] == "7.5" and values["CoderGapRangeHi"] == "14.7"
+    assert values["CoderRuleCorrectCorrectShare"] == "40.0" and values["CoderRuleCorrectGap"] == "$-$10.0"
+    # The range that varies only the share is kept beside the joint interval.
+    assert values["CoderRuleCorrectRange"] == "$-$4.5" and values["CoderRuleUnclearGap"] == "11.0"
+    assert values["CoderGapAtReview"] == "11.0" and values["CoderGapRange"] == "11.5" and "rules" in texts
     assert (tmp_path / "out" / "figure2.pdf").exists() and (tmp_path / "out" / "figure2.png").exists()
 
 
@@ -262,14 +270,21 @@ def test_a_third_coder_fills_the_three_coder_numbers_and_table(tmp_path: Path) -
             "kappa_hi": 0.8, "dropped": 0, "n": 60}
     three = {
         "disputed": 13, "three_way": 4, "unclear_total": 5,
-        "third": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"]},
-        "three": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"]},
+        "strata": [{"generator": GEMMA, "rejected": True, "population": 559, "drawn": 45, "reviewed": 7,
+                    "error": 6, "correct": 1, "unclear": 0}],
+        "human_codes": [],
+        "third": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"],
+                  "joint": {"est": 0.1, "lo": -0.1, "hi": 0.2, "dropped": 0}},
+        "three": {"counts": counts, "natural_shares": coders["views"]["combined"]["natural_shares"],
+                  "joint": {"est": 0.1, "lo": -0.1, "hi": 0.2, "dropped": 0}},
         "agreement": {"one": {"four": four, "error": four}, "two": {"four": four, "error": four}}}
     (data / "results" / "plan2" / "three.json").write_text(json.dumps(three))
     values, texts = plan2_parts(data, 100, 42)
     assert (values["CoderThreeSettled"], values["CoderThreeThreeWay"], values["CoderThreeUnclearTotal"]) == (
         "9", "4", "5")
-    assert values["CoderThreeNatCorrectShare"] == "10.0" and values["CoderThreeGap"] == "11.5"
+    assert values["CoderThreeNatCorrectShare"] == "10.0" and values["CoderThreeGap"] == "10.0"
+    assert values["CoderThreeGapLo"] == "$-$10.0" and values["CoderThreeRange"] == "11.5"
     assert values["CoderTwoThreeFourKappa"] == "0.68" and values["CoderOneThreeErrorAgree"] == "80.0"
-    assert "Settled by a third coder: two of three decide" in texts["rules"]
-    assert "Three coders, two of three" in texts["three"] and "Agreement between Coder 1 and Coder~3" in texts["three"]
+    assert "Settled by a third coder" in texts["rules"] and "95\\% CI" in texts["rules"]
+    assert "Three coders" in texts["three"] and "Judged acceptable, n & 2 & 2 & 2" in texts["three"]
+    assert "Gemma 3 & Rejected & 559 & 45 & 7" in texts["strata"] and "\\quad 95\\% CI" in texts["three"]

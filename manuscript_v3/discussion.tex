@@ -30,6 +30,7 @@ We therefore still describe the difference in H1 as one between inserted errors 
 Adding a language model did not remove the trade-off, although its size depended on the pair of models.
 On average, it caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
 Whether that trade is acceptable depends on the use: a verifier that flags codes for a human coder can afford more false alarms than one that deletes codes.
+The number of rejections a reviewer reads per error also depends on how many proposed codes are wrong, which was high for these two general-purpose models and lower for the trained classifier.
 
 \subsection{Comparison With Prior Work}
 That inserted errors can misjudge a detector is known from other tasks.
@@ -62,19 +63,21 @@ We had planned a second source to settle this, but the language models that we t
 In a small pilot sample that both of these models called wrong, the difference was reversed ($-$4.9 points) but too imprecise to interpret.
 Three certified inpatient coders from outside the study then reviewed \CoderN{} codes after the test, the third blind to the first two.
 With two coders, \CoderBothNatCorrectShare\% of the natural errors were judged acceptable (95\% CI \CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), and how their \CoderDisputes{} disagreements were read decided the result (Table~\ref{tab:rules}).
-With the third coder settling \CoderThreeSettled{} of them, \CoderThreeNatCorrectShare\% were judged acceptable (95\% CI \CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), an interval that reaches the \PostFragile\% at which the H1 interval would first include 0 and approaches the \HOneTip\% at which the difference would disappear; at that share the difference would be \CoderThreeGap{} points (\CoderThreeGapLo{} to \CoderThreeGapHi).
+With the third coder settling \CoderThreeSettled{} of them, \CoderThreeNatCorrectShare\% were judged acceptable (95\% CI \CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), an interval that reaches both the \PostFragile\% at which the H1 interval would first include 0 and the \HOneTip\% at which the difference would disappear; at that share the difference would be \CoderThreeGap{} points (\CoderThreeGapLo{} to \CoderThreeGapHi).
 The review therefore suggests that the difference may come partly from the labels, and it cannot show that it does not.
 The review has limits of its own.
-It covered \CoderNaturalN{} natural errors, so its intervals are wide.
+It covered \CoderNaturalN{} natural errors, so the interval of the share judged acceptable spans about $\pm$\CoderThreeShareHalfWidth{} points on each side of the estimate, against the 6 to 8 points planned for the larger review.
+The review was planned after the test results were known, and the two-of-three rule was added after the first two coders had answered, so its result is exploratory.
 The coders did not discuss their disagreements, as the plan had asked, and \CoderThreeThreeWay{} of the \CoderThreeDisputed{} disputes ended in a three-way split.
-They judged only \CoderBothHumanCorrect{} of \CoderHumanN{} human-assigned codes correct, so the review included no check of how well the coders read the records.
+They judged only \CoderBothHumanCorrect{} of \CoderHumanN{} human-assigned codes correct (95\% CI \CoderThreeHumanCorrectLo\% to \CoderThreeHumanCorrectHi\%), so the review included no check of how well the coders read the records; had the coders been too strict, acceptable codes would be undercounted, which would favor the difference in H1.
 The estimate also assumes that acceptable codes are rejected as often as correct codes.
 The passages shown to the coders came partly from a keyword search that shares its vocabulary with the rule-based verifier; the file warned that the list may be incomplete, and for the human-assigned codes every marked span was shown, but a code with no passage shown may still have been judged not documented more readily.
 The review narrows the uncertainty about the labels without removing it; a larger review, with the coders' accuracy checked on more human-assigned codes, would settle it.
 
 Second, some inserted codes were probably acceptable, especially historical codes for personal history or past procedures and codes for conditions that the record describes as current elsewhere.
-Leaving out the codes we could identify made the difference larger, so this problem probably led us to understate it.
+Leaving out the codes we could identify made the difference larger (\PostNoDoubtful{} points), but those codes were also rejected less often than the retained ones in every class, so part of the rise may reflect which codes were removed; we therefore cannot say whether this problem led us to understate the difference.
 However, the second search relied on a language model, and we did not search natural errors in the same way.
+The mention labeler also counted ``ruled out'' as denied, although the inpatient guidelines code a diagnosis still to be ruled out as present, so some negated insertions may have been reportable codes.
 
 Third, the result depends on which errors are inserted.
 The unsupported class contributed most, and it is easy for this verifier almost by design, because both the insertion method and the verifier look for wording in the record.
@@ -95,6 +98,7 @@ Sixth, both datasets come from one US hospital, and we tested two open-weight mo
 Results may differ in outpatient care, at other institutions, and with other models.
 Billing codes may also rest on documents other than the discharge summary, which was all the verifiers saw on MIMIC-IV, so some correct codes may have had no support in the text they read.
 
+Codes were also judged as an unordered set, so the choice of principal diagnosis and the sequencing of codes, which drive payment, lie outside this study.
 Finally, the analysis plan was fixed before the test but was not publicly registered, and pilot data informed several choices (Section~\ref{sec:pilot}).
 
 \subsection{Conclusions}

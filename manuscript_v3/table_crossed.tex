@@ -1,14 +1,18 @@
-\begin{tabular}{llrr}
+\begin{tabular}{llrrr}
 \hline
-Judge & Codes & n & Rejected, \% (95\% CI) \\
+Judge & Codes & n & Rejected, \% (95\% CI) & Difference, points (95\% CI) \\
 \hline
-Gemma 3 & Inserted errors & 759 & 70.2 (67.2 to 73.2) \\
-Gemma 3 & Natural errors of the other model & 932 & 23.6 (20.8 to 26.6) \\
-Gemma 3 & Natural errors of its own & 1667 & 30.8 (28.4 to 33.3) \\
-Gemma 3 & Human-assigned codes & 2632 & 6.9 (5.9 to 7.9) \\
-gpt-oss & Inserted errors & 759 & 85.0 (82.4 to 87.6) \\
-gpt-oss & Natural errors of the other model & 1667 & 62.2 (59.2 to 65.2) \\
-gpt-oss & Natural errors of its own & 932 & 55.7 (51.5 to 59.7) \\
-gpt-oss & Human-assigned codes & 2632 & 29.2 (25.6 to 32.9) \\
+Gemma 3 & Inserted errors & 759 & 70.2 (67.2 to 73.2) & --- \\
+Gemma 3 & Natural errors of the other model & 932 & 23.6 (20.8 to 26.6) & --- \\
+Gemma 3 & Natural errors of its own & 1667 & 30.8 (28.4 to 33.3) & --- \\
+Gemma 3 & Human-assigned codes & 2632 & 6.9 (5.9 to 7.9) & --- \\
+Gemma 3 & \quad Inserted minus the other model's natural errors &  & --- & 46.6 (42.8 to 50.4) \\
+Gemma 3 & \quad Inserted minus its own natural errors &  & --- & 39.4 (35.4 to 43.4) \\
+gpt-oss & Inserted errors & 759 & 85.0 (82.4 to 87.6) & --- \\
+gpt-oss & Natural errors of the other model & 1667 & 62.2 (59.2 to 65.2) & --- \\
+gpt-oss & Natural errors of its own & 932 & 55.7 (51.5 to 59.7) & --- \\
+gpt-oss & Human-assigned codes & 2632 & 29.2 (25.6 to 32.9) & --- \\
+gpt-oss & \quad Inserted minus the other model's natural errors &  & --- & 22.8 (18.9 to 26.8) \\
+gpt-oss & \quad Inserted minus its own natural errors &  & --- & 29.3 (24.7 to 33.9) \\
 \hline
 \end{tabular}

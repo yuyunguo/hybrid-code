@@ -12,17 +12,20 @@
 \supptable{Codes rejected by patient group on MDACE, \% (95\% CI). ``Errors rejected'' is the share of natural errors that are valid codes and were rejected, and ``correct rejected'' is the share of correct codes rejected. Rule = rule-based verifier; Comb = combined verifier. Codes of both generators are pooled. Dashes mark groups with fewer than 20 records.}{subgroupsmdace}{table_subgroups_mdace}
 \supptable{Codes rejected by patient group on MIMIC-IV, \% (95\% CI). Columns are as in Table~\ref{tab:subgroupsmdace}.}{subgroupsmimic}{table_subgroups_mimiciv}
 \supptable{Post hoc analyses of the difference between inserted and natural errors on MDACE, percentage points (95\% CI). Unless stated, each row repeats the main comparison for the rule-based verifier (\HOneGap{} points).}{posthoc}{table_post_hoc}
+\supptable{Review of \CoderN{} codes by two certified inpatient coders from outside the study. ``Combined'' keeps an answer both gave and counts a code they answered differently as unclear. Shares are weighted to all valid natural errors of both generators, with equal weight, with 95\% CIs from 10,000 bootstrap samples of patients.}{coders}{table_coders}
+\supptable{Ten new random draws of inserted errors, judged by the unchanged rule-based verifier. Rates are percentages of codes rejected, with each error class weighted equally in the total. The difference is inserted minus natural errors in percentage points; the natural rate of \SeedsNatural\% is that of the main analysis. The differences are point estimates without intervals.}{seeds}{table_seeds}
+\supptable{Each model as judge of every code list, with the original instructions. Rates are percentages of codes rejected, with 95\% CIs; differences are inserted minus natural errors in percentage points with 95\% CIs. A judge's ``own'' natural errors are the codes it proposed itself.}{crossed}{table_crossed}
+\supptable{Original and corrected verifiers on the same MDACE code lists, which leave out \CorrDroppedN{} inserted codes for personal history or past procedures. Rates are percentages; the difference is inserted minus natural errors in percentage points with 95\% CI. The tipping point is the share of natural errors that would have to be acceptable codes to erase the difference.}{corrected}{table_corrected}
+\supptable{Natural errors by generator and verdict of the rule-based verifier: all valid natural errors of the test set, the codes drawn for review, the codes the three coders judged, and the three coders' answers (two of three). Each stratum's weight in the review's shares is its count in the third column divided by the generator's total.}{strata}{table_strata}
+\supptable{The \CoderHumanN{} human-assigned codes with the answer and reason of each of the three coders.}{human}{table_human}
 \clearpage
 \section{Model Settings}
 \label{sec:settings}
 All language models ran in Ollama on a local server with temperature 0, seed 42, a context window of 32,768 tokens, a limit of 3,000 output tokens, and a required JSON format.
 Gemma~3 was \texttt{gemma3:27b} (digest \texttt{a418f5838eaf7fe2}), and gpt-oss was \texttt{gpt-oss:20b} (digest \texttt{17052f91a42e9793}) with reasoning effort set to low.
 Phi-4 was \texttt{phi4:latest} (digest \texttt{ac896e5b8b34a1f4}, read after the study).
-The two reviewer models of Section~\ref{sec:pilot} were:
-\begin{itemize}
-\item \texttt{qwen3.8:latest}
-\item \texttt{llama3.1:8b-instruct-q8\_0}
-\end{itemize}
+The server ran Ollama 0.40.8 on a workstation with an Intel Xeon W-2145 processor. \pending{Name the graphics processor.}
+The two reviewer models of Section~\ref{sec:pilot} and of the passage search were \texttt{qwen3.8:latest} (digest \texttt{22130167c4c2}, 27B parameters) and \texttt{llama3.1:8b-instruct-q8\_0} (digest \texttt{b158ded76fa0}, 8B parameters).
 None of the models was trained or fine-tuned for this study.
 \section{Prompts}
 \label{sec:prompts}

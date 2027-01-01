@@ -9,9 +9,10 @@ import pandas as pd
 import pytest
 
 from study.coder_review import (
-    Agreement, agreement, combined, cross_table, disputes, kappa, natural_shares, read_csv_answers,
-    save_first, settled, settled_counts,
+    Agreement, agreement, combined, cross_table, disputes, joint_gap, kappa, label_gap, natural_shares,
+    read_csv_answers, save_first, settled, settled_counts, share_judged,
 )
+from study.final import by_group, natural_errors, semantic_plants
 from study.coder_settle import read_settlement, titles_from_workbook, write_settlement
 from study.confirm_sample import Draw, Stratum
 from study.review import dotted
@@ -206,7 +207,11 @@ def test_settled_counts_by_stratum_and_reason() -> None:
     assert counts["natural"]["by_generator"] == {"m1": ten, "m2": ten}
     assert counts["wrong_reasons"] == {}
     final[("900000", "J189")] = ("wrong", "past")
-    assert settled_counts(final, DRAWS)["wrong_reasons"] == {"past": 1}
+    final[("900004", "I10")] = ("wrong", "denied")
+    counts = settled_counts(final, DRAWS)
+    assert counts["wrong_reasons"] == {"denied": 1, "past": 1}
+    # J189 is a natural error of m1; I10 is a human-assigned code.
+    assert counts["natural"]["wrong_reasons"] == {"past": 1}
     with pytest.raises(ValueError, match="no settled answer"):
         settled_counts({key: value for key, value in final.items() if key != ("900000", "E118")}, DRAWS)
 
@@ -233,3 +238,42 @@ def test_titles_come_from_the_workbook_given_to_the_coders(tmp_path: Path) -> No
     assert titles_from_workbook(path, DRAWS) == TITLES
     with pytest.raises(ValueError, match="order"):
         titles_from_workbook(path, [DRAWS[1], DRAWS[0], *DRAWS[2:]])
+
+
+def test_joint_gap_resamples_both_the_rates_and_the_share() -> None:
+    import pandas as pd
+    from dataclasses import asdict
+    rows = []
+    for n in range(12):
+        patient, chart = f"p{n}", f"c{n}"
+        for cls in ("unsupported", "negated", "historical", "specificity"):
+            rows.append(dict(patient_id=patient, chart_id=chart, kind="planted", group=cls, code=f"{cls[:3]}1.9",
+                             correct=False, valid=True, V3=cls != "specificity"))
+        rows += [dict(patient_id=patient, chart_id=chart, kind="natural", group="m1", code="I10", correct=False,
+                      valid=True, V3=n % 3 == 0),
+                 dict(patient_id=patient, chart_id=chart, kind="natural", group="m1", code="E118", correct=False,
+                      valid=True, V3=False),
+                 dict(patient_id=patient, chart_id=chart, kind="natural", group="m2", code="K219", correct=False,
+                      valid=True, V3=n % 2 == 0),
+                 dict(patient_id=patient, chart_id=chart, kind="natural", group="m2", code="I10", correct=True,
+                      valid=True, V3=False)]
+    codes = pd.DataFrame(rows)
+    draws = [Draw("c0", "I10", (Stratum("natural", "m1", True),)), Draw("c1", "E118", (Stratum("natural", "m1", False),)),
+             Draw("c2", "K219", (Stratum("natural", "m2", True),)), Draw("c3", "E118", (Stratum("natural", "m1", False),)),
+             Draw("c5", "K219", (Stratum("natural", "m2", False),))]
+    final = {("c0", "I10"): ("correct", None), ("c1", "E118"): ("not_documented", None),
+             ("c2", "K219"): ("wrong", "past"), ("c3", "E118"): ("correct", None),
+             ("c5", "K219"): ("correct", None)}
+    got = joint_gap(codes, draws, final, 300, 42)
+    # The point estimate is the gap at the weighted share that share_judged reports.
+    answers = {key: value[0] for key, value in final.items()}
+    share = share_judged(codes, draws, answers, "natural", frozenset({"correct"}), 100, 42).est
+    # Each stratum is weighted by its share of all codes: m1 gives (20/24)(1/2) + (4/24)(1); m2 gives (6/12)(1).
+    assert share == pytest.approx((20 / 24 / 2 + 4 / 24 + 6 / 12) / 2)
+    assert got.est == pytest.approx(label_gap(share, by_group(codes[codes["correct"]], "V3"),
+                                              by_group(semantic_plants(codes), "V3"),
+                                              by_group(natural_errors(codes), "V3")))
+    assert got.lo <= got.est <= got.hi and got.dropped < 300
+    # Resampling the rates too makes the interval no narrower than varying the share alone.
+    assert got.hi - got.lo >= 0.05
+    assert set(asdict(got)) == {"est", "lo", "hi", "dropped"}

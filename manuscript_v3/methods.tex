@@ -6,7 +6,7 @@ We tested whether programs that check automated ICD-10-CM codes (\emph{verifiers
 Each verifier read a hospital record and a list of proposed codes, and it accepted or rejected each code.
 We called a rejection of a wrong code a detection.
 A code was \emph{valid} if it was billable in an edition of ICD-10-CM that applied to the record, as described below.
-Sensitivity was the share of wrong codes rejected, and specificity was the share of correct codes accepted.
+Sensitivity was the share of wrong codes rejected, and specificity was the share of correct codes accepted; a correct code is one that matches the record's reference codes, and the reference codes are not verified beyond that.
 
 The hypotheses, outcome definitions, and statistical tests were fixed in a written plan before any test record was opened.
 A SHA-256 hash of the plan was saved, and the study program refuses to open test records if the plan changes.
@@ -14,7 +14,7 @@ The plan was not deposited in a public registry.
 Section~\ref{sec:pilot} lists the decisions that pilot data informed.
 
 \subsection{Data}
-We used two datasets of deidentified records from one academic medical center in Boston, Massachusetts (Table~\ref{tab:data}).
+We used two datasets of deidentified records from one academic medical center in Boston, Massachusetts.
 
 \textbf{MDACE} contains MIMIC-III (version 1.4) inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
 We used all 302 inpatient records with ICD-10-CM codes.
@@ -30,27 +30,15 @@ Its patients were admitted through the emergency department or to an intensive c
 Admissions coded in both ICD-9 and ICD-10 were excluded.
 Because the dates in MIMIC-IV are shifted, we knew only a range of years for each admission, and we counted a code as valid if any edition in that range contained it.
 
+MDACE served the test of inserted against natural errors, with 53 pilot records and 249 test records; MIMIC-IV served the test of the combined verifier, with 400 pilot records and 500 test records (Section~\ref{sec:outcomes}).
 The two datasets may share patients, so neither is an external validation of the other.
 
-\begin{table}[ht]
-\centering
-\caption{Datasets and their use.}
-\label{tab:data}
-\begin{tabular}{llll}
-\hline
-Dataset & Pilot records & Test records & Purpose \\
-\hline
-MDACE & 53 & 249 & Inserted vs natural errors (H1) \\
-MIMIC-IV & 400 & 500 & Combined verifier (H2) \\
-\hline
-\end{tabular}
-\end{table}
 
 \subsection{Natural Errors}
 We chose two open-weight language models that could run locally, so that no record text left our machines.
 These models, Gemma~3 (27B)~\cite{gemma3} and gpt-oss (20B)~\cite{gptoss}, proposed diagnosis codes for each record.
 Both ran on a local server with temperature 0, a fixed seed, and a required JSON format; Section~\ref{sec:settings} lists the settings.
-For the language models, records longer than 70,670 characters were cut at that length to fit the models' context. This affected one MDACE test record and no MIMIC-IV test record. The rules always read the full record.
+For the language models, records longer than 70,670 characters were cut at that length to fit the models' context (a window of 32,768 tokens less 3,000 reserved for the reply and 1,500 for the instructions, at about 2.5 characters per token). This affected one MDACE test record and no MIMIC-IV test record. The rules always read the full record.
 A \emph{natural error} was a proposed code that was not among the record's reference codes.
 It is therefore a disagreement with human coders, not proof of a mistake.
 
@@ -73,7 +61,7 @@ Structural errors served as positive controls, because the rule-based verifier h
 Class & How the wrong code was made \\
 \hline
 \multicolumn{2}{l}{\emph{Semantic}} \\
-Wrong specificity & A reference code was replaced by a valid code that differs only in its last character. The two codes may differ in detail, such as the side of the body, or name related but different conditions. \\
+Wrong specificity & A reference code was replaced by a valid code that differs only in its last character. The two codes may differ in detail, such as the side of the body, or name related but different conditions. The class is a wrong detail at the same level, not an unspecified code where the record supports more detail. \\
 Negated & A code was added for a condition that the record denies at a randomly chosen mention. \\
 Historical & A code was added for a condition that the record describes as over at a randomly chosen mention. \\
 Unsupported & A valid code, drawn in proportion to its frequency in MDACE, was added when the record did not contain the wording that annotators had marked for it. This search covered wording of 5 to 60 characters. \\
@@ -104,10 +92,11 @@ Because of how the judging models were assigned, differences between inserted an
 The rule-based verifier, used for the primary hypothesis, is not affected.
 
 \subsection{Outcomes and Hypotheses}
+\label{sec:outcomes}
 \textbf{H1 (primary).} On MDACE, the rule-based verifier rejects a larger share of inserted semantic errors than of natural errors.
 Natural errors that are not valid codes were left out of this comparison, because inserted semantic errors are always valid codes; we report them separately.
 A valid code here is one that is billable in the 2022 edition.
-The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally.
+The estimate is the difference in mean rejection rates, with the four error classes weighted equally and the two generators weighted equally; codes are pooled within a class or generator, so a record with many natural errors contributes more than one with few.
 
 \textbf{H2.} On MIMIC-IV, the combined verifier rejects more natural errors than the rule-based verifier and loses less than 5 percentage points of specificity.
 This comparison included all natural errors, whether or not the code was valid.
@@ -119,13 +108,13 @@ Descriptive outcomes were rejection rates by error class and generator, the H1 c
 We also report results by age, sex, race and ethnicity, and record length, showing only counts for groups with fewer than 20 records.
 
 \subsection{Statistical Analysis}
-We computed 95\% CIs from 10,000 bootstrap samples of patients, with the same patients resampled in both arms of a comparison.
+We computed 95\% CIs as percentile intervals from 10,000 bootstrap samples of patients (seed 42), with the same patients resampled in both arms of a comparison.
 \textit{P} values used the bootstrap standard error and a normal approximation, and the Holm method adjusted them for the two hypotheses.
 H1 was supported if the difference was positive and its adjusted \textit{P} value was below .05.
 H2 was supported if the CI for the gain in sensitivity was above 0, the lower limit for the change in specificity was above $-5$ points, and the adjusted \textit{P} value was below .05; this \textit{P} value was the larger of those for no gain in sensitivity and for a loss of 5 points or more.
 A code for which a verifier gave no readable answer counted as not rejected.
 
-With 249 records, pilot variance gave an expected 95\% CI of about $\pm$3.5 points for H1 and 80\% power to detect a true difference of 5.0 points.
+With 249 records, pilot variance gave an expected 95\% CI of about $\pm$3.5 points for H1 and 80\% power to detect a true difference of 5.0 points (two-sided test, without the Holm adjustment).
 
 Because natural errors are disagreements and not proven mistakes, some may be acceptable codes that human coders left out.
 A verifier should accept such codes, which would lower its apparent sensitivity to natural errors.
@@ -135,7 +124,7 @@ For H2, we repeated the analysis without records that had an unreadable verifier
 
 After seeing the test results, we added the following post hoc analyses, which were not adjusted for multiple comparisons.
 We compared each class of inserted error with natural errors, repeated H1 with one or two classes left out, repeated it with natural errors that were not valid codes, and reported H2 for each generator.
-We also found the share of acceptable codes at which the 95\% CI for the H1 difference would first include 0.
+We also found, by bisection, the largest share of acceptable codes at which the 95\% CI for the H1 difference still includes 0, recomputing the interval at each share with acceptable codes assumed to be rejected as often as correct codes.
 
 A review of the study code after the test showed that some inserted codes might not be errors.
 Inserted historical codes included codes for personal history or past procedures (categories Z85 to Z87, Z90, and Z98), which are often the right codes for a past condition.
@@ -150,7 +139,7 @@ Pilot data informed five decisions, all made before the test records were opened
 \begin{enumerate}
 \item H1 compares valid codes only.
 \item For the negated and historical classes, we labeled a mention of every candidate condition, because a limit of 25 conditions per record yielded too few historical errors.
-\item The language-model verifier may quote the record inexactly. A preset rule chose the 70\% cutoff on 100 pilot records. With this cutoff, the combined verifier lost 6.5 percentage points of specificity on those records and 11.7 points on 100 other pilot records, relative to the rule-based verifier.
+\item The language-model verifier may quote the record inexactly. A preset rule chose the 70\% cutoff on the first 100 of the 300 tuning records. With this cutoff, the combined verifier lost 6.5 percentage points of specificity on those records and 11.7 points on the 100 pilot records not used for tuning, relative to the rule-based verifier.
 \item We planned to confirm the inserted and natural errors with a second source. Two other language models (Qwen 3.8 (27B) and Llama 3.1 (8B)) reviewed codes first from whole records and then from excerpts, and both methods failed preset accuracy tests. With excerpts, both models accepted only 50\% of 207 codes that human coders had assigned, compared with the preset minimum of 90\%. We therefore report these reviews as a failed check and base no claim on them. The two reviewer models agreed that a code was wrong for 70\% to 90\% of inserted codes, depending on the class. Among pilot codes that both reviewer models called wrong, the rule-based verifier rejected inserted errors 4.9 percentage points less often than natural errors, with a very wide 95\% CI ($-$34.5 to 29.2; 63 inserted and 19 natural codes).
 \item Because no second source was available, H1 compares inserted errors with disagreements with human coders, not with confirmed mistakes.
 \end{enumerate}
@@ -175,7 +164,7 @@ Each amendment was written before the analysis it changed was run.
 A third amendment, sealed before any third answer was seen, added a third coder to settle the disputed codes by a two-of-three rule; it prescribed a workbook with the disputed codes only, and the coder received the full workbook instead, which is recorded in a dated note beside it.
 
 \textbf{Sample.} The draw gave \ReviewDrawnN{} codes from \ReviewDrawnRecords{} records; a code that both generators proposed was drawn for two strata, and every stratum had enough codes.
-The \CoderN{} reviewed codes, from \CoderRecords{} records, are a random subset of them: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
+The \CoderN{} reviewed codes, from \CoderRecords{} records, are a simple random subset of them, listed with the records in random order and the codes of a record together: \CoderNaturalN{} valid natural errors, \CoderInsertedN{} inserted errors, and \CoderHumanN{} human-assigned codes.
 
 \textbf{What the coders saw.} A spreadsheet listed each code with its official title and a neutral number for its record.
 A separate offline file held the full record, the other billable codes of the code's category, and passages found by a keyword search and by two language models that are not verifiers in this study (Qwen 3.8 (27B) and Llama 3.1 (8B)).
@@ -189,7 +178,7 @@ For ``wrong'' they also chose a reason: wrong detail within the right condition,
 
 \textbf{Coding rules.} The instructions paraphrased four rules from the ICD-10-CM Official Guidelines for Coding and Reporting, fiscal year 2022~\cite{guidelines2022}.
 A condition that was evaluated, treated, or monitored during the admission is reportable, also when it was treated and resolved during the stay; a condition from an earlier episode with no bearing on the stay is not.
-Personal and family history codes are acceptable when the history is documented and bears on care or risk.
+Personal and family history codes are acceptable when the history is documented and bears on care or risk (the guideline's wording is that the history ``has an impact on current care or influences treatment'').
 In an inpatient record, a diagnosis still called probable, suspected, or similar at discharge is coded as present, except for human immunodeficiency virus (HIV), Zika virus, coronavirus disease 2019 (COVID-19), and influenza coded to J09 or J10.
 An abnormal test result is not coded unless the provider states its clinical significance.
 The records follow several editions of the code book; the instructions named the edition of the rules.
@@ -201,7 +190,9 @@ They are not named, at their request.
 
 \textbf{Analyses.} All analyses are descriptive.
 We computed percent agreement and Cohen $\kappa$~\cite{cohen1960} over the four answers and over error (wrong or not documented) against not error, with 95\% CIs from 10,000 bootstrap samples of patients.
-For the natural errors we report the share confirmed as errors, judged correct, and unclear, as raw counts and as shares weighted to all valid natural errors of both generators, with 95\% CIs from the same bootstrap.
+For the natural errors we report the share confirmed as errors, judged correct, and unclear, as raw counts and as shares weighted to all valid natural errors of both generators: within each generator and each verdict of the rule-based verifier, the share of reviewed codes with an answer is multiplied by the stratum's share of all valid natural errors of that generator, and the two generators are weighted equally (Table~\ref{tab:strata}).
+Intervals come from the same bootstrap; samples without a value are dropped and counted.
+The difference in H1 at a given share is computed for each bootstrap sample with that sample's rates and share, so its interval carries the uncertainty of both.
 We report the inserted errors confirmed as errors, overall and by class; the human-assigned codes judged correct; and the reasons given for ``wrong.''
 Each analysis is given for each coder alone and for the two answers combined.
 Combined means that an answer both coders gave stands, and that a code they answered differently is unclear.
@@ -219,7 +210,7 @@ Gemma~3 and gpt-oss therefore judged every code list with the original instructi
 Verdicts already given in the main study were reused; only the lists a model had not judged were run again.
 For each judge we report the share rejected of inserted errors, of the other generator's natural errors, of its own natural errors, and of human-assigned codes, and the inserted-minus-natural difference for the other generator's codes and for its own.
 
-\textbf{Ten new sets of inserted errors.} We inserted errors again with ten other random seeds in place of the study's seed, judged them with the unchanged rule-based verifier, and report the H1 difference for each seed, its mean, and its range.
+\textbf{Ten new sets of inserted errors.} We inserted errors again with ten other random seeds (1 to 10) in place of the study's seed (42), judged them with the unchanged rule-based verifier, and report the H1 difference for each seed, its mean, and its range.
 The classes and the labeled mentions stayed the same; only the random choice of codes and mentions changed, so the experiment shows how much that choice matters, not how robust the result is to other ways of inserting errors.
 
 \textbf{Corrected rules and instructions.} From the official guidelines we chose three corrections~\cite{guidelines2022}.

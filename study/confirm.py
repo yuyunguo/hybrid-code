@@ -1,4 +1,5 @@
 """Rejection rates among codes a physician confirmed as errors (analysis plan 2)."""
+import math
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 
@@ -107,6 +108,8 @@ def _sensitivity(groups: Sequence[_Group], weights: np.ndarray) -> np.ndarray:
 
 def _interval(draws: np.ndarray) -> tuple[float, float, int]:
     good = draws[np.isfinite(draws)]
+    if not len(good):
+        return math.nan, math.nan, len(draws)
     lo, hi = np.percentile(good, [2.5, 97.5])
     return float(lo), float(hi), len(draws) - len(good)
 
