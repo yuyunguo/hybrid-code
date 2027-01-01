@@ -18,11 +18,11 @@ Such errors turn on whether a condition is current, reportable, or coded at the 
 A review of errors left in another coding system fits this account: 22\% were adjacent or overly specific codes, and 16\% confused past with active conditions~\cite{qiu}.
 We did not classify natural errors by type, so this explanation remains to be tested.
 
-After the test, two certified inpatient coders from outside the study reviewed a random sample of \CoderN{} codes to estimate how many natural errors were acceptable codes.
-In the combined answers, \CoderBothNatErrorShare\% of the natural errors were confirmed as errors, \CoderBothNatCorrectShare\% were judged acceptable, and \CoderBothNatUnclearShare\% were left unclear, because the coders disagreed on many codes.
-The share judged acceptable lies below the \PostFragile\% and \HOneTip\% thresholds (Figure~\ref{fig:labels}), and at that share the difference would remain.
+After the test, three coders from outside the study reviewed a random sample of \CoderN{} codes to estimate how many natural errors were acceptable codes.
+By two of three, \CoderThreeNatErrorShare\% of the natural errors were confirmed as errors, \CoderThreeNatCorrectShare\% were judged acceptable, and \CoderThreeNatUnclearShare\% were left unclear.
+The interval of the share judged acceptable reaches the \PostFragile\% and \HOneTip\% thresholds (Figure~\ref{fig:labels}), and at that share the difference would be \CoderThreeGap{} points, with an interval that includes 0.
 The review was small, however, and the coders judged few of the human-assigned codes correct.
-We therefore still describe the difference in H1 as one between inserted errors and disagreements with human coders, a difference that may come partly from mislabeled natural errors.
+We therefore still describe the difference in H1 as one between inserted errors and disagreements with human coders, which may come partly from mislabeled natural errors.
 
 Adding a language model did not remove the trade-off, although its size depended on the pair of models.
 On average, it caught more natural errors, but it also rejected more correct codes than our preset margin allowed.
@@ -57,16 +57,15 @@ First, natural errors were disagreements with human coders, and human coders mis
 If about one-third of these codes were acceptable, the difference in H1 would disappear, and at about one-quarter it would no longer be statistically clear.
 We had planned a second source to settle this, but the language models that we tested as judges failed preset accuracy checks.
 In a small pilot sample that both of these models called wrong, the difference was reversed ($-$4.9 points) but too imprecise to interpret.
-Two certified inpatient coders from outside the study then reviewed \CoderN{} codes after the test.
-In the combined answers, \CoderBothNatCorrectShare\% of the natural errors were judged acceptable (95\% CI \CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), below both values.
+Three certified inpatient coders from outside the study then reviewed \CoderN{} codes after the test, the third blind to the first two.
+With two coders, \CoderBothNatCorrectShare\% of the natural errors were judged acceptable (95\% CI \CoderBothNatCorrectShareLo\% to \CoderBothNatCorrectShareHi\%), and how their \CoderDisputes{} disagreements were read decided the result (Table~\ref{tab:rules}).
+With the third coder settling \CoderThreeSettled{} of them, \CoderThreeNatCorrectShare\% were judged acceptable (95\% CI \CoderThreeNatCorrectShareLo\% to \CoderThreeNatCorrectShareHi\%), an interval that reaches the \PostFragile\% at which the H1 interval would first include 0 and approaches the \HOneTip\% at which the difference would disappear; at that share the difference would be \CoderThreeGap{} points (\CoderThreeGapLo{} to \CoderThreeGapHi).
+The review therefore suggests that the difference may come partly from the labels, and it cannot show that it does not.
 The review has limits of its own.
 It covered \CoderNaturalN{} natural errors, so its intervals are wide.
-The coders disagreed on \CoderDisputes{} of \CoderN{} codes, and every disagreement counts as unclear, which is why \CoderBothNatUnclearShare\% of the natural errors are unclear.
-They did not discuss their disagreements, as the plan had asked.
+The coders did not discuss their disagreements, as the plan had asked, and \CoderThreeThreeWay{} of the \CoderThreeDisputed{} disputes ended in a three-way split.
 They judged only \CoderBothHumanCorrect{} of \CoderHumanN{} human-assigned codes correct, so the review included no check of how well the coders read the records.
 The estimate also assumes that acceptable codes are rejected as often as correct codes.
-How the differing codes are read decides the result: if they were all acceptable codes, \CoderRuleCorrectCorrectShare\% of the natural errors would be acceptable and the difference would be gone (\CoderRuleCorrectGap{} points); if they were not, it would remain (\CoderRuleUnclearGap{} points).
-The review cannot tell which reading is right, and this is the strongest reason it leaves the labels unconfirmed.
 The passages shown to the coders came partly from a keyword search that shares its vocabulary with the rule-based verifier; the file warned that the list may be incomplete, and for the human-assigned codes every marked span was shown, but a code with no passage shown may still have been judged not documented more readily.
 The review narrows the uncertainty about the labels without removing it; a larger review, with the coders' accuracy checked on more human-assigned codes, would settle it.
 
@@ -98,5 +97,5 @@ Finally, the analysis plan was fixed before the test but was not publicly regist
 \subsection{Conclusions}
 Among valid codes, this rule-based verifier caught inserted ICD-10-CM coding errors more often than codes on which language models disagreed with human coders.
 In post hoc analyses, the advantage came mainly from unsupported and negated codes, and ten new sets of inserted errors gave differences of \SeedsMinGap{} to \SeedsMaxGap{} points.
-A review by two outside coders judged few natural errors acceptable, but only \CoderN{} codes were reviewed and \CoderBothNatUnclearShare\% of the natural errors were left unclear, so the labels remain unconfirmed.
+A review by three certified inpatient coders judged \CoderThreeNatCorrectShare\% of the sampled natural errors acceptable codes, with an interval that reaches the shares at which the difference would disappear or would no longer be statistically clear; it covered only \CoderN{} codes.
 Verifiers should be tested on natural errors, with results shown by error class and with the cost in correct codes, before their safety benefits are claimed.

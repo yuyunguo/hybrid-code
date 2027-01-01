@@ -259,8 +259,16 @@ def rule_parts(
          "H1 difference at that share, points"], rows, 1)
 
 
-def draw_labels_chart(h1: Mapping[str, Any], fragile: float, coders: Mapping[str, Any], path: Path) -> None:
-    """Draw the H1 difference for every mix of label assumptions, with the coders' estimate (plan 2, D)."""
+def draw_labels_chart(
+    h1: Mapping[str, Any], fragile: float, coders: Mapping[str, Any], path: Path,
+    settled: Optional[Mapping[str, Any]] = None,
+) -> None:
+    """Draw the H1 difference for every mix of label assumptions, with the review's estimates (plan 2, D).
+
+    Without a third coder, the band is the two-coder combined share judged acceptable. With one,
+    the band is the three-coder share (two of three), the two-coder share is a dashed line, and
+    the ticks are the shares each of the three coders judged acceptable alone.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     shares = np.linspace(0, 0.5, 251)
     fig, axis = plt.subplots(figsize=(5.6, 3.8))
@@ -275,15 +283,23 @@ def draw_labels_chart(h1: Mapping[str, Any], fragile: float, coders: Mapping[str
                  label="Difference would disappear")
     axis.axvline(100 * fragile, color="0.3", linestyle=":", linewidth=1.0,
                  label="95\\% CI would first include 0".replace("\\%", "%"))
-    judged = coders["views"]["combined"]["natural_shares"]["correct"]
-    axis.axvspan(100 * judged["lo"], 100 * judged["hi"], color="#009E73", alpha=0.18,
-                 label="Share judged correct by both coders (95% CI)")
-    axis.axvline(100 * judged["est"], color="#009E73", linewidth=1.6)
+    two = coders["views"]["combined"]["natural_shares"]["correct"]
+    band = settled["three"]["natural_shares"]["correct"] if settled else two
+    axis.axvspan(100 * band["lo"], 100 * band["hi"], color="#009E73", alpha=0.18,
+                 label="Share judged acceptable by three coders (95\\% CI)".replace("\\%", "%")
+                 if settled else "Share judged acceptable by both coders (95\\% CI)")
+    axis.axvline(100 * band["est"], color="#009E73", linewidth=1.6)
+    if settled:
+        axis.axvline(100 * two["est"], color="#009E73", linestyle="--", linewidth=1.0,
+                     label="Two coders combined")
+        alone = [view["natural_shares"]["correct"]["est"] for view in (
+            coders["views"]["JD"], coders["views"]["NS"], settled["third"])]
+    else:
+        alone = [coders["views"][name]["natural_shares"]["correct"]["est"] for name in ("JD", "NS")]
     # Each coder's own estimate is a tick under the axis, not a point on the zero line.
-    for name, mark in (("JD", "|"), ("NS", "|")):
-        axis.plot(100 * coders["views"][name]["natural_shares"]["correct"]["est"], -0.035, mark,
-                  color="#009E73", markersize=9, markeredgewidth=1.6, clip_on=False,
-                  transform=axis.get_xaxis_transform())
+    for share in alone:
+        axis.plot(100 * share, -0.035, "|", color="#009E73", markersize=9, markeredgewidth=1.6,
+                  clip_on=False, transform=axis.get_xaxis_transform())
     axis.set_xlabel("Natural errors that were acceptable codes (%)")
     axis.set_ylabel("Inserted minus natural errors rejected (points)")
     axis.set_xlim(0, 50)
@@ -397,7 +413,7 @@ def plan2_parts(
             numbers, texts["three"] = _three_parts(settled, h1, review)
             values.update(numbers)
         if out is not None:
-            draw_labels_chart(h1, fragile, review, out / "figure2")
+            draw_labels_chart(h1, fragile, review, out / "figure2", settled)
     codes = by_code(pd.read_csv(data / "tables" / "mdace_test_decisions.csv", dtype=IDS))
     decisions = data / "decisions"
     seeds = plan2 / "seeds.csv"
