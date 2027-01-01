@@ -17,7 +17,7 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 
 ## L5.1 Synonym groups (canonical term first)
 
-- **record**: record 103, chart 2, note 15
+- **record**: record 103, chart 2, note 14
 - **natural error**: natural error 86, real error 0, genuine error 0
 - **planted error**: planted error 0, injected error 1, synthetic error 2
 - **reject**: reject 23, flag 1
