@@ -232,7 +232,7 @@ Open S1: 1 (the repository URL returns 404). Open S2: 3 needing new data or an a
 | F5 | L3.2 | S3 | The manuscript does not say what the rule-based verifier was tuned against on the 300 MIMIC-IV pilot records | State the target (billing codes, or another reference) | Author to state; not recorded in the repository | Open |
 | F6 | L1.5 | S3 | No positioning against the edit sets of encoders and computer-assisted coding | Add two sentences in Comparison With Prior Work | Optional; recommended | Open |
 | F7 | L6.3 | S2 | No institutional determination is cited for "no separate review was sought" | Obtain and cite one, or keep the author's statement | Obtain before submission (`irb-request-draft.md`) | Open |
-| F8 | L6.6 | S3 | Graphics processor of the workstation not named | Name it in the supplement | Author; the driver query failed | Open |
+| F8 | L6.6 | S3 | Graphics processor of the workstation not named | Name it in the supplement | Author; the driver query failed | Closed 2027-01-01: NVIDIA RTX A4500, stated in the supplement |
 | F9 | L8.5 | S3 | JMIR wants a Word file with tables inline, PNG figures of at most 1200 by 1200 pixels (ours are 1994 by 1183 and 1757 by 1356), and the reporting checklist as a Multimedia Appendix | Convert at submission | Do after F1 and F7 | Open |
 | F10 | L2.2 | S3 | Two optional analyses: rejections resting on "rule out" phrasing; how often the verifier rejected the correct code in Excludes1 conflicts | Run, or leave as future work | Leave; both need new passes over the records | Open |
 

@@ -21,9 +21,9 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 - **reject**: reject 3, flag 0
 - **verifier**: verifier 26, auditor 0, checker 0
 
-## L5.2 Acronyms without a definition at first use (0)
+## L5.2 Acronyms without a definition at first use (2)
 
-None
+NVIDIA, RTX
 
 ## L5.4 Banned or overclaiming words (0)
 
