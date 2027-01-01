@@ -23,7 +23,7 @@ from study.final import by_group, natural_errors, semantic_plants
 from study.review import dotted
 from study.second_review import ANSWERS, REASONS
 
-CODERS = ("JD", "NS")
+CODERS = ("C1", "C2")
 RULES = ("unclear", "error", "correct")
 FOUR = tuple(ANSWERS.values())
 TWO = ("error", "not")

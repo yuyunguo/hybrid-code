@@ -44,7 +44,9 @@
     "IV",
     "YY",
     "HIV",
-    "COVID"
+    "COVID",
+    "NVIDIA",
+    "RTX"
   ],
   "extra_banned": [
     "\\bguarantee",

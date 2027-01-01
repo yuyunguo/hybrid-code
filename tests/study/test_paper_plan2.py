@@ -157,7 +157,7 @@ def review() -> tuple[dict, dict]:
     tables = {"four": {"correct": {**zero, "correct": 42, "unclear": 1},
                        "wrong": {**zero, "wrong": 24, "not_documented": 3, "unclear": 5},
                        "not_documented": {**zero, "not_documented": 16}, "unclear": zero}}
-    views = {name: {"counts": counts, "natural_shares": share} for name in ("combined", "JD", "NS")}
+    views = {name: {"counts": counts, "natural_shares": share} for name in ("combined", "C1", "C2")}
     frame = {"planned_codes": 340, "planned_records": 120, "drawn_codes": 337, "drawn_records": 111, "reviewed_records": 40}
     generous = {"correct": {"est": 0.4, "lo": 0.2, "hi": 0.6, "dropped": 0},
                 "error": {"est": 0.5, "lo": 0.3, "hi": 0.7, "dropped": 0},

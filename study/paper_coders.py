@@ -3,8 +3,8 @@ from typing import Any, Mapping, Sequence
 
 from study.build_paper import latex_table, percent
 
-VIEWS = {"combined": "Both", "JD": "One", "NS": "Two"}
-VIEW_LABELS = {"combined": "Combined", "JD": "Coder 1", "NS": "Coder 2"}
+VIEWS = {"combined": "Both", "C1": "One", "C2": "Two"}
+VIEW_LABELS = {"combined": "Combined", "C1": "Coder 1", "C2": "Coder 2"}
 NATURAL = ("natural", "total")
 INSERTED = ("inserted", "total")
 HUMAN = ("human", "total")

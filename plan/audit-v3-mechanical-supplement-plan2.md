@@ -7,11 +7,11 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 
 | File | Line | Value | Context |
 |---|---|---|---|
-| supp.txt | 262 | 36.5 | Age (y): 45-64, n (\%) & 91 (36.5) & 183 (36.6) \\ |
-| supp.txt | 266 | 42.2 | Sex: F, n (\%) & 105 (42.2) & 226 (45.2) \\ |
-| supp.txt | 267 | 57.8 | Sex: M, n (\%) & 144 (57.8) & 274 (54.8) \\ |
-| supp.txt | 268 | 4.2 | Race and ethnicity: Asian, n (\%) & 8 (3.2) & 21 (4.2) \\ |
-| supp.txt | 273 | 66.4 | Race and ethnicity: White, n (\%) & 195 (78.3) & 332 (66.4) \\ |
+| supp.txt | 266 | 36.5 | Age (y): 45-64, n (\%) & 91 (36.5) & 183 (36.6) \\ |
+| supp.txt | 270 | 42.2 | Sex: F, n (\%) & 105 (42.2) & 226 (45.2) \\ |
+| supp.txt | 271 | 57.8 | Sex: M, n (\%) & 144 (57.8) & 274 (54.8) \\ |
+| supp.txt | 272 | 4.2 | Race and ethnicity: Asian, n (\%) & 8 (3.2) & 21 (4.2) \\ |
+| supp.txt | 277 | 66.4 | Race and ethnicity: White, n (\%) & 195 (78.3) & 332 (66.4) \\ |
 
 ## L5.1 Synonym groups (canonical term first)
 
@@ -21,9 +21,9 @@ Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 
 - **reject**: reject 3, flag 0
 - **verifier**: verifier 26, auditor 0, checker 0
 
-## L5.2 Acronyms without a definition at first use (2)
+## L5.2 Acronyms without a definition at first use (0)
 
-NVIDIA, RTX
+None
 
 ## L5.4 Banned or overclaiming words (0)
 

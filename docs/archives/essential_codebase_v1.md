@@ -294,7 +294,7 @@ python src/orchestrator.py --limit 1000 --evaluate --output results/baseline.jso
 - `pandas` - Data manipulation
 
 **Configuration:**
-- Database host: `192.168.1.207` (hardcoded)
+- Database host: a private address of the study's LAN (redacted before publication; it was hardcoded)
 - Database: MIMIC-III
 - Table: `NOTEEVENTS` (discharge summaries)
 

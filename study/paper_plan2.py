@@ -315,9 +315,9 @@ def draw_labels_chart(
         axis.axvline(100 * two["est"], color="#009E73", linestyle="--", linewidth=1.0,
                      label="Two coders combined")
         alone = [view["natural_shares"]["correct"]["est"] for view in (
-            coders["views"]["JD"], coders["views"]["NS"], settled["third"])]
+            coders["views"]["C1"], coders["views"]["C2"], settled["third"])]
     else:
-        alone = [coders["views"][name]["natural_shares"]["correct"]["est"] for name in ("JD", "NS")]
+        alone = [coders["views"][name]["natural_shares"]["correct"]["est"] for name in ("C1", "C2")]
     # Each coder's own estimate is a tick under the axis, not a point on the zero line.
     for share in alone:
         axis.plot(100 * share, -0.035, "|", color="#009E73", markersize=9, markeredgewidth=1.6,

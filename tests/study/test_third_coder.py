@@ -9,7 +9,7 @@ from study.coder_review import combined, resolve_three
 from study.coder_settle import read_third, write_third
 from study.second_review import FIRST_ROW, record_numbers
 
-from tests.study.test_coder_review import DRAWS, JD, NS, TITLES
+from tests.study.test_coder_review import DRAWS, FIRST, SECOND, TITLES
 
 CHOSEN = DRAWS[51:60]
 
@@ -40,7 +40,7 @@ def test_third_coder_answers_come_back_and_break_ties(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="No. 52"):
         read_third(path, DRAWS, CHOSEN)
     book = openpyxl.load_workbook(path)
-    # The third coder sides with JD on the first four codes, with NS on the next four, and differs from both on the last.
+    # The third coder sides with FIRST on the first four codes, with SECOND on the next four, and differs from both on the last.
     for row, (answer, reason) in zip(range(FIRST_ROW, FIRST_ROW + 9), [
             ("Wrong", "Only in the past")] * 4 + [("Not documented", None)] * 4 + [("Correct", None)]):
         book["Review"][f"E{row}"], book["Review"][f"F{row}"] = answer, reason
@@ -57,11 +57,11 @@ def test_third_coder_answers_come_back_and_break_ties(tmp_path: Path) -> None:
     assert read_third(csv_path, DRAWS, CHOSEN) == third
     with pytest.raises(ValueError, match="expected No. 53"):
         read_third(csv_path, DRAWS, CHOSEN[1:])
-    final = resolve_three({"JD": JD, "NS": NS}, third)
+    final = resolve_three({"C1": FIRST, "C2": SECOND}, third)
     assert final[("900017", "K219")] == ("wrong", "past") == final[("900018", "J189")]
     assert final[("900019", "K219")] == ("not_documented", None)
     assert final[("900019", "J449")] == ("unclear", None)
     assert final[("900000", "J189")] == ("correct", None)
     assert sum(a == "unclear" for a, _ in final.values()) == 1
     # Without a third coder the rule of amendment 2 gives nine unclear codes.
-    assert sum(a == "unclear" for a, _ in combined({"JD": JD, "NS": NS}).values()) == 9
+    assert sum(a == "unclear" for a, _ in combined({"C1": FIRST, "C2": SECOND}).values()) == 9

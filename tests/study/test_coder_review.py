@@ -29,10 +29,10 @@ TITLES = {code: f"Title of {code}" for code in CODES}
 Answer = tuple[str, Optional[str]]
 SHOWN = {value: key for key, value in ANSWERS.items()}
 REASON_SHOWN = {value: key.replace(",", " -") for key, value in REASONS.items()}
-# JD: 42 correct, 18 wrong (past). NS: the same, except that the last nine are not documented.
-JD: dict[tuple[str, str], Answer] = {
+# FIRST: 42 correct, 18 wrong (past). SECOND: the same, except that the last nine are not documented.
+FIRST: dict[tuple[str, str], Answer] = {
     (d.chart_id, d.code): ("correct", None) if n < 42 else ("wrong", "past") for n, d in enumerate(DRAWS)}
-NS: dict[tuple[str, str], Answer] = {
+SECOND: dict[tuple[str, str], Answer] = {
     (d.chart_id, d.code): ("correct", None) if n < 42 else ("wrong", "past") if n < 51
     else ("not_documented", None) for n, d in enumerate(DRAWS)}
 
@@ -51,20 +51,20 @@ def export(path: Path, rows: Sequence[Answer]) -> None:
 
 def test_csv_answers_come_back_by_record_and_code(tmp_path: Path) -> None:
     path = tmp_path / "coder.csv"
-    export(path, [JD[(d.chart_id, d.code)] for d in DRAWS])
-    assert read_csv_answers(path, DRAWS) == JD
+    export(path, [FIRST[(d.chart_id, d.code)] for d in DRAWS])
+    assert read_csv_answers(path, DRAWS) == FIRST
 
 
 def test_a_csv_whose_codes_were_moved_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "coder.csv"
-    export(path, [JD[(d.chart_id, d.code)] for d in DRAWS])
+    export(path, [FIRST[(d.chart_id, d.code)] for d in DRAWS])
     with pytest.raises(ValueError, match="order"):
         read_csv_answers(path, [DRAWS[1], DRAWS[0], *DRAWS[2:]])
 
 
 def test_incomplete_csv_answers_name_their_rows(tmp_path: Path) -> None:
     path = tmp_path / "coder.csv"
-    rows = [JD[(d.chart_id, d.code)] for d in DRAWS]
+    rows = [FIRST[(d.chart_id, d.code)] for d in DRAWS]
     export(path, [rows[0], ("wrong", None), *rows[2:]])
     with pytest.raises(ValueError, match="No. 2"):
         read_csv_answers(path, DRAWS)
@@ -72,16 +72,16 @@ def test_incomplete_csv_answers_name_their_rows(tmp_path: Path) -> None:
 
 def test_first_answers_are_saved_unchanged_with_their_digests(tmp_path: Path) -> None:
     sources = {}
-    for coder, answers in (("JD", JD), ("NS", NS)):
+    for coder, answers in (("C1", FIRST), ("C2", SECOND)):
         sources[coder] = tmp_path / f"{coder}.csv"
         export(sources[coder], [answers[(d.chart_id, d.code)] for d in DRAWS])
     folder = tmp_path / "review"
     digests = save_first(sources, folder)
     assert digests == {coder: hashlib.sha256(path.read_bytes()).hexdigest()
                        for coder, path in sources.items()}
-    assert (folder / "first_JD.csv").read_bytes() == sources["JD"].read_bytes()
+    assert (folder / "first_C1.csv").read_bytes() == sources["C1"].read_bytes()
     assert (folder / "first_answers.sha256").read_text().split() == [
-        digests["JD"], "first_JD.csv", digests["NS"], "first_NS.csv"]
+        digests["C1"], "first_C1.csv", digests["C2"], "first_C2.csv"]
 
 
 def test_kappa_matches_a_hand_worked_table() -> None:
@@ -96,7 +96,7 @@ def test_kappa_matches_a_hand_worked_table() -> None:
 
 
 def test_agreement_before_discussion_over_four_answers_and_over_error() -> None:
-    got: dict[str, Agreement] = agreement({"JD": JD, "NS": NS}, DRAWS, PATIENTS, 300, 42)
+    got: dict[str, Agreement] = agreement({"C1": FIRST, "C2": SECOND}, DRAWS, PATIENTS, 300, 42)
     four = got["four"]
     assert four.n == 60 and four.percent == pytest.approx(0.85)
     assert four.kappa == pytest.approx((0.85 - 0.535) / (1 - 0.535))
@@ -104,32 +104,32 @@ def test_agreement_before_discussion_over_four_answers_and_over_error() -> None:
     # Wrong against Not documented disagrees on four answers but both are errors.
     assert got["error"].percent == got["error"].kappa == 1.0
     assert got["error"].percent_lo == got["error"].percent_hi == 1.0
-    assert got == agreement({"JD": JD, "NS": NS}, DRAWS, PATIENTS, 300, 42)
+    assert got == agreement({"C1": FIRST, "C2": SECOND}, DRAWS, PATIENTS, 300, 42)
 
 
 def test_patients_not_codes_are_resampled() -> None:
     # One patient: every sample holds all 60 codes, so the interval has no width.
-    four = agreement({"JD": JD, "NS": NS}, DRAWS, ["only"] * 60, 300, 42)["four"]
+    four = agreement({"C1": FIRST, "C2": SECOND}, DRAWS, ["only"] * 60, 300, 42)["four"]
     assert (four.percent_lo, four.percent_hi) == (0.85, 0.85)
     assert four.kappa_lo == four.kappa_hi == pytest.approx((0.85 - 0.535) / (1 - 0.535))
 
 
 def test_combining_without_a_discussion_keeps_agreement_and_calls_the_rest_unclear() -> None:
-    final = combined({"JD": JD, "NS": NS})
+    final = combined({"C1": FIRST, "C2": SECOND})
     assert len(final) == 60
     assert all(final[(d.chart_id, d.code)] == ("unclear", None) for d in DRAWS[51:60])
     assert final[("900000", "J189")] == ("correct", None)
     assert final[("900016", "J189")] == ("wrong", "past")
-    differing = {"JD": {**JD, ("900000", "J189"): ("wrong", "past")},
-                 "NS": {**NS, ("900000", "J189"): ("wrong", "denied")}}
+    differing = {"C1": {**FIRST, ("900000", "J189"): ("wrong", "past")},
+                 "C2": {**SECOND, ("900000", "J189"): ("wrong", "denied")}}
     assert combined(differing)[("900000", "J189")] == ("wrong", "differ")
     assert combined(differing)[("900016", "J189")] == ("wrong", "past")
     with pytest.raises(ValueError, match="different codes"):
-        combined({"JD": JD, "NS": {k: v for k, v in NS.items() if k != ("900000", "J189")}})
+        combined({"C1": FIRST, "C2": {k: v for k, v in SECOND.items() if k != ("900000", "J189")}})
 
 
 def test_rules_for_differing_codes_change_what_they_count_as() -> None:
-    key, judgments = ("900017", "K219"), {"JD": JD, "NS": NS}
+    key, judgments = ("900017", "K219"), {"C1": FIRST, "C2": SECOND}
     assert combined(judgments)[key] == ("unclear", None) == combined(judgments, "unclear")[key]
     assert combined(judgments, "error")[key] == ("not_documented", None)
     assert combined(judgments, "correct")[key] == ("correct", None)
@@ -141,21 +141,21 @@ def test_rules_for_differing_codes_change_what_they_count_as() -> None:
 def test_the_cross_table_counts_each_pair() -> None:
     four = ("correct", "wrong", "not_documented", "unclear")
     zero = {label: 0 for label in four}
-    table = cross_table({"JD": JD, "NS": NS}, DRAWS, four)
+    table = cross_table({"C1": FIRST, "C2": SECOND}, DRAWS, four)
     assert table["correct"] == {**zero, "correct": 42}
     assert table["wrong"] == {**zero, "wrong": 9, "not_documented": 9}
     assert sum(sum(row.values()) for row in table.values()) == 60
-    assert cross_table({"JD": JD, "NS": NS}, DRAWS, ("error", "not")) == {
+    assert cross_table({"C1": FIRST, "C2": SECOND}, DRAWS, ("error", "not")) == {
         "error": {"error": 18, "not": 0}, "not": {"error": 0, "not": 42}}
 
 
 def test_disputes_are_the_codes_answered_differently() -> None:
-    assert disputes({"JD": JD, "NS": NS}, DRAWS) == DRAWS[51:60]
+    assert disputes({"C1": FIRST, "C2": SECOND}, DRAWS) == DRAWS[51:60]
 
 
 def test_settlement_lists_only_disputes_with_both_answers_and_no_source(tmp_path: Path) -> None:
     path = tmp_path / "settlement.xlsx"
-    write_settlement(DRAWS, DRAWS[51:54], {"JD": JD, "NS": NS}, TITLES, path)
+    write_settlement(DRAWS, DRAWS[51:54], {"C1": FIRST, "C2": SECOND}, TITLES, path)
     sheet = openpyxl.load_workbook(path)["Review"]
     text = " ".join(str(c.value) for row in sheet.iter_rows() for c in row)
     assert not any(word in text for word in ("natural", "planted", "reference", "m1", "specificity", "900017"))
@@ -169,7 +169,7 @@ def test_settlement_lists_only_disputes_with_both_answers_and_no_source(tmp_path
 
 def test_settlement_comes_back_and_joins_the_agreed_answers(tmp_path: Path) -> None:
     path, chosen = tmp_path / "settlement.xlsx", DRAWS[51:60]
-    write_settlement(DRAWS, chosen, {"JD": JD, "NS": NS}, TITLES, path)
+    write_settlement(DRAWS, chosen, {"C1": FIRST, "C2": SECOND}, TITLES, path)
     with pytest.raises(ValueError, match="No. 52"):
         read_settlement(path, DRAWS, chosen)
     with pytest.raises(ValueError, match="No. 51"):
@@ -185,9 +185,9 @@ def test_settlement_comes_back_and_joins_the_agreed_answers(tmp_path: Path) -> N
     assert resolved[("900017", "N179")] == ("not_documented", None)
     assert resolved[("900017", "J449")] == ("wrong", "other_condition")
     with pytest.raises(ValueError, match="not settled"):
-        settled({"JD": JD, "NS": NS}, {key: value for key, value in resolved.items() if key != (
+        settled({"C1": FIRST, "C2": SECOND}, {key: value for key, value in resolved.items() if key != (
             "900019", "J449")})
-    final = settled({"JD": JD, "NS": NS}, resolved)
+    final = settled({"C1": FIRST, "C2": SECOND}, resolved)
     assert len(final) == 60 and final[("900017", "K219")] == ("unclear", None)
     assert final[("900000", "J189")] == ("correct", None)
     # Both said wrong for the same reason, so the reason is kept.
@@ -196,7 +196,7 @@ def test_settlement_comes_back_and_joins_the_agreed_answers(tmp_path: Path) -> N
 
 def test_settled_counts_by_stratum_and_reason() -> None:
     final = {key: ("not_documented", None) if n % 5 == 0 else ("correct", None)
-             for n, key in enumerate(sorted(JD))}
+             for n, key in enumerate(sorted(FIRST))}
     ten = {"error": 2, "correct": 8, "unclear": 0, "total": 10}
     twenty = {"error": 4, "correct": 16, "unclear": 0, "total": 20}
     counts = settled_counts(final, DRAWS)

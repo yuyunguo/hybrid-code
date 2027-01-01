@@ -4,7 +4,7 @@
 
 ## What differs from amendment 3
 
-Amendment 3 says that the third coder judges only the 13 disputed codes, from a workbook prepared for that purpose (`study_data/review/third_coder_codes.xlsx`). The file the author received, `third(BS)_reviewer_codes_completed.csv`, is an export of the full 60-code workbook that the first two coders also received: rows numbered 1 to 60 over records R01 to R50, every answer filled. The third coder therefore judged all 60 codes.
+Amendment 3 says that the third coder judges only the 13 disputed codes, from a workbook prepared for that purpose (`study_data/review/third_coder_codes.xlsx`). The file the author received (its name carried the coder's initials and is withheld) is an export of the full 60-code workbook that the first two coders also received: rows numbered 1 to 60 over records R01 to R50, every answer filled. The third coder therefore judged all 60 codes.
 
 ## What this changes and what it does not
 
@@ -16,3 +16,8 @@ Amendment 3 says that the third coder judges only the 13 disputed codes, from a 
 ## Why this note exists
 
 The amendment was sealed before the file was opened, and it stays unchanged. The difference between what it prescribed and what happened is recorded here, with its date, so that the manuscript can describe the review as it was done.
+
+
+## Redaction
+
+On 2027-01-01, before the repository was made public, the third coder's file name was removed from this note, to honor the coders' request not to be named. Nothing else changed; the original text is in the repository's history, and the sealed amendment itself is untouched.

@@ -90,3 +90,7 @@ temp/
 # Study data and case-level outputs (credentialed data; never commit)
 study_data/
 .superpowers/
+
+# The coders' answer files and any local data: never committed.
+coding/
+data/

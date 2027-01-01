@@ -233,14 +233,14 @@ def main() -> None:
     """Run one step of the coders' review."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["first", "settled", "as_received", "recall", "third", "three"])
-    parser.add_argument("--JD", type=Path, help="the first coder's exported file")
-    parser.add_argument("--NS", type=Path, help="the second coder's exported file")
+    parser.add_argument("--first", type=Path, help="the first coder's exported file")
+    parser.add_argument("--second", type=Path, help="the second coder's exported file")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     if args.step == "first":
-        if not (args.JD and args.NS):
-            parser.error("first needs --JD and --NS")
-        first({"JD": args.JD, "NS": args.NS})
+        if not (args.first and args.second):
+            parser.error("first needs --first and --second")
+        first(dict(zip(CODERS, (args.first, args.second))))
     elif args.step == "settled":
         resolve()
     elif args.step == "recall":
