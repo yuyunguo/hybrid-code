@@ -1,7 +1,7 @@
 # Mechanical audit report (RIGOR-9)
 
 Files: body.txt  
-Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 14649
+Results dirs: study_data/results/test, study_data/results/plan2; ledger values: 14719
 
 ## L3.1 Unmatched decimal numbers (7)
 
