@@ -34,3 +34,17 @@ Claims from the title, abstract, Discussion headings and principal-findings para
 **L0.7 (nulls):** "Without both, there was no clear difference (−3.5; −8.9 to 2.1)" is stated as an interval including 0, not as evidence of absence. H2's failure is stated against the preset margin. Pass.
 
 **Open L0.2 Flag (F2):** the review's estimates (claims 7–8, 10) are post hoc relative to the test and are labeled as such in Methods and Discussion but not in the abstract. The reviewers' requested label ("post hoc review") can be added in three words.
+
+## Additions after the full-depth round (2025-12-31)
+
+Claims 7, 8, and 21 were re-verified after the interval fix; the text of claim 8 now reads "95% CI −2.2 to 14.8", which is a joint bootstrap interval and a true confidence interval. New claims:
+
+| # | Claim (verbatim) | Location | Evidence | Provenance | Strength | Scope qualifier present | Verdict |
+|---|---|---|---|---|---|---|---|
+| 25 | "On valid natural errors only, the gain was 20.2 points (95% CI 18.9 to 21.5) and the loss 9.9 points (8.3 to 11.5)." | Results 3.5 | `HTwoValid*` from `h2_test` on valid natural errors | post hoc | comparative | "valid natural errors only"; MIMIC-IV | Pass |
+| 26 | "The doubtful codes were also rejected less often than the others in every class: 23.4% against 39.6% of the historical codes, 48.3% against 65.7% of the negated codes, and 53.8% against 72.9% of the unsupported codes, so part of the rise may come from which codes were removed." | Results 3.3 | `Doubtful*Rejected`, `Kept*Rejected` | post hoc | descriptive | by class | Pass |
+| 27 | "the difference changed by 1.1 points for the rules (95% CI 0.7 to 1.6) and by −1.8 points for the language model (−4.4 to 0.6)" | Results 3.6 | `paper_corrected.csv`; `corrected_changes` | exploratory | comparative | same code lists named | Pass (equals the difference of the table's gaps) |
+| 28 | "Among the 20 natural errors confirmed as errors, 3 carried wrong detail within the right condition, 2 only in the past, 2 a different condition, 1 another coding rule, and 0 denied or ruled out; for 5 the first two coders gave different reasons." | Results 3.4; Table 5 | `settled_counts` natural wrong_reasons | post hoc | descriptive | n = 20 confirmed | Pass |
+| 29 | "within each generator and each verdict of the rule-based verifier, the share of reviewed codes with an answer is multiplied by the stratum's share of all valid natural errors of that generator, and the two generators are weighted equally" | Methods 2.9; Table S14 | `study/confirm._groups`, `masses`; the formula reproduces 19.5% | pre-specified in plan 2 (bootstrapped shares), described in this round | — | — | Pass |
+| 30 | "The corrections changed 70 of 8,713 verdicts of the rules (0.8%) and 773 of the language model's (8.9%)." | Results 3.6 | `corrected_changes` | exploratory | descriptive | — | Pass |
+| 31 | "MDACE ... teams of two professional coders coded in ICD-10-CM ...; the final codes combine those mappings with codes added in annotation; only three charts were coded by two coders (Krippendorff's α 0.97 after review)" | Methods 2.2 | MDACE paper (ACL 2023) sections 3.1, 3.3, 3.4 | cited fact | descriptive | — | Pass |

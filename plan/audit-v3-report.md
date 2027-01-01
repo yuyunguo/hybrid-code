@@ -179,3 +179,74 @@ Amendment 3 (two of three decide) was approved by the author and sealed (`aa3629
 **Author decisions, 2026-12-31:** the first limitation now states that the review suggests the difference may come partly from the labels and cannot show that it does not; the abstract carries the three-coder result (19.5% acceptable, 95% CI 4.8 to 35.6; difference at that share 7.7 points, −1.2 to 13.3) and is 253 words with the headings; the principal findings and conclusions match; Figure 2 marks the three-coder estimate. Open statements for the author: confirm that the third coder deleted the records file; the public repository link.
 **Author decision, 2026-12-31:** the third coder confirmed deleting the records file. The ethics statement is complete for all three coders; the only red text left is the repository-link note.
 Approved 2026-12-31: the interpretive sentence on the corrected experiment (Principal Findings).
+
+---
+
+# RIGOR-9 audit: manuscript v3 with the follow-up study, round 4 (2025-12-31), Full depth
+
+Framework version: 1.1. Depth: Full. Venue: JMIR AI, Original Paper. Modules: 8.2 (LLM and AI-system evaluation).
+Packet: `body.txt` hash `26fcdc4f3f368fc2...`, `supp.txt` hash `7d639b92e9488278...` at freeze; the manuscript changed during the round as fixes were applied, and the mechanical checks were rerun on the final text. Artifacts: `audit-v3-claims.md` (L0), `audit-v3-plan-mapping.md` (L4.1), `audit-v3-review-synthesis.md` (L7), `citation-audit-v3.md` (L6.1), `cremls-checklist.md` (L4.3).
+
+## Readiness
+Open S1: 1 (the repository URL returns 404). Open S2: 3 needing new data or an author decision (classify natural errors by type; enlarge or repeat the review; rebuild the insertion), 1 fixed pending the author's approval (F3), 1 compliance statement (F7). Open S3: 6 (F5, F6, F8, F9, and two optional analyses). Readout: C (revise and re-review) by the framework's table, because open S2 items need new analysis; the reviewers' own recommendation was C. Submission criterion met: **no**, until F1 is closed; every other S2 is resolved or answered in writing below.
+
+## Layer summary
+| Layer | Pass | Fix | Flag | Pending | NA | Notes |
+|---|---|---|---|---|---|---|
+| L0 Claims | 7 | 2 | 1 | 0 | 0 | Claim map in `audit-v3-claims.md`; post hoc labels added to the abstract (L0.2); the abstract's "95% CI" is now a true interval (L0.3) |
+| L1 Gap | 4 | 0 | 1 | 0 | 0 | Fit with the venue (L1.5) not rechecked against the aims page this round; the earlier search stands (`literature-search-v2.md`) |
+| L2 Validity | 2 | 4 | 3 | 0 | 0 | Construct (L2.1), confounding (L2.2), robustness (L2.6): weight formula, stratum table, joint intervals, doubtful-code rates, paired changes; classification of natural errors, the review's size, and the insertion's signals remain flags |
+| L3 Numbers | 5 | 0 | 0 | 0 | 0 | 22 headline fields checked by name; 7 and 5 unmatched decimals, all benign (version 1.4; cohort-table percentages computed in-row; one cited paper's figures); no overfull tables |
+| L4 Plan and reporting | 4 | 1 | 0 | 0 | 0 | Mapping covers plan 1, plan 2, amendments 1 to 3; venue rules applied (five tables, keywords, no URL in body, sentence-case titles) |
+| L5 Readability | 5 | 2 | 0 | 0 | 0 | Acronyms 0 undefined; banned words 0; paragraph logic and captions reread after edits (L5.3, L5.6) |
+| L6 Integrity | 4 | 1 | 2 | 0 | 0 | Citations 22 of 22 valid plus the repository entry; self-citation none; restricted data none in the repository; S1: URL 404 |
+| L7 Adversarial review | 4 | 0 | 0 | 0 | 0 | Three blind reviewers and a forensic auditor; synthesis in `audit-v3-review-synthesis.md` |
+| L8 Production | 4 | 1 | 1 | 0 | 0 | 0 errors, 0 undefined, 0 overfull; all 12 prompts verbatim in the extracted PDF; submission files need Word format and 1200-pixel figures (F9) |
+| Module 8.2 | 5 | 1 | 0 | 0 | 0 | Model identifiers, settings, prompts, parse rates, and judge validity stated; reviewer-model digests added |
+
+## Fixes applied
+| ID | Check | Severity | Location | Before → after | Evidence |
+|---|---|---|---|---|---|
+| 1 | L2.3, L0.3 | S2 | Abstract; Results 3.4; Table 4; Discussion | "95% CI −1.2 to 13.3" (a range over the share's interval) → joint bootstrap of rates and share: three coders 7.7 (−2.2 to 14.8), two coders 12.4 (5.9 to 17.6) | `three.json` joint; `coder_review.joint_gap`; test `test_joint_gap_resamples_both_the_rates_and_the_share` |
+| 2 | L2.2 | S2 | Methods 2.9; Table S14 | "weighted to all valid natural errors" → the verdict-stratified estimator stated; stratum table added | `three.json` strata; the weights reproduce 19.5% |
+| 3 | L4.2, L0.2 | S2 | Abstract; Results 3.4; Discussion | Review estimates presented without a post hoc label in the abstract → "in a post hoc review"; "exploratory" in Results and limitations | Reviewer consensus 7 |
+| 4 | L2.6 | S2 | Results 3.3; Discussion | "this problem probably led us to understate it" → doubtful codes were rejected less often in every class; bounded statement | `post_hoc.doubtful`; macros `Doubtful*Rejected` |
+| 5 | L2.3 | S2 | Results 3.5, 3.6 | "similar", "did no better", "did not change the result" without intervals → estimates with 95% CIs; paired changes of the corrected verifiers; H2 on valid codes; 96 subgroup comparisons | `paper_corrected.csv`; `HTwoValid*`; `SubgroupComparisons` |
+| 6 | L4.1 | S2 | Results 3.4; Table 5 | Reasons for wrong natural errors pooled with inserted codes → reported for natural errors alone | `settled_counts` wrong_reasons per kind |
+| 7 | L3.3 | S2 | Table 12 | Caption promised differences the table lacked → difference rows added | `paper_crossed.csv` |
+| 8 | L6.6 | S2 | Supplement | Seeds, reviewer-model digests, Ollama version, processor, six prompts, amendment 3's hash were missing → added | Workstation query 2025-12-31 |
+| 9 | L8.4 | S2 | Supplement, prompts | Line-break symbols made the extracted text differ from the prompts → symbols removed; 12 of 12 prompts verbatim | Scripted comparison against the extracted PDF |
+| 10 | L2.1 | S2 | Methods 2.9; Discussion | Review size, coder bias direction, 3-of-7 interval (15.8% to 75.0%), achieved precision (±15.4) → stated | `CoderThreeHumanCorrect*`, `CoderThreeShareHalfWidth` |
+| 11 | L2.1 | S2 | Methods 2.2; Discussion | MDACE described as "recoded" → coded from scratch with the original codes and mappings at hand; three charts double-coded; GEM mappings in the reference → stated | MDACE paper, ACL 2023, sections 3.1 to 3.4 and 8 |
+| 12 | L2.1 | S2 | Discussion, second limitation | Negated insertions may rest on "ruled out" wording → stated with the labeler's definition | `study/mentions.py` prompt |
+| 13 | L4.4 | S3 | Main text | 10 tables, no keywords, a URL in the body, title-case references, abstract cut to 250 words on a false premise → 5 tables, 8 keywords, repository cited as a reference, sentence case, abstract 281 words (limit 450) | JMIR author instructions, fetched 2025-12-31 |
+| 14 | L3.3 | S3 | Results, Methods, captions | Eleven smaller inconsistencies from the forensic audit (unclear ≠ disagreed by one code; F1 "did no better" off by 0.3; a range excluding one group; pilot-record counts; figure captions; "about 30" comparisons) → corrected | `audit-v3-review-synthesis.md` |
+
+## Flags (author decisions)
+| ID | Check | Severity | Issue | Options | Recommendation | Decision (author, date) |
+|---|---|---|---|---|---|---|
+| F1 | L6.3 | S1 | `https://github.com/yuyunguo/hybrid-code` returns 404 | Make the repository public before submission, with code, tests, plans, and no `study_data` | Publish; the plan hashes printed in the paper must match the files | Open |
+| F2 | L2.2 | S2 | Natural errors were never classified into the inserted classes | (a) have coders classify a sample of natural errors; (b) report the reasons now given and state the confound; (c) nothing | (a) if coder time exists; (b) is in place | Open |
+| F3 | L2.6 | S2 | The sentence inferring an understatement from the doubtful-code analysis is now bounded | Approve the new wording, or restore the old sentence | Approve; the old sentence is contradicted by the rejection rates | Open |
+| F4 | L2.1 | S2 | The review covers 29 natural errors; coders confirmed 3 of 7 reference codes | (a) more codes from the three coders; (b) a further coder without retrieved passages; (c) keep as exploratory | (c) for this submission, with (a) as future work, unless coder time is available | Open |
+| F5 | L3.2 | S3 | The manuscript does not say what the rule-based verifier was tuned against on the 300 MIMIC-IV pilot records | State the target (billing codes, or another reference) | Author to state; not recorded in the repository | Open |
+| F6 | L1.5 | S3 | No positioning against the edit sets of encoders and computer-assisted coding | Add two sentences in Comparison With Prior Work | Optional; recommended | Open |
+| F7 | L6.3 | S2 | No institutional determination is cited for "no separate review was sought" | Obtain and cite one, or keep the author's statement | Obtain before submission (`irb-request-draft.md`) | Open |
+| F8 | L6.6 | S3 | Graphics processor of the workstation not named | Name it in the supplement | Author; the driver query failed | Open |
+| F9 | L8.5 | S3 | JMIR wants a Word file with tables inline, PNG figures of at most 1200 by 1200 pixels (ours are 1994 by 1183 and 1757 by 1356), and the reporting checklist as a Multimedia Appendix | Convert at submission | Do after F1 and F7 | Open |
+| F10 | L2.2 | S3 | Two optional analyses: rejections resting on "rule out" phrasing; how often the verifier rejected the correct code in Excludes1 conflicts | Run, or leave as future work | Leave; both need new passes over the records | Open |
+
+## Pending
+| ID | Dependency | Affected text | Layers to re-run |
+|---|---|---|---|
+| P1 | Closed 2025-12-31: MDACE protocol read from the paper and stated | Methods 2.2; fourth limitation | L2, L3 done |
+
+## Passed checks (evidence)
+- L3.2: 22 headline numbers traced to named fields of `results.json`, `post_hoc.json`, `agreement.json`, `three.json`, `coders.json`; arithmetic identities hold (47.3 − 32.6 = 14.7; the three-coder counts sum to 29; the agreement table sums to 60; 13 disagreements equal 60 minus the diagonal).
+- L3.3: the forensic auditor recomputed about 385 intervals, 120 percentages, 50 differences, and 60 count sums; the twelve discrepancies it found are fixed.
+- L3.6: Figures 1 and 2 agree with Tables S1, 4, and 5 (pixel-measured by the auditor; the figure functions are tested).
+- L4.1: every planned item of plan 1, plan 2, and amendments 1 to 3 is reported or its deviation dated (`audit-v3-plan-mapping.md`).
+- L6.1: 22 references and the repository entry valid or primary-sourced (`citation-audit-v3.md`).
+- L8.1: 0 errors, 0 undefined references, 0 overfull boxes; 30 pages.
+- L8.4: 12 of 12 prompts verbatim in the extracted PDF; 10 identifiers present.
+- Module 8.2: model names, sizes, digests, quantization context, temperature, seed, token limits, prompts, parse rates (18 unreadable of 9,212 and 18 of 10,244, verified in `results.json`), and the limits of LLM judges stated.

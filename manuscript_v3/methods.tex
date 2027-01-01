@@ -16,7 +16,8 @@ Section~\ref{sec:pilot} lists the decisions that pilot data informed.
 \subsection{Data}
 We used two datasets of deidentified records from one academic medical center in Boston, Massachusetts.
 
-\textbf{MDACE} contains MIMIC-III (version 1.4) inpatient records that professional coders recoded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
+\textbf{MDACE} contains MIMIC-III (version 1.4) inpatient records that teams of two professional coders coded in ICD-10-CM, marking the text that supports each code~\cite{mdace,mimic3}.
+The coders worked from scratch but had the hospital's original codes and their ICD-10 mappings at hand, and the final codes combine those mappings with codes added in annotation; only three charts were coded by two coders (Krippendorff's $\alpha$ 0.97 after review), and the dataset's authors expect some errors to remain.
 We used all 302 inpatient records with ICD-10-CM codes.
 MIMIC-III covers patients admitted to critical care units from 2001 to 2012.
 Because these admissions predate ICD-10-CM, we checked MDACE codes against the 2022 edition, which fit the annotators' codes best.
